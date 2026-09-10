@@ -8,4 +8,3 @@ admin.site.register(Organization)
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     filter_horizontal = ("organizers", "participants")
-
