@@ -1,0 +1,28 @@
+from django.db import models
+
+from organization.models import Organization
+from volunteer.models import Volunteer
+
+
+class Event(models.Model):
+    title = models.CharField(max_length=100, verbose_name="Título")
+    event_date = models.DateTimeField(verbose_name="Data do evento")
+    local = models.CharField(max_length=150, verbose_name="Endereço")
+    description = models.TextField(verbose_name="Descrição")
+    spots = models.PositiveIntegerField(verbose_name="Vagas")
+    duration = models.PositiveIntegerField(verbose_name="Duração")
+
+    organizers = models.ManyToManyField(
+        Organization, related_name="events", verbose_name="Organizadores"
+    )
+    participants = models.ManyToManyField(
+        Volunteer, related_name="events", verbose_name="Participantes"
+    )
+
+    class Meta:
+        ordering = ["title"]
+        verbose_name = "Evento"
+        verbose_name_plural = "Eventos"
+
+    def __str__(self):
+        return self.title
