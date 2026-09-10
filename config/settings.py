@@ -38,9 +38,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "localflavor",
-    "user",
-    "organization",
-    "volunteer",
+    "apps.user",
+    "apps.organization",
+    "apps.volunteer",
 ]
 
 MIDDLEWARE = [

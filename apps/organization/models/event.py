@@ -1,7 +1,7 @@
 from django.db import models
 
-from organization.models import Organization
-from volunteer.models import Volunteer
+from apps.organization.models import Organization
+from apps.volunteer.models import Volunteer
 
 
 class Event(models.Model):

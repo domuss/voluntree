@@ -1,4 +1,4 @@
-from user.models.user import User
+from apps.user.models.user import User
 
 from localflavor.br import models as lmodels
 
