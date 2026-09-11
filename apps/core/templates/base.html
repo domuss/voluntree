@@ -5,9 +5,260 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Voluntree{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .app-sidebar {
+            width: 5rem;
+            transition: width 260ms ease;
+        }
+
+        .app-main {
+            padding-left: 5rem;
+            transition: padding-left 260ms ease;
+        }
+
+        body.sidebar-open .app-sidebar {
+            width: 15rem;
+        }
+
+        body.sidebar-open .app-main {
+            padding-left: 15rem;
+        }
+
+        .sidebar-action {
+            margin-left: auto;
+            margin-right: auto;
+            transition: width 260ms ease, margin 260ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+        }
+
+        body.sidebar-open .sidebar-action {
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            width: 100% !important;
+        }
+
+        .sidebar-label {
+            opacity: 0;
+            transform: translateX(-4px);
+            transition: opacity 120ms ease, transform 120ms ease;
+        }
+
+        body.sidebar-open .sidebar-label {
+            opacity: 1 !important;
+            transform: translateX(0) !important;
+            transition-delay: 100ms;
+        }
+
+        .sidebar-header {
+            height: 3rem;
+            position: relative;
+        }
+
+        .sidebar-home {
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            transition: width 260ms ease, opacity 120ms ease, background-color 160ms ease;
+        }
+
+        body.sidebar-open .sidebar-home {
+            opacity: 1;
+            pointer-events: auto;
+            width: calc(100% - 2.75rem);
+        }
+
+        .sidebar-toggle {
+            height: 3rem;
+            left: 50%;
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+            transition: left 260ms ease, right 260ms ease, transform 260ms ease, width 260ms ease, background-color 160ms ease, color 160ms ease;
+            width: 3rem;
+        }
+
+        body.sidebar-open .sidebar-toggle {
+            background: transparent;
+            box-shadow: none;
+            color: rgb(100 116 139);
+            left: auto;
+            right: 0;
+            transform: none;
+            width: 2.5rem;
+        }
+
+        body.sidebar-open .sidebar-toggle:hover {
+            background: rgb(241 245 249);
+            color: rgb(15 23 42);
+        }
+
+        .sidebar-toggle-expand,
+        .sidebar-toggle-close {
+            opacity: 0;
+            transform: scale(.92);
+            transition: opacity 120ms ease, transform 120ms ease;
+        }
+
+        .sidebar-toggle-logo {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 120ms ease, transform 120ms ease;
+        }
+
+        body:not(.sidebar-open) .sidebar-toggle:hover .sidebar-toggle-logo,
+        body:not(.sidebar-open) .sidebar-toggle:focus-visible .sidebar-toggle-logo {
+            opacity: 0;
+            transform: scale(.92);
+        }
+
+        body:not(.sidebar-open) .sidebar-toggle:hover .sidebar-toggle-expand,
+        body:not(.sidebar-open) .sidebar-toggle:focus-visible .sidebar-toggle-expand,
+        body.sidebar-open .sidebar-toggle-close {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        body.sidebar-open .sidebar-toggle-logo,
+        body.sidebar-open .sidebar-toggle-expand {
+            opacity: 0;
+            transform: scale(.92);
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-50">
-    {% block content %}
-    {% endblock %}
+<body class="sidebar-open min-h-screen bg-stone-50 text-slate-900">
+    <div class="flex min-h-screen">
+        <aside class="app-sidebar fixed inset-y-0 left-0 z-20 flex flex-col border-r border-slate-200 bg-white px-3 py-4 shadow-sm">
+            <div class="sidebar-header">
+                <a href="{% url 'home' %}"
+                   class="sidebar-home grid h-12 grid-cols-[48px_1fr] items-center overflow-hidden rounded-lg text-slate-900 hover:bg-emerald-50"
+                   aria-label="Pagina principal">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
+                        <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M16 27V13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                            <path d="M16 14c-6.5 0-10-3.4-10-8.8 6.5 0 10 3.4 10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                            <path d="M16 16c6.5 0 10-3.4 10-8.8-6.5 0-10 3.4-10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                            <path d="M9 27h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-semibold">
+                        Voluntree
+                    </span>
+                </a>
+
+                <button type="button"
+                        id="sidebarToggleButton"
+                        class="sidebar-toggle flex items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+                        aria-label="Fechar menu"
+                        aria-expanded="true">
+                    <span class="sidebar-toggle-logo absolute inset-0 flex items-center justify-center">
+                        <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <path d="M16 27V13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                            <path d="M16 14c-6.5 0-10-3.4-10-8.8 6.5 0 10 3.4 10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                            <path d="M16 16c6.5 0 10-3.4 10-8.8-6.5 0-10 3.4-10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                            <path d="M9 27h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-toggle-expand absolute inset-0 flex items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-toggle-close absolute inset-0 flex items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6"></path>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+
+            <nav class="mt-10 flex flex-1 flex-col gap-3" aria-label="Menu principal">
+                <a href="{% url 'home' %}"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200"
+                   aria-current="page"
+                   title="Eventos">
+                    <span class="flex h-11 w-11 items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8 2v4"></path>
+                            <path d="M16 2v4"></path>
+                            <path d="M3 10h18"></path>
+                            <rect x="4" y="4" width="16" height="18" rx="2"></rect>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                        Eventos
+                    </span>
+                </a>
+
+                <a href="#"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                   title="Organizacoes">
+                    <span class="flex h-11 w-11 items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 21h18"></path>
+                            <path d="M5 21V7l7-4 7 4v14"></path>
+                            <path d="M9 21v-7h6v7"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                        Organizacoes
+                    </span>
+                </a>
+
+                <a href="#"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                   title="Voluntarios">
+                    <span class="flex h-11 w-11 items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                        Voluntarios
+                    </span>
+                </a>
+            </nav>
+
+            <a href="#"
+               class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-300 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+               title="Perfil">
+                <span class="flex h-11 w-11 items-center justify-center">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21a8 8 0 0 1 16 0"></path>
+                    </svg>
+                </span>
+                <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                    Perfil
+                </span>
+            </a>
+        </aside>
+
+        <main class="app-main min-h-screen flex-1">
+            <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-7">
+                <header class="mb-4">
+                    <h1 class="text-3xl font-semibold tracking-normal text-slate-900">
+                        {% block page_title %}Voluntree{% endblock %}
+                    </h1>
+                </header>
+
+                <section class="flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60 sm:p-6">
+                    {% block content %}
+                    {% endblock %}
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sidebarToggleButton = document.getElementById('sidebarToggleButton');
+
+        sidebarToggleButton.addEventListener('click', () => {
+            const isOpen = document.body.classList.toggle('sidebar-open');
+            sidebarToggleButton.setAttribute('aria-expanded', String(isOpen));
+            sidebarToggleButton.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+        });
+    </script>
 </body>
 </html>
