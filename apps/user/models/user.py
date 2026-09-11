@@ -1,15 +1,9 @@
 from enum import unique
-
 from django.db import models
+from django.contrib.auth.models import AbstractUser
 
-
-class User(models.Model):
-    name = models.CharField(max_length=200, verbose_name="Nome")
+class User(AbstractUser):
     email = models.EmailField(unique=True, verbose_name="E-mail")
-    username = models.CharField(
-        max_length=100, unique=True, verbose_name="Nome de usuário"
-    )
-    password = models.CharField(max_length=100, verbose_name="Senha")
     photo_url = models.URLField(
         null=True, blank=True, unique=True, verbose_name="URL da foto do usuário"
     )
@@ -28,9 +22,13 @@ class User(models.Model):
         verbose_name="ID do Google do usuário",
     )
 
-    class Meta:
-        abstract = True
-        ordering = ["name"]
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username", "name"]
+
+    class Meta(AbstractUser.Meta):
+        verbose_name = "Usuário"
+        verbose_name_plural = "Usuários"
+        ordering = ["first_name", "last_name"]
 
     def __str__(self):
-        return self.name
+        return self.get_full_name() or self.username
