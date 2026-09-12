@@ -66,6 +66,19 @@
             width: calc(100% - 2.75rem);
         }
 
+        .sidebar-extra {
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            transition: width 260ms ease, opacity 120ms ease;
+        }
+
+        body.sidebar-open .sidebar-extra {
+            opacity: 1;
+            pointer-events: auto;
+            width: 100%;
+        }
+
         .sidebar-toggle {
             height: 3rem;
             left: 50%;
@@ -220,19 +233,31 @@
                 </a>
             </nav>
 
-            <a href="#"
-               class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-300 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-               title="Perfil">
-                <span class="flex h-11 w-11 items-center justify-center">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M4 21a8 8 0 0 1 16 0"></path>
-                    </svg>
-                </span>
-                <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
-                    Perfil
-                </span>
-            </a>
+            <div class="sidebar-action flex h-11 w-11 items-center overflow-hidden rounded-lg border border-slate-300 text-slate-600">
+                <a href="#" class="flex h-11 w-11 shrink-0 items-center justify-center" title="Perfil">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-100 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                        {% with display_name=request.user.name|default:request.user.username %}{{ display_name|first|upper }}{% endwith %}
+                    </span>
+                </a>
+
+                <div class="sidebar-extra flex flex-1 items-center justify-between overflow-hidden pr-1">
+                    <a href="#" class="whitespace-nowrap text-sm font-medium hover:text-emerald-700" title="Perfil">
+                        Perfil
+                    </a>
+
+                    <form method="post" action="{% url 'logout' %}" class="shrink-0">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="flex h-7 w-7 items-center justify-center rounded-md text-red-600 hover:bg-red-50"
+                                title="Sair">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14"></path>
+                                <path d="m13 6 6 6-6 6"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
         </aside>
 
         <main class="app-main min-h-screen flex-1">
