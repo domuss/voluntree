@@ -26,27 +26,39 @@ class FeedTests(TestCase):
 
     def test_create_post_sets_logged_user_as_author(self):
         self.client.force_login(self.volunteer)
-        response = self.client.post(reverse("feed"), {"content": "Primeiro post!"})
+        response = self.client.post(
+            reverse("feed"), {"title": "Olá!", "content": "Primeiro post!"}
+        )
 
         self.assertRedirects(response, reverse("feed"))
         post = Post.objects.get()
         self.assertEqual(post.author, self.volunteer)
+        self.assertEqual(post.title, "Olá!")
         self.assertEqual(post.content, "Primeiro post!")
 
     def test_blank_post_is_rejected(self):
         self.client.force_login(self.volunteer)
-        response = self.client.post(reverse("feed"), {"content": "   "})
+        response = self.client.post(reverse("feed"), {"title": "Olá!", "content": "   "})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Post.objects.exists())
+
+    def test_post_without_title_is_rejected(self):
+        self.client.force_login(self.volunteer)
+        response = self.client.post(reverse("feed"), {"title": "   ", "content": "Conteúdo"})
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Post.objects.exists())
 
     def test_feed_lists_posts_with_author_type(self):
-        Post.objects.create(author=self.volunteer, content="Post da Maria")
-        Post.objects.create(author=self.organization, content="Post da ONG")
+        Post.objects.create(author=self.volunteer, title="Primeiro dia", content="Post da Maria")
+        Post.objects.create(author=self.organization, title="Mutirão na praia", content="Post da ONG")
         self.client.force_login(self.volunteer)
 
         response = self.client.get(reverse("feed"))
 
+        self.assertContains(response, "Primeiro dia")
+        self.assertContains(response, "Mutirão na praia")
         self.assertContains(response, "Post da Maria")
         self.assertContains(response, "Post da ONG")
         self.assertContains(response, ">ONG</span>", html=False)
