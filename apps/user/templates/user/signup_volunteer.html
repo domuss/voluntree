@@ -1,0 +1,55 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Cadastro de Voluntário | Voluntree{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
+    <h1 class="mb-1 text-center text-2xl font-semibold text-slate-800">Cadastro de voluntário</h1>
+    <p class="mb-6 text-center text-sm text-slate-500">Crie sua conta para se inscrever em eventos.</p>
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+
+        <div>
+            <label for="id_name" class="mb-1 block text-sm font-medium text-slate-600">Nome completo</label>
+            <input type="text" name="name" id="id_name"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <div>
+            <label for="id_email" class="mb-1 block text-sm font-medium text-slate-600">E-mail</label>
+            <input type="email" name="email" id="id_email"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <div>
+            <label for="id_username" class="mb-1 block text-sm font-medium text-slate-600">Nome de usuário</label>
+            <input type="text" name="username" id="id_username"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <div>
+            <label for="id_cpf" class="mb-1 block text-sm font-medium text-slate-600">CPF</label>
+            <input type="text" name="cpf" id="id_cpf"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <div>
+            <label for="id_password1" class="mb-1 block text-sm font-medium text-slate-600">Senha</label>
+            <input type="password" name="password1" id="id_password1"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <div>
+            <label for="id_password2" class="mb-1 block text-sm font-medium text-slate-600">Confirmar senha</label>
+            <input type="password" name="password2" id="id_password2"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+
+        <button type="submit"
+                class="w-full rounded-md bg-emerald-600 py-2 font-medium text-white transition hover:bg-emerald-700">
+            Cadastrar
+        </button>
+    </form>
+</div>
+{% endblock %}
