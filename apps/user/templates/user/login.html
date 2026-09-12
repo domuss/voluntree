@@ -22,5 +22,19 @@
             Login
         </button>
     </form>
+
+    <div class="mt-6 space-y-2 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">
+        <p>Ainda não tem conta?</p>
+        <div class="flex flex-col gap-2 sm:flex-row">
+            <a href="{% url 'signup_volunteer' %}"
+               class="flex-1 rounded-md border border-emerald-600 py-2 font-medium text-emerald-700 transition hover:bg-emerald-50">
+                Sou voluntário
+            </a>
+            <a href="{% url 'signup_organization' %}"
+               class="flex-1 rounded-md border border-emerald-600 py-2 font-medium text-emerald-700 transition hover:bg-emerald-50">
+                Sou ONG
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
