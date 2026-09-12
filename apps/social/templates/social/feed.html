@@ -46,6 +46,22 @@
 
                     <p class="mt-2 whitespace-pre-line break-words text-slate-700">{{ post.content }}</p>
                 </div>
+
+                {% if post.author_id == request.user.id %}
+                <form method="post" action="{% url 'delete_post' post.pk %}"
+                      onsubmit="return confirm('Apagar este post?');">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            title="Apagar post">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18"></path>
+                            <path d="M8 6V4h8v2"></path>
+                            <path d="M19 6l-1 14H6L5 6"></path>
+                        </svg>
+                    </button>
+                </form>
+                {% endif %}
             </div>
         </li>
         {% empty %}

@@ -3,4 +3,5 @@ from . import views
 
 urlpatterns = [
     path("feed/", views.feed, name="feed"),
+    path("post/<int:pk>/delete/", views.delete_post, name="delete_post"),
 ]
