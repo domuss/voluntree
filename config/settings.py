@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "localflavor",
+    "apps.core",
     "apps.user",
     "apps.organization",
     "apps.volunteer",
@@ -123,3 +124,5 @@ MAILERS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
+
+AUTH_USER_MODEL = "user.User"
