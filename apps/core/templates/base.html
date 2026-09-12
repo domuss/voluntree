@@ -138,6 +138,12 @@
     </style>
 </head>
 <body class="sidebar-open min-h-screen bg-stone-50 text-slate-900">
+    <script>
+        // Em telas estreitas o menu comeca recolhido, senao ele cobre o conteudo.
+        if (window.matchMedia('(max-width: 767px)').matches) {
+            document.body.classList.remove('sidebar-open');
+        }
+    </script>
     <div class="flex min-h-screen">
         <aside class="app-sidebar fixed inset-y-0 left-0 z-20 flex flex-col border-r border-slate-200 bg-white px-3 py-4 shadow-sm">
             <div class="sidebar-header">
@@ -276,12 +282,13 @@
             </div>
         </aside>
 
-        <main class="app-main min-h-screen flex-1">
+        <main class="app-main min-h-screen min-w-0 flex-1">
             <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-7">
-                <header class="mb-4">
+                <header class="mb-4 flex items-center justify-between gap-4">
                     <h1 class="text-3xl font-semibold tracking-normal text-slate-900">
                         {% block page_title %}Voluntree{% endblock %}
                     </h1>
+                    {% block header_actions %}{% endblock %}
                 </header>
 
                 <section class="flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60 sm:p-6">
@@ -295,10 +302,14 @@
     <script>
         const sidebarToggleButton = document.getElementById('sidebarToggleButton');
 
-        sidebarToggleButton.addEventListener('click', () => {
-            const isOpen = document.body.classList.toggle('sidebar-open');
+        const syncSidebarToggle = (isOpen) => {
             sidebarToggleButton.setAttribute('aria-expanded', String(isOpen));
             sidebarToggleButton.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+        };
+        syncSidebarToggle(document.body.classList.contains('sidebar-open'));
+
+        sidebarToggleButton.addEventListener('click', () => {
+            syncSidebarToggle(document.body.classList.toggle('sidebar-open'));
         });
     </script>
 </body>
