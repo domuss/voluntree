@@ -3,6 +3,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
+    name = models.CharField(max_length=255, default="", blank=True)
     email = models.EmailField(unique=True, verbose_name="E-mail")
     photo_url = models.URLField(
         null=True, blank=True, unique=True, verbose_name="URL da foto do usuário"
@@ -31,4 +32,4 @@ class User(AbstractUser):
         ordering = ["first_name", "last_name"]
 
     def __str__(self):
-        return self.get_full_name() or self.username
+        return self.name
