@@ -1,0 +1,27 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Cadastro de Organização | Voluntree{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
+    <h1 class="mb-1 text-center text-2xl font-semibold text-slate-800">Cadastro de organização</h1>
+    <p class="mb-6 text-center text-sm text-slate-500">Crie sua conta para gerenciar eventos e voluntários.</p>
+
+    <form method="post"
+          class="space-y-4
+                 [&_p]:space-y-1
+                 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-slate-600
+                 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-slate-300
+                 [&_input]:px-3 [&_input]:py-2 [&_input]:text-slate-800
+                 [&_input]:focus:border-indigo-500 [&_input]:focus:outline-none [&_input]:focus:ring-1 [&_input]:focus:ring-indigo-500
+                 [&_.errorlist]:list-none [&_.errorlist]:rounded-md [&_.errorlist]:bg-red-50
+                 [&_.errorlist]:px-3 [&_.errorlist]:py-2 [&_.errorlist]:text-sm [&_.errorlist]:text-red-600">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit"
+                class="w-full rounded-md bg-emerald-600 py-2 font-medium text-white transition hover:bg-indigo-700">
+            Cadastrar
+        </button>
+    </form>
+</div>
+{% endblock %}

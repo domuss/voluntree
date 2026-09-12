@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Voluntree{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900">
+    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+        <a href="{% url 'home' %}" class="mb-8 flex items-center gap-3">
+            <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
+                <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M16 27V13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                    <path d="M16 14c-6.5 0-10-3.4-10-8.8 6.5 0 10 3.4 10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                    <path d="M16 16c6.5 0 10-3.4 10-8.8-6.5 0-10 3.4-10 8.8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2"></path>
+                    <path d="M9 27h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+                </svg>
+            </span>
+            <span class="text-lg font-semibold text-slate-900">Voluntree</span>
+        </a>
+
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>
