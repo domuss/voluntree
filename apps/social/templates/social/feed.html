@@ -44,25 +44,10 @@
         overflow: hidden;
     }
 
-    .like-btn[aria-pressed="true"] { color: rgb(239 68 68); }
-    .like-btn[aria-pressed="true"] .like-icon { fill: currentColor; }
-    .like-btn.is-popping .like-icon { animation: like-pop 380ms cubic-bezier(.17, .89, .32, 1.49); }
-    @keyframes like-pop { 40% { transform: scale(1.35); } }
-
-    .like-burst { opacity: 0; transform: scale(.4); }
-    .like-burst.is-active { animation: like-burst 850ms ease forwards; }
-    @keyframes like-burst {
-        15% { opacity: .95; transform: scale(1.15); }
-        30% { transform: scale(.95); }
-        45% { transform: scale(1); }
-        80% { opacity: .95; transform: scale(1); }
-        100% { opacity: 0; transform: scale(1); }
-    }
-
     .post-menu summary::-webkit-details-marker { display: none; }
 
     @media (prefers-reduced-motion: reduce) {
-        .post-card, .composer[open], .like-burst.is-active, .like-btn.is-popping .like-icon { animation: none; }
+        .post-card, .composer[open] { animation: none; }
     }
 </style>
 
@@ -135,38 +120,10 @@
                     {% endif %}
                 </header>
 
-                {% if post.content|length <= 140 %}
-                {# Posts curtos viram um "card" em destaque; dois cliques curtem, como no Instagram #}
-                <div class="relative mx-4 mt-3 flex min-h-[15rem] select-none items-center justify-center overflow-hidden rounded-xl px-5 py-10 text-center sm:px-8 [touch-action:manipulation]"
-                     data-gradient-seed="p{{ post.pk }}"
-                     data-dbl-like
-                     style="background-image: linear-gradient(135deg, #059669, #0f766e)">
-                    <p class="whitespace-pre-line break-words text-xl font-semibold leading-snug text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.18)] sm:text-2xl">{{ post.content }}</p>
-                    <svg class="like-burst pointer-events-none absolute h-24 w-24 text-white drop-shadow-lg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-                    </svg>
-                </div>
-                {% else %}
-                <div class="px-4 pt-3">
+                <div class="px-4 pb-4 pt-3">
                     <p class="clamp-6 whitespace-pre-line break-words text-[15px] leading-relaxed text-slate-800" data-clamp>{{ post.content }}</p>
                     <button type="button" class="mt-1 text-sm font-medium text-slate-500 hover:text-slate-900" data-expand hidden>ver mais</button>
                 </div>
-                {% endif %}
-
-                <footer class="flex items-center px-2 py-2">
-                    <form method="post" action="{% url 'toggle_like' post.pk %}" data-like-form>
-                        {% csrf_token %}
-                        <button type="submit"
-                                class="like-btn flex items-center gap-1.5 rounded-full px-2 py-1.5 text-slate-700 transition hover:bg-slate-100 active:scale-95"
-                                aria-pressed="{% if post.liked %}true{% else %}false{% endif %}"
-                                aria-label="{% if post.liked %}Descurtir{% else %}Curtir{% endif %}">
-                            <svg class="like-icon h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-                            </svg>
-                            <span class="text-sm font-semibold tabular-nums" data-like-count>{{ post.like_count }}</span>
-                        </button>
-                    </form>
-                </footer>
             </article>
             {% empty %}
             <div class="rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
@@ -197,28 +154,16 @@
                     </div>
                 </div>
 
-                <dl class="mt-4 grid grid-cols-2 gap-3 text-center">
-                    <div class="rounded-xl bg-slate-50 py-3">
-                        <dd class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</dd>
-                        <dt class="text-xs text-slate-500">Publicações</dt>
-                    </div>
-                    <div class="rounded-xl bg-slate-50 py-3">
-                        <dd class="text-xl font-semibold tabular-nums text-slate-900">{{ likes_received }}</dd>
-                        <dt class="text-xs text-slate-500">Curtidas recebidas</dt>
-                    </div>
-                </dl>
+                <div class="mt-4 rounded-xl bg-slate-50 py-3 text-center">
+                    <p class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</p>
+                    <p class="text-xs text-slate-500">Publicações</p>
+                </div>
 
                 <button type="button" data-open-composer
                         class="mt-4 w-full rounded-full bg-emerald-600 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
                     Criar post
                 </button>
-            </div>
-
-            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 text-sm">
-                <p class="font-semibold text-emerald-900">Dica</p>
-                <p class="mt-1 text-emerald-800/80">Posts curtos aparecem em destaque. Dê dois cliques neles para curtir.</p>
-            </div>
-        </div>
+            </div>        </div>
     </aside>
 </div>
 
@@ -300,7 +245,7 @@
 
 <script>
 (() => {
-    // ---------- Cores: avatares e cards em destaque ganham um gradiente fixo por usuario/post ----------
+    // ---------- Cores: cada usuario ganha um gradiente fixo no avatar ----------
     const GRADIENTS = [
         ['#059669', '#0f766e'],
         ['#ea580c', '#db2777'],
@@ -316,9 +261,6 @@
     };
     document.querySelectorAll('[data-avatar-seed]').forEach((el) => {
         el.style.backgroundImage = gradientFor(el.dataset.avatarSeed);
-    });
-    document.querySelectorAll('[data-gradient-seed]').forEach((el) => {
-        el.style.backgroundImage = gradientFor(el.dataset.gradientSeed);
     });
 
     // ---------- Tempo relativo ("há 5 minutos") ----------
@@ -397,60 +339,6 @@
         submit.textContent = 'Publicando...';
     });
     if (composer.hasAttribute('data-open-on-load')) openComposer();
-
-    // ---------- Curtidas ----------
-    const setLiked = (form, liked, count) => {
-        const button = form.querySelector('.like-btn');
-        button.setAttribute('aria-pressed', String(liked));
-        button.setAttribute('aria-label', liked ? 'Descurtir' : 'Curtir');
-        form.querySelector('[data-like-count]').textContent = count;
-        if (liked) {
-            button.classList.remove('is-popping');
-            void button.offsetWidth;
-            button.classList.add('is-popping');
-        }
-    };
-
-    const toggleLike = async (form, { onlyLike = false } = {}) => {
-        if (form.dataset.busy) return;
-        const wasLiked = form.querySelector('.like-btn').getAttribute('aria-pressed') === 'true';
-        if (onlyLike && wasLiked) return;
-
-        const previousCount = Number(form.querySelector('[data-like-count]').textContent);
-        form.dataset.busy = '1';
-        setLiked(form, !wasLiked, previousCount + (wasLiked ? -1 : 1));
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
-                headers: { 'X-Requested-With': 'fetch' },
-            });
-            if (!response.ok) throw new Error(response.statusText);
-            const data = await response.json();
-            setLiked(form, data.liked, data.like_count);
-        } catch {
-            setLiked(form, wasLiked, previousCount);
-        } finally {
-            delete form.dataset.busy;
-        }
-    };
-
-    document.querySelectorAll('[data-like-form]').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            toggleLike(form);
-        });
-    });
-
-    document.querySelectorAll('[data-dbl-like]').forEach((card) => {
-        card.addEventListener('dblclick', () => {
-            const burst = card.querySelector('.like-burst');
-            burst.classList.remove('is-active');
-            void burst.offsetWidth;
-            burst.classList.add('is-active');
-            toggleLike(card.closest('article').querySelector('[data-like-form]'), { onlyLike: true });
-        });
-    });
 
     // ---------- Fecha o menu "..." ao clicar fora ----------
     document.addEventListener('click', (event) => {

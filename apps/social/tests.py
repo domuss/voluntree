@@ -70,37 +70,6 @@ class FeedTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())
 
-    def test_like_toggles_and_returns_json(self):
-        post = Post.objects.create(author=self.organization, content="Curta!")
-        self.client.force_login(self.volunteer)
-        url = reverse("toggle_like", args=[post.pk])
-
-        response = self.client.post(url, headers={"X-Requested-With": "fetch"})
-        self.assertEqual(response.json(), {"liked": True, "like_count": 1})
-
-        response = self.client.post(url, headers={"X-Requested-With": "fetch"})
-        self.assertEqual(response.json(), {"liked": False, "like_count": 0})
-
-    def test_like_without_js_redirects_to_feed(self):
-        post = Post.objects.create(author=self.organization, content="Curta!")
-        self.client.force_login(self.volunteer)
-
-        response = self.client.post(reverse("toggle_like", args=[post.pk]))
-
-        self.assertRedirects(response, reverse("feed"))
-        self.assertTrue(post.likes.filter(pk=self.volunteer.pk).exists())
-
-    def test_feed_shows_like_count_and_likes_received(self):
-        post = Post.objects.create(author=self.volunteer, content="Post curtido")
-        post.likes.add(self.volunteer, self.organization)
-        self.client.force_login(self.volunteer)
-
-        response = self.client.get(reverse("feed"))
-
-        self.assertEqual(response.context["posts"][0].like_count, 2)
-        self.assertTrue(response.context["posts"][0].liked)
-        self.assertEqual(response.context["likes_received"], 2)
-
     def test_delete_requires_post_method(self):
         post = Post.objects.create(author=self.volunteer, content="Fica")
         self.client.force_login(self.volunteer)
