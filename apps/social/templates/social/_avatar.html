@@ -1,0 +1,17 @@
+{% comment %}
+Avatar redondo do usuario. ONGs ganham um anel em gradiente, como os stories do Instagram.
+Uso: {% include "social/_avatar.html" with user=post.author size="h-10 w-10 text-sm" %}
+{% endcomment %}
+{% with display_name=user.name|default:user.username %}
+<span class="inline-flex shrink-0 rounded-full {% if user.is_organization %}bg-gradient-to-tr from-amber-400 via-emerald-500 to-teal-600 p-[2px]{% endif %}">
+    {% if user.photo_url %}
+    <img src="{{ user.photo_url }}" alt="{{ display_name }}"
+         class="{{ size|default:'h-10 w-10 text-sm' }} rounded-full object-cover {% if user.is_organization %}ring-2 ring-white{% endif %}">
+    {% else %}
+    <span class="{{ size|default:'h-10 w-10 text-sm' }} flex select-none items-center justify-center rounded-full font-semibold text-white {% if user.is_organization %}ring-2 ring-white{% endif %}"
+          data-avatar-seed="u{{ user.pk }}"
+          style="background-image: linear-gradient(135deg, #10b981, #0f766e)"
+          aria-hidden="true">{{ display_name|first|upper }}</span>
+    {% endif %}
+</span>
+{% endwith %}

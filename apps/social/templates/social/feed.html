@@ -3,70 +3,461 @@
 {% block title %}Feed | Voluntree{% endblock %}
 {% block page_title %}Feed{% endblock %}
 
+{% block header_actions %}
+<button type="button" data-open-composer
+        class="hidden items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95 sm:inline-flex">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+    </svg>
+    Novo post
+</button>
+{% endblock %}
+
 {% block content %}
-<div class="mx-auto max-w-2xl space-y-6">
-    <form method="post"
-          class="rounded-xl border border-slate-200 p-4
-                 [&_textarea]:w-full [&_textarea]:resize-none [&_textarea]:rounded-md [&_textarea]:border [&_textarea]:border-slate-300
-                 [&_textarea]:px-3 [&_textarea]:py-2 [&_textarea]:text-slate-800
-                 [&_textarea]:focus:border-emerald-500 [&_textarea]:focus:outline-none [&_textarea]:focus:ring-1 [&_textarea]:focus:ring-emerald-500
-                 [&_.errorlist]:mb-2 [&_.errorlist]:list-none [&_.errorlist]:rounded-md [&_.errorlist]:bg-red-50
-                 [&_.errorlist]:px-3 [&_.errorlist]:py-2 [&_.errorlist]:text-sm [&_.errorlist]:text-red-600">
+<style>
+    .post-card { animation: card-in 420ms ease both; }
+    @keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+
+    .composer[open] { animation: dialog-in 220ms cubic-bezier(.2, .9, .3, 1.2); }
+    .composer::backdrop { background: rgb(15 23 42 / .55); backdrop-filter: blur(4px); }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+
+    .composer-field textarea {
+        width: 100%;
+        min-height: 8rem;
+        max-height: 50vh;
+        resize: none;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: rgb(30 41 59);
+        font-size: 1.125rem;
+        line-height: 1.6;
+    }
+    .composer-field textarea::placeholder { color: rgb(148 163 184); }
+
+    .clamp-6 {
+        display: -webkit-box;
+        -webkit-line-clamp: 6;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .like-btn[aria-pressed="true"] { color: rgb(239 68 68); }
+    .like-btn[aria-pressed="true"] .like-icon { fill: currentColor; }
+    .like-btn.is-popping .like-icon { animation: like-pop 380ms cubic-bezier(.17, .89, .32, 1.49); }
+    @keyframes like-pop { 40% { transform: scale(1.35); } }
+
+    .like-burst { opacity: 0; transform: scale(.4); }
+    .like-burst.is-active { animation: like-burst 850ms ease forwards; }
+    @keyframes like-burst {
+        15% { opacity: .95; transform: scale(1.15); }
+        30% { transform: scale(.95); }
+        45% { transform: scale(1); }
+        80% { opacity: .95; transform: scale(1); }
+        100% { opacity: 0; transform: scale(1); }
+    }
+
+    .post-menu summary::-webkit-details-marker { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .post-card, .composer[open], .like-burst.is-active, .like-btn.is-popping .like-icon { animation: none; }
+    }
+</style>
+
+<div class="mx-auto flex max-w-5xl justify-center gap-8">
+    <div class="w-full min-w-0 max-w-xl">
+        {# Atalho de criacao, no estilo "No que voce esta pensando?" #}
+        <div class="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            {% include "social/_avatar.html" with user=request.user size="h-10 w-10 text-sm" %}
+            <button type="button" data-open-composer
+                    class="min-w-0 flex-1 truncate rounded-full bg-slate-100 px-4 py-2.5 text-left text-sm text-slate-500 transition hover:bg-slate-200">
+                No que você está pensando, {{ request.user.name|default:request.user.username }}?
+            </button>
+            <button type="button" data-open-composer
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-emerald-600 transition hover:bg-emerald-50"
+                    title="Criar post" aria-label="Criar post">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="space-y-6">
+            {% for post in posts %}
+            <article class="post-card rounded-2xl border border-slate-200 bg-white shadow-sm"
+                     {% if forloop.counter0 < 10 %}style="animation-delay: {{ forloop.counter0 }}0ms"{% endif %}>
+                <header class="flex items-center gap-3 px-4 pt-4">
+                    {% include "social/_avatar.html" with user=post.author size="h-10 w-10 text-sm" %}
+
+                    <div class="min-w-0 flex-1 leading-tight">
+                        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span class="break-words text-sm font-semibold text-slate-900">{{ post.author.name|default:post.author.username }}</span>
+                            {% if post.author.is_organization %}
+                            <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">ONG</span>
+                            {% elif post.author.volunteer %}
+                            <span class="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">Voluntário</span>
+                            {% endif %}
+                        </div>
+                        <time class="text-xs text-slate-400"
+                              datetime="{{ post.created_at|date:'c' }}"
+                              title="{{ post.created_at|date:'d/m/Y \à\s H:i' }}">{{ post.created_at|date:'d/m/Y H:i' }}</time>
+                    </div>
+
+                    {% if post.author_id == request.user.id %}
+                    <details class="post-menu relative">
+                        <summary class="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                                 aria-label="Opções do post">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="5" cy="12" r="1.8"></circle>
+                                <circle cx="12" cy="12" r="1.8"></circle>
+                                <circle cx="19" cy="12" r="1.8"></circle>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 z-10 mt-1 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                            <form method="post" action="{% url 'delete_post' post.pk %}"
+                                  onsubmit="return confirm('Apagar este post? Essa ação não pode ser desfeita.');">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18"></path>
+                                        <path d="M8 6V4h8v2"></path>
+                                        <path d="M19 6l-1 14H6L5 6"></path>
+                                    </svg>
+                                    Apagar post
+                                </button>
+                            </form>
+                        </div>
+                    </details>
+                    {% endif %}
+                </header>
+
+                {% if post.content|length <= 140 %}
+                {# Posts curtos viram um "card" em destaque; dois cliques curtem, como no Instagram #}
+                <div class="relative mx-4 mt-3 flex min-h-[15rem] select-none items-center justify-center overflow-hidden rounded-xl px-5 py-10 text-center sm:px-8 [touch-action:manipulation]"
+                     data-gradient-seed="p{{ post.pk }}"
+                     data-dbl-like
+                     style="background-image: linear-gradient(135deg, #059669, #0f766e)">
+                    <p class="whitespace-pre-line break-words text-xl font-semibold leading-snug text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.18)] sm:text-2xl">{{ post.content }}</p>
+                    <svg class="like-burst pointer-events-none absolute h-24 w-24 text-white drop-shadow-lg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                    </svg>
+                </div>
+                {% else %}
+                <div class="px-4 pt-3">
+                    <p class="clamp-6 whitespace-pre-line break-words text-[15px] leading-relaxed text-slate-800" data-clamp>{{ post.content }}</p>
+                    <button type="button" class="mt-1 text-sm font-medium text-slate-500 hover:text-slate-900" data-expand hidden>ver mais</button>
+                </div>
+                {% endif %}
+
+                <footer class="flex items-center px-2 py-2">
+                    <form method="post" action="{% url 'toggle_like' post.pk %}" data-like-form>
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="like-btn flex items-center gap-1.5 rounded-full px-2 py-1.5 text-slate-700 transition hover:bg-slate-100 active:scale-95"
+                                aria-pressed="{% if post.liked %}true{% else %}false{% endif %}"
+                                aria-label="{% if post.liked %}Descurtir{% else %}Curtir{% endif %}">
+                            <svg class="like-icon h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                            </svg>
+                            <span class="text-sm font-semibold tabular-nums" data-like-count>{{ post.like_count }}</span>
+                        </button>
+                    </form>
+                </footer>
+            </article>
+            {% empty %}
+            <div class="rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <h2 class="mt-4 text-lg font-semibold text-slate-900">Nenhum post ainda</h2>
+                <p class="mt-1 text-sm text-slate-500">Seja o primeiro a compartilhar algo com a comunidade.</p>
+                <button type="button" data-open-composer
+                        class="mt-5 rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                    Criar primeiro post
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <aside class="hidden w-72 shrink-0 xl:block">
+        <div class="sticky top-5 space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    {% include "social/_avatar.html" with user=request.user size="h-14 w-14 text-lg" %}
+                    <div class="min-w-0">
+                        <p class="truncate font-semibold text-slate-900">{{ request.user.name|default:request.user.username }}</p>
+                        <p class="truncate text-sm text-slate-500">@{{ request.user.username }}</p>
+                    </div>
+                </div>
+
+                <dl class="mt-4 grid grid-cols-2 gap-3 text-center">
+                    <div class="rounded-xl bg-slate-50 py-3">
+                        <dd class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</dd>
+                        <dt class="text-xs text-slate-500">Publicações</dt>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 py-3">
+                        <dd class="text-xl font-semibold tabular-nums text-slate-900">{{ likes_received }}</dd>
+                        <dt class="text-xs text-slate-500">Curtidas recebidas</dt>
+                    </div>
+                </dl>
+
+                <button type="button" data-open-composer
+                        class="mt-4 w-full rounded-full bg-emerald-600 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                    Criar post
+                </button>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 text-sm">
+                <p class="font-semibold text-emerald-900">Dica</p>
+                <p class="mt-1 text-emerald-800/80">Posts curtos aparecem em destaque. Dê dois cliques neles para curtir.</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+{# Botao flutuante no celular #}
+<button type="button" data-open-composer
+        class="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 transition active:scale-95 sm:hidden"
+        aria-label="Criar post">
+    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+    </svg>
+</button>
+
+<dialog id="composer" aria-labelledby="composerTitle"
+        class="composer m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white p-0 shadow-2xl"
+        {% if form.errors %}data-open-on-load{% endif %}>
+    <form method="post" action="{% url 'feed' %}" class="flex flex-col">
         {% csrf_token %}
-        {{ form.content.errors }}
-        {{ form.content }}
-        <div class="mt-3 flex justify-end">
-            <button type="submit"
-                    class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700">
+        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <button type="button" data-close-composer
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                    aria-label="Fechar">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
+            </button>
+            <h2 id="composerTitle" class="text-base font-semibold text-slate-900">Criar publicação</h2>
+            <button type="submit" id="composerSubmit" disabled
+                    class="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-200">
                 Publicar
             </button>
         </div>
-    </form>
 
-    <ul class="space-y-4">
-        {% for post in posts %}
-        <li class="rounded-xl border border-slate-200 p-4">
-            <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-emerald-100 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                    {% with display_name=post.author.name|default:post.author.username %}{{ display_name|first|upper }}{% endwith %}
-                </span>
-
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-medium text-slate-900">{{ post.author.name|default:post.author.username }}</span>
-                        {% if post.author.is_organization %}
-                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">ONG</span>
-                        {% elif post.author.volunteer %}
-                        <span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-700">Voluntário</span>
-                        {% endif %}
-                        <span class="text-xs text-slate-400" title="{{ post.created_at|date:'d/m/Y H:i' }}">
-                            há {{ post.created_at|timesince }}
-                        </span>
-                    </div>
-
-                    <p class="mt-2 whitespace-pre-line break-words text-slate-700">{{ post.content }}</p>
-                </div>
-
-                {% if post.author_id == request.user.id %}
-                <form method="post" action="{% url 'delete_post' post.pk %}"
-                      onsubmit="return confirm('Apagar este post?');">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
-                            title="Apagar post">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M3 6h18"></path>
-                            <path d="M8 6V4h8v2"></path>
-                            <path d="M19 6l-1 14H6L5 6"></path>
+        <div class="px-5 pt-4">
+            <div class="flex items-center gap-3">
+                {% include "social/_avatar.html" with user=request.user size="h-10 w-10 text-sm" %}
+                <div class="leading-tight">
+                    <p class="text-sm font-semibold text-slate-900">{{ request.user.name|default:request.user.username }}</p>
+                    <p class="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M2 12h20"></path>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                         </svg>
-                    </button>
-                </form>
-                {% endif %}
+                        Visível para toda a comunidade
+                    </p>
+                </div>
             </div>
-        </li>
-        {% empty %}
-        <li class="py-10 text-center text-slate-500">Nenhum post ainda. Seja o primeiro a publicar!</li>
-        {% endfor %}
-    </ul>
-</div>
+
+            {% if form.content.errors %}
+            <div class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+                {% for error in form.content.errors %}{{ error }} {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="composer-field mt-3">{{ form.content }}</div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+            <p class="hidden text-xs text-slate-400 sm:block">
+                <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans">Ctrl</kbd>
+                +
+                <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans">Enter</kbd>
+                para publicar
+            </p>
+            <div class="ml-auto flex items-center gap-2">
+                <span id="charCount" class="text-xs tabular-nums text-slate-400">0/1000</span>
+                <svg class="h-6 w-6 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="rgb(226 232 240)" stroke-width="2.5"></circle>
+                    <circle id="charRing" cx="12" cy="12" r="9" fill="none" stroke="rgb(16 185 129)" stroke-width="2.5"
+                            stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55"
+                            style="transition: stroke-dashoffset 150ms ease, stroke 150ms ease"></circle>
+                </svg>
+            </div>
+        </div>
+    </form>
+</dialog>
+
+<script>
+(() => {
+    // ---------- Cores: avatares e cards em destaque ganham um gradiente fixo por usuario/post ----------
+    const GRADIENTS = [
+        ['#059669', '#0f766e'],
+        ['#ea580c', '#db2777'],
+        ['#7c3aed', '#4f46e5'],
+        ['#e11d48', '#9333ea'],
+        ['#0284c7', '#1d4ed8'],
+        ['#0d9488', '#4d7c0f'],
+    ];
+    const hash = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
+    const gradientFor = (seed) => {
+        const [from, to] = GRADIENTS[Math.abs(hash(seed)) % GRADIENTS.length];
+        return `linear-gradient(135deg, ${from}, ${to})`;
+    };
+    document.querySelectorAll('[data-avatar-seed]').forEach((el) => {
+        el.style.backgroundImage = gradientFor(el.dataset.avatarSeed);
+    });
+    document.querySelectorAll('[data-gradient-seed]').forEach((el) => {
+        el.style.backgroundImage = gradientFor(el.dataset.gradientSeed);
+    });
+
+    // ---------- Tempo relativo ("há 5 minutos") ----------
+    const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+    const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60]];
+    const relativeTime = (date) => {
+        const seconds = (date - Date.now()) / 1000;
+        if (Math.abs(seconds) < 60) return 'agora mesmo';
+        if (Math.abs(seconds) >= 7 * 86400) {
+            const sameYear = date.getFullYear() === new Date().getFullYear();
+            return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' });
+        }
+        const [unit, size] = UNITS.find(([, size]) => Math.abs(seconds) >= size);
+        return rtf.format(Math.trunc(seconds / size), unit);
+    };
+    const refreshTimes = () => {
+        document.querySelectorAll('time[datetime]').forEach((el) => {
+            el.textContent = relativeTime(new Date(el.dateTime));
+        });
+    };
+    refreshTimes();
+    setInterval(refreshTimes, 60_000);
+
+    // ---------- "ver mais" em posts longos ----------
+    document.querySelectorAll('[data-clamp]').forEach((text) => {
+        const button = text.nextElementSibling;
+        if (text.scrollHeight <= text.clientHeight + 1) return;
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            text.classList.remove('clamp-6');
+            button.hidden = true;
+        });
+    });
+
+    // ---------- Modal de criacao ----------
+    const composer = document.getElementById('composer');
+    const composerForm = composer.querySelector('form');
+    const textarea = composer.querySelector('textarea');
+    const submit = document.getElementById('composerSubmit');
+    const counter = document.getElementById('charCount');
+    const ring = document.getElementById('charRing');
+    const maxLength = textarea.maxLength > 0 ? textarea.maxLength : 1000;
+    const RING_LENGTH = 2 * Math.PI * 9;
+
+    const syncComposer = () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+
+        const length = textarea.value.length;
+        const ratio = Math.min(length / maxLength, 1);
+        counter.textContent = `${length}/${maxLength}`;
+        ring.style.opacity = length ? 1 : 0;
+        ring.style.strokeDashoffset = RING_LENGTH * (1 - ratio);
+        ring.style.stroke = ratio >= 1 ? 'rgb(239 68 68)' : ratio > 0.9 ? 'rgb(245 158 11)' : 'rgb(16 185 129)';
+        submit.disabled = textarea.value.trim() === '';
+    };
+    const openComposer = () => {
+        composer.showModal();
+        syncComposer();
+        textarea.focus();
+    };
+
+    document.querySelectorAll('[data-open-composer]').forEach((button) => button.addEventListener('click', openComposer));
+    composer.querySelectorAll('[data-close-composer]').forEach((button) => button.addEventListener('click', () => composer.close()));
+    composer.addEventListener('click', (event) => {
+        if (event.target === composer) composer.close();
+    });
+    textarea.addEventListener('input', syncComposer);
+    textarea.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !submit.disabled) {
+            composerForm.requestSubmit();
+        }
+    });
+    composerForm.addEventListener('submit', () => {
+        submit.disabled = true;
+        submit.textContent = 'Publicando...';
+    });
+    if (composer.hasAttribute('data-open-on-load')) openComposer();
+
+    // ---------- Curtidas ----------
+    const setLiked = (form, liked, count) => {
+        const button = form.querySelector('.like-btn');
+        button.setAttribute('aria-pressed', String(liked));
+        button.setAttribute('aria-label', liked ? 'Descurtir' : 'Curtir');
+        form.querySelector('[data-like-count]').textContent = count;
+        if (liked) {
+            button.classList.remove('is-popping');
+            void button.offsetWidth;
+            button.classList.add('is-popping');
+        }
+    };
+
+    const toggleLike = async (form, { onlyLike = false } = {}) => {
+        if (form.dataset.busy) return;
+        const wasLiked = form.querySelector('.like-btn').getAttribute('aria-pressed') === 'true';
+        if (onlyLike && wasLiked) return;
+
+        const previousCount = Number(form.querySelector('[data-like-count]').textContent);
+        form.dataset.busy = '1';
+        setLiked(form, !wasLiked, previousCount + (wasLiked ? -1 : 1));
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'fetch' },
+            });
+            if (!response.ok) throw new Error(response.statusText);
+            const data = await response.json();
+            setLiked(form, data.liked, data.like_count);
+        } catch {
+            setLiked(form, wasLiked, previousCount);
+        } finally {
+            delete form.dataset.busy;
+        }
+    };
+
+    document.querySelectorAll('[data-like-form]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            toggleLike(form);
+        });
+    });
+
+    document.querySelectorAll('[data-dbl-like]').forEach((card) => {
+        card.addEventListener('dblclick', () => {
+            const burst = card.querySelector('.like-burst');
+            burst.classList.remove('is-active');
+            void burst.offsetWidth;
+            burst.classList.add('is-active');
+            toggleLike(card.closest('article').querySelector('[data-like-form]'), { onlyLike: true });
+        });
+    });
+
+    // ---------- Fecha o menu "..." ao clicar fora ----------
+    document.addEventListener('click', (event) => {
+        document.querySelectorAll('details.post-menu[open]').forEach((menu) => {
+            if (!menu.contains(event.target)) menu.removeAttribute('open');
+        });
+    });
+})();
+</script>
 {% endblock %}
