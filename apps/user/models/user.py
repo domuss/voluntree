@@ -33,3 +33,7 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_organization(self):
+        return hasattr(self, "organization")
