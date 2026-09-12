@@ -3,17 +3,6 @@
 {% block title %}Feed | Voluntree{% endblock %}
 {% block page_title %}Feed{% endblock %}
 
-{% block header_actions %}
-<button type="button" data-open-composer
-        class="hidden items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95 sm:inline-flex">
-    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-        <path d="M12 5v14"></path>
-        <path d="M5 12h14"></path>
-    </svg>
-    Novo post
-</button>
-{% endblock %}
-
 {% block content %}
 <style>
     .post-card { animation: card-in 420ms ease both; }
@@ -53,22 +42,13 @@
 
 <div class="mx-auto flex max-w-5xl justify-center gap-8">
     <div class="w-full min-w-0 max-w-xl">
-        {# Atalho de criacao, no estilo "No que voce esta pensando?" #}
+        {# Unico ponto de criacao de post: clicar no campo abre o modal #}
         <div class="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
             {% include "social/_avatar.html" with user=request.user size="h-10 w-10 text-sm" %}
             <button type="button" data-open-composer
                     class="min-w-0 flex-1 truncate rounded-full bg-slate-100 px-4 py-2.5 text-left text-sm text-slate-500 transition hover:bg-slate-200">
                 No que você está pensando, {{ request.user.name|default:request.user.username }}?
-            </button>
-            <button type="button" data-open-composer
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-emerald-600 transition hover:bg-emerald-50"
-                    title="Criar post" aria-label="Criar post">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-                </svg>
-            </button>
-        </div>
+            </button>        </div>
 
         <div class="space-y-6">
             {% for post in posts %}
@@ -133,11 +113,7 @@
                     </svg>
                 </div>
                 <h2 class="mt-4 text-lg font-semibold text-slate-900">Nenhum post ainda</h2>
-                <p class="mt-1 text-sm text-slate-500">Seja o primeiro a compartilhar algo com a comunidade.</p>
-                <button type="button" data-open-composer
-                        class="mt-5 rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
-                    Criar primeiro post
-                </button>
+                <p class="mt-1 text-sm text-slate-500">Seja o primeiro a compartilhar algo com a comunidade usando o campo acima.</p>
             </div>
             {% endfor %}
         </div>
@@ -157,25 +133,9 @@
                 <div class="mt-4 rounded-xl bg-slate-50 py-3 text-center">
                     <p class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</p>
                     <p class="text-xs text-slate-500">Publicações</p>
-                </div>
-
-                <button type="button" data-open-composer
-                        class="mt-4 w-full rounded-full bg-emerald-600 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
-                    Criar post
-                </button>
-            </div>        </div>
+                </div>            </div>        </div>
     </aside>
 </div>
-
-{# Botao flutuante no celular #}
-<button type="button" data-open-composer
-        class="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 transition active:scale-95 sm:hidden"
-        aria-label="Criar post">
-    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-        <path d="M12 5v14"></path>
-        <path d="M5 12h14"></path>
-    </svg>
-</button>
 
 <dialog id="composer" aria-labelledby="composerTitle"
         class="composer m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white p-0 shadow-2xl"
