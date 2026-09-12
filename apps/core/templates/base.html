@@ -184,9 +184,10 @@
             </div>
 
             <nav class="mt-10 flex flex-1 flex-col gap-3" aria-label="Menu principal">
+                {% with current=request.resolver_match.url_name %}
                 <a href="{% url 'home' %}"
-                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200"
-                   aria-current="page"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'home' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
+                   {% if current == 'home' %}aria-current="page"{% endif %}
                    title="Eventos">
                     <span class="flex h-11 w-11 items-center justify-center">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -200,6 +201,21 @@
                         Eventos
                     </span>
                 </a>
+
+                <a href="{% url 'feed' %}"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'feed' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
+                   {% if current == 'feed' %}aria-current="page"{% endif %}
+                   title="Feed">
+                    <span class="flex h-11 w-11 items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                        Feed
+                    </span>
+                </a>
+                {% endwith %}
 
                 <a href="#"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
