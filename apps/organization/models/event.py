@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 from apps.organization.models import Organization
 from apps.volunteer.models import Volunteer
@@ -11,6 +12,7 @@ class Event(models.Model):
     description = models.TextField(verbose_name="Descrição")
     spots = models.PositiveIntegerField(verbose_name="Vagas")
     duration = models.PositiveIntegerField(verbose_name="Duração")
+    slug = models.SlugField(max_length=100, blank=True, unique=True)
 
     organizers = models.ManyToManyField(
         Organization, related_name="events", verbose_name="Organizadores"
@@ -26,3 +28,6 @@ class Event(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("organization:event_details", args=[self.slug])
