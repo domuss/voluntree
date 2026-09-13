@@ -1,0 +1,18 @@
+{% with input_type=field.field.widget.input_type %}
+<div class="field{% if field.errors %} is-invalid{% endif %}{% if field.value and input_type != 'password' %} is-filled{% endif %}"
+     data-field
+     {% if autocomplete %}data-autocomplete="{{ autocomplete }}"{% endif %}
+     {% if mask %}data-mask="{{ mask }}"{% endif %}
+     {% if match %}data-match="{{ match }}"{% endif %}>
+    <div class="field-box">
+        {{ field }}
+        <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+    </div>
+    <p class="field-support{% if help %} has-help{% endif %}" id="{{ field.auto_id }}_support">
+        <svg class="field-error-icon mt-px h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+        </svg>
+        <span data-field-message data-help="{{ help|default:'' }}">{% if field.errors %}{{ field.errors.0 }}{% else %}{{ help|default:'' }}{% endif %}</span>
+    </p>
+</div>
+{% endwith %}
