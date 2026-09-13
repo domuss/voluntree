@@ -1,5 +1,5 @@
 from django import forms
-from .models.user import User
+from apps.user.models.user import User
 from apps.volunteer.models.volunteer import Volunteer
 from apps.organization.models import Organization
 from django.db import transaction
