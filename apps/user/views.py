@@ -6,6 +6,9 @@ from .forms import VolunteerSignUpForm, OrganizationSignUpForm
 from .models import User
 from apps.volunteer.models import Volunteer
 from apps.organization.models import Organization
+from django.views.generic.edit import FormView
+from django.urls import reverse_lazy
+from .mixins import AnonymousRequiredMixin
 
 
 class MyLoginView(LoginView):
@@ -17,52 +20,24 @@ class MyLogoutView(LogoutView):
     next_page = "login"
 
 
-def volunteer_signup(request):
+class VolunteerSignupView(AnonymousRequiredMixin, FormView):
+    template_name = "user/signup_volunteer.html"
+    form_class = VolunteerSignUpForm
+    success_url = reverse_lazy("home")
 
-    if request.user.is_authenticated:
-        return redirect("home")
-
-    if request.method == "POST":
-        form = VolunteerSignUpForm(request.POST)
-        if form.is_valid():
-            data = form.cleaned_data
-            with transaction.atomic():
-                user = User.objects.create_user(
-                    email=data["email"],
-                    username=data["username"],
-                    name=data["name"],
-                    password=data["password1"],
-                )
-                Volunteer.objects.create(user=user, cpf=data["cpf"])
-            login(request, user)
-            return redirect("home")
-    else:
-        form = VolunteerSignUpForm()
-
-    return render(request, "user/signup_volunteer.html", {"form": form})
+    def form_valid(self, form):
+        user = form.save()
+        login(self.request, user)
+        return super().form_valid(form)
 
 
-def organization_signup(request):
+class OrganizationSignupView(AnonymousRequiredMixin, FormView):
+    template_name = "user/signup_organization.html"
+    form_class = OrganizationSignUpForm
+    success_url = reverse_lazy("home")
 
-    if request.user.is_authenticated:
-        return redirect("home")
-
-    if request.method == "POST":
-            form = OrganizationSignUpForm(request.POST)
-            if form.is_valid():
-                data = form.cleaned_data
-                with transaction.atomic():
-                    user = User.objects.create_user(
-                        email=data["email"],
-                        username=data["username"],
-                        name=data["name"],
-                        password=data["password1"],
-                    )
-                    Organization.objects.create(user=user, cnpj=data["cnpj"])
-                login(request, user)
-                return redirect("home")
-    else:
-        form = OrganizationSignUpForm()
-    
-    return render(request, "user/signup_organization.html", {"form": form})
+    def form_valid(self, form):
+        user = form.save()
+        login(self.request, user)
+        return super().form_valid(form)
 
