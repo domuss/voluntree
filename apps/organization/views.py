@@ -1,3 +1,89 @@
-from django.shortcuts import render
+from django.http import HttpRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.utils.text import slugify
+from django.views import View
+from django.views.generic.detail import DetailView
+from django.views.generic.edit import DeleteView
 
-# Create your views here.
+from apps.organization.forms import EventForm
+from apps.organization.models.event import Event
+
+EVENT_FORM_TEMPLATE = "organization/event/form.html"
+
+
+def __get_event(slug: str | None = None) -> Event | None:
+    return get_object_or_404(Event, slug=slug) if slug is not None else None
+
+
+class EventSave(View):
+
+    def get(self, request, slug: str | None = None):
+        event = __get_event(slug=slug)
+        form = EventForm(instance=event)
+        page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
+
+        return render(
+            request,
+            EVENT_FORM_TEMPLATE,
+            {"form": form, "page_title": page_title},
+        )
+
+    def post(self, request: HttpRequest, slug: str | None = None):
+        event = __get_event(slug)
+        form = EventForm(request.POST, instance=event)
+        page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
+
+        if form.is_valid():
+            event_saved = form.save(commit=False)
+            event_saved.slug = slugify(event_saved.title)
+            event_saved.save()
+            form.save_m2m()
+
+            return redirect(event_saved)
+
+        return render(
+            request,
+            EVENT_FORM_TEMPLATE,
+            {"form": form, "page_title": page_title},
+        )
+
+
+class EventDelete(View):
+    def get(self, request, slug: str | None = None):
+        event = get_object_or_404(Event, slug=slug)
+
+        return render(
+            request, "organization/event/confirm_delete.html", {"event": event}
+        )
+
+    def delete(self, request, slug: str | None = None):
+        print("TA CHEGANDO NO DELETE")
+        event = get_object_or_404(Event, slug=slug)
+        event.delete()
+
+        return redirect("core:home")
+
+
+class EventDetails(DetailView):
+    model = Event
+    template_name = "organization/event/details.html"
+
+    # o que carregar, evita de deixar lazy e fazer várias queries
+    def get_queryset(self):
+        return (
+            super().get_queryset().prefetch_related("organizers__user", "participants")
+        )
+
+    # colocar variáveis no template
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["now"] = timezone.now()
+        context["participants_count"] = self.object.participants.count()
+        context["available_spots"] = max(
+            self.object.spots - context["participants_count"], 0
+        )
+        context["event_has_finished"] = self.object.event_date < context["now"]
+
+        return context

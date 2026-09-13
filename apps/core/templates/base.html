@@ -6,6 +6,135 @@
     <title>{% block title %}Voluntree{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        .btn {
+            align-items: center;
+            border-radius: .5rem;
+            display: inline-flex;
+            font-size: .875rem;
+            font-weight: 600;
+            height: 2.75rem;
+            justify-content: center;
+            line-height: 1.25rem;
+            padding: 0 1.25rem;
+            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .btn:focus-visible,
+        .form-field-control :is(input, textarea, select):focus-visible {
+            outline: 2px solid #047857;
+            outline-offset: 2px;
+        }
+
+        .btn-filled {
+            background: #047857;
+            color: #fff;
+        }
+
+        .btn-filled:hover {
+            background: #065f46;
+        }
+
+        .btn-tonal {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .btn-tonal:hover {
+            background: #d1fae5;
+        }
+
+        .form-alert {
+            align-items: flex-start;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: .75rem;
+            color: #991b1b;
+            display: flex;
+            gap: .625rem;
+            padding: .875rem 1rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: .375rem;
+        }
+
+        .form-field-label {
+            color: #334155;
+            font-size: .875rem;
+            font-weight: 600;
+            line-height: 1.25rem;
+        }
+
+        .form-field-control :is(input, textarea, select) {
+            background: #fff;
+            border: 1px solid #94a3b8;
+            border-radius: .625rem;
+            color: #0f172a;
+            display: block;
+            font-size: 1rem;
+            line-height: 1.5rem;
+            min-height: 2.75rem;
+            padding: .625rem .75rem;
+            width: 100%;
+        }
+
+        .form-field-control textarea {
+            min-height: 8rem;
+            resize: vertical;
+        }
+
+        .form-field-control select[multiple] {
+            min-height: 9.5rem;
+            padding: .5rem;
+        }
+
+        .form-field-control :is(input, textarea, select):hover {
+            border-color: #475569;
+        }
+
+        .form-field-control :is(input, textarea, select):focus {
+            border-color: #047857;
+            box-shadow: 0 0 0 1px #047857;
+            outline: none;
+        }
+
+        .form-field-control :is(input, textarea, select)::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-field.is-invalid .form-field-label,
+        .form-field.is-invalid .form-field-message {
+            color: #b91c1c;
+        }
+
+        .form-field.is-invalid .form-field-control :is(input, textarea, select) {
+            border-color: #b91c1c;
+        }
+
+        .form-field.is-invalid .form-field-control :is(input, textarea, select):focus {
+            box-shadow: 0 0 0 1px #b91c1c;
+        }
+
+        .form-field-help,
+        .form-field-message {
+            align-items: flex-start;
+            display: flex;
+            gap: .375rem;
+            font-size: .8125rem;
+            line-height: 1.125rem;
+            padding: 0 .25rem;
+        }
+
+        .form-field-help {
+            color: #64748b;
+        }
+
+        .form-field-message {
+            color: #b91c1c;
+        }
+
         .app-sidebar {
             width: 5rem;
             transition: width 260ms ease;

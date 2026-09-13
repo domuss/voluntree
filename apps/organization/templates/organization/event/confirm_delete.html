@@ -1,0 +1,15 @@
+{% extends "base.html" %} {% block page_title %}Exclusão de evento{% endblock %}
+{% block content %}
+
+<form method="post" action="{% url 'organization:delete_event' event.slug %}">
+  {% csrf_token %}
+  <p>Tem certeza que deseja deletar o evento "{{event}}"?</p>
+
+  <input type="hidden" name="_method" value="DELETE" />
+
+  <a href="{% url 'organization:event_details' event.slug %}">
+    Cancelar
+  </a>
+  <button type="submit">Confirmar</button>
+</form>
+{% endblock %}
