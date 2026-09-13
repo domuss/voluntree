@@ -1,0 +1,55 @@
+{% extends 'base_auth.html' %}
+
+{% block card_top %}
+<div class="js-only absolute inset-x-0 top-0 h-1 bg-emerald-100" aria-hidden="true">
+    <div data-step-progress class="h-full w-1/3 bg-emerald-700 transition-[width] duration-300 ease-out"></div>
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="post" novalidate data-validate>
+    {% csrf_token %}
+    <p data-step-status class="sr-only" aria-live="polite"></p>
+
+    <section data-step class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
+        <div>
+            <h1 class="auth-title">{% block step1_title %}{% endblock %}</h1>
+            <p class="auth-subtitle">{% block step1_text %}{% endblock %}</p>
+            <p class="mt-6 text-sm text-slate-700">{% block switch_account %}{% endblock %}</p>
+        </div>
+        <div class="mt-10 space-y-5 md:mt-0">
+            {% block step1_fields %}{% endblock %}
+        </div>
+    </section>
+
+    <section data-step class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
+        <div>
+            <h2 class="auth-title">Como você vai entrar</h2>
+            <p class="auth-subtitle">{% block step2_text %}Seu e-mail e um nome de usuário para fazer login.{% endblock %}</p>
+        </div>
+        <div class="mt-10 space-y-5 md:mt-0">
+            {% include 'user/partials/field.html' with field=form.email label='E-mail' autocomplete='email' %}
+            {% include 'user/partials/field.html' with field=form.username label='Nome de usuário' autocomplete='username' help='Você vai usar esse nome para fazer login.' %}
+        </div>
+    </section>
+
+    <section data-step class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
+        <div>
+            <h2 class="auth-title">Crie uma senha</h2>
+            <p class="auth-subtitle">Escolha uma senha que você não use em outros sites.</p>
+        </div>
+        <div class="mt-10 space-y-5 md:mt-0">
+            {% include 'user/partials/form_errors.html' %}
+            {% include 'user/partials/field.html' with field=form.password1 label='Senha' autocomplete='new-password' %}
+            {% include 'user/partials/field.html' with field=form.password2 label='Confirmar senha' autocomplete='new-password' match='password1' %}
+            {% include 'user/partials/show_password.html' %}
+        </div>
+    </section>
+
+    <div class="mt-12 flex flex-wrap items-center justify-end gap-2">
+        <a href="{% url 'login' %}" class="btn btn-tonal" data-step-login>Fazer login</a>
+        <button type="button" class="btn btn-tonal" data-step-back hidden>Voltar</button>
+        <button type="submit" class="btn btn-filled" data-step-next data-next-label="Próxima" data-submit-label="Criar conta">Criar conta</button>
+    </div>
+</form>
+{% endblock %}
