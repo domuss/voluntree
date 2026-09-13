@@ -3,7 +3,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
-    name = models.CharField(max_length=255, default="", blank=True)
+    name = models.CharField(max_length=255)
     email = models.EmailField(unique=True, verbose_name="E-mail")
     photo_url = models.URLField(
         null=True, blank=True, unique=True, verbose_name="URL da foto do usuário"
