@@ -21,16 +21,19 @@ class FeedTests(TestCase):
         Organization.objects.create(user=self.organization, cnpj="11.222.333/0001-81")
 
     def test_feed_requires_login(self):
-        response = self.client.get(reverse("feed"))
-        self.assertRedirects(response, f"{reverse('login')}?next={reverse('feed')}")
+        response = self.client.get(reverse("social:feed"))
+        self.assertRedirects(
+            response,
+            f"{reverse('user:login')}?next={reverse('social:feed')}",
+        )
 
     def test_create_post_sets_logged_user_as_author(self):
         self.client.force_login(self.volunteer)
         response = self.client.post(
-            reverse("feed"), {"title": "Olá!", "content": "Primeiro post!"}
+            reverse("social:feed"), {"title": "Olá!", "content": "Primeiro post!"}
         )
 
-        self.assertRedirects(response, reverse("feed"))
+        self.assertRedirects(response, reverse("social:feed"))
         post = Post.objects.get()
         self.assertEqual(post.author, self.volunteer)
         self.assertEqual(post.title, "Olá!")
@@ -38,14 +41,18 @@ class FeedTests(TestCase):
 
     def test_blank_post_is_rejected(self):
         self.client.force_login(self.volunteer)
-        response = self.client.post(reverse("feed"), {"title": "Olá!", "content": "   "})
+        response = self.client.post(
+            reverse("social:feed"), {"title": "Olá!", "content": "   "}
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Post.objects.exists())
 
     def test_post_without_title_is_rejected(self):
         self.client.force_login(self.volunteer)
-        response = self.client.post(reverse("feed"), {"title": "   ", "content": "Conteúdo"})
+        response = self.client.post(
+            reverse("social:feed"), {"title": "   ", "content": "Conteúdo"}
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Post.objects.exists())
@@ -55,7 +62,7 @@ class FeedTests(TestCase):
         Post.objects.create(author=self.organization, title="Mutirão na praia", content="Post da ONG")
         self.client.force_login(self.volunteer)
 
-        response = self.client.get(reverse("feed"))
+        response = self.client.get(reverse("social:feed"))
 
         self.assertContains(response, "Primeiro dia")
         self.assertContains(response, "Mutirão na praia")
@@ -68,16 +75,16 @@ class FeedTests(TestCase):
         post = Post.objects.create(author=self.volunteer, content="Vou apagar")
         self.client.force_login(self.volunteer)
 
-        response = self.client.post(reverse("delete_post", args=[post.pk]))
+        response = self.client.post(reverse("social:delete_post", args=[post.pk]))
 
-        self.assertRedirects(response, reverse("feed"))
+        self.assertRedirects(response, reverse("social:feed"))
         self.assertFalse(Post.objects.exists())
 
     def test_user_cannot_delete_someone_elses_post(self):
         post = Post.objects.create(author=self.organization, content="Post da ONG")
         self.client.force_login(self.volunteer)
 
-        response = self.client.post(reverse("delete_post", args=[post.pk]))
+        response = self.client.post(reverse("social:delete_post", args=[post.pk]))
 
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())
@@ -86,7 +93,7 @@ class FeedTests(TestCase):
         post = Post.objects.create(author=self.volunteer, content="Fica")
         self.client.force_login(self.volunteer)
 
-        response = self.client.get(reverse("delete_post", args=[post.pk]))
+        response = self.client.get(reverse("social:delete_post", args=[post.pk]))
 
         self.assertEqual(response.status_code, 405)
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())

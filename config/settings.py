@@ -121,8 +121,8 @@ MAILERS = {
 }
 
 # Configuracoes relacionadas a login
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "home"
-LOGOUT_REDIRECT_URL = "login"
+LOGIN_URL = "user:login"
+LOGIN_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "user:login"
 
 AUTH_USER_MODEL = "user.User"

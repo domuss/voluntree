@@ -17,13 +17,13 @@ class MyLoginView(LoginView):
 
 
 class MyLogoutView(LogoutView):
-    next_page = "login"
+    next_page = "user:login"
 
 
 class VolunteerSignupView(AnonymousRequiredMixin, FormView):
     template_name = "user/signup_volunteer.html"
     form_class = VolunteerSignUpForm
-    success_url = reverse_lazy("home")
+    success_url = reverse_lazy("core:home")
 
     def form_valid(self, form):
         user = form.save()
@@ -34,10 +34,9 @@ class VolunteerSignupView(AnonymousRequiredMixin, FormView):
 class OrganizationSignupView(AnonymousRequiredMixin, FormView):
     template_name = "user/signup_organization.html"
     form_class = OrganizationSignUpForm
-    success_url = reverse_lazy("home")
+    success_url = reverse_lazy("core:home")
 
     def form_valid(self, form):
         user = form.save()
         login(self.request, user)
         return super().form_valid(form)
-

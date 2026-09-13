@@ -147,7 +147,7 @@
     <div class="flex min-h-screen">
         <aside class="app-sidebar fixed inset-y-0 left-0 z-20 flex flex-col border-r border-slate-200 bg-white px-3 py-4 shadow-sm">
             <div class="sidebar-header">
-                <a href="{% url 'home' %}"
+                <a href="{% url 'core:home' %}"
                    class="sidebar-home grid h-12 grid-cols-[48px_1fr] items-center overflow-hidden rounded-lg text-slate-900 hover:bg-emerald-50"
                    aria-label="Pagina principal">
                     <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
@@ -191,7 +191,7 @@
 
             <nav class="mt-10 flex flex-1 flex-col gap-3" aria-label="Menu principal">
                 {% with current=request.resolver_match.url_name %}
-                <a href="{% url 'home' %}"
+                <a href="{% url 'core:home' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'home' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'home' %}aria-current="page"{% endif %}
                    title="Eventos">
@@ -208,7 +208,7 @@
                     </span>
                 </a>
 
-                <a href="{% url 'feed' %}"
+                <a href="{% url 'social:feed' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'feed' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'feed' %}aria-current="page"{% endif %}
                    title="Feed">
@@ -267,7 +267,7 @@
                         Perfil
                     </a>
 
-                    <form method="post" action="{% url 'logout' %}" class="shrink-0">
+                    <form method="post" action="{% url 'user:logout' %}" class="shrink-0">
                         {% csrf_token %}
                         <button type="submit"
                                 class="flex h-7 w-7 items-center justify-center rounded-md text-red-600 hover:bg-red-50"

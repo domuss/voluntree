@@ -4,7 +4,7 @@
 
 {% block step1_title %}Cadastrar organização{% endblock %}
 {% block step1_text %}Divulgue eventos e mobilize voluntários para a sua causa. Para começar, informe o nome e o CNPJ da organização.{% endblock %}
-{% block switch_account %}Quer participar como voluntário? <a href="{% url 'signup_volunteer' %}" class="link">Criar conta pessoal</a>{% endblock %}
+{% block switch_account %}Quer participar como voluntário? <a href="{% url 'user:signup_volunteer' %}" class="link">Criar conta pessoal</a>{% endblock %}
 
 {% block step1_fields %}
 {% include 'user/partials/field.html' with field=form.name label='Nome da organização' autocomplete='organization' %}

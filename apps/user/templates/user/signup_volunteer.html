@@ -4,7 +4,7 @@
 
 {% block step1_title %}Criar sua conta{% endblock %}
 {% block step1_text %}Participe de eventos e ações voluntárias perto de você. Para começar, informe seu nome e CPF.{% endblock %}
-{% block switch_account %}Vai cadastrar uma ONG? <a href="{% url 'signup_organization' %}" class="link">Criar conta de organização</a>{% endblock %}
+{% block switch_account %}Vai cadastrar uma ONG? <a href="{% url 'user:signup_organization' %}" class="link">Criar conta de organização</a>{% endblock %}
 
 {% block step1_fields %}
 {% include 'user/partials/field.html' with field=form.name label='Nome completo' autocomplete='name' %}
