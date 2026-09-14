@@ -11,9 +11,11 @@ class EventForm(forms.ModelForm):
             attrs={
                 "type": "datetime-local",
                 "step": "60",
+                "placeholder": "Data e hora",
             },
             format="%Y-%m-%dT%H:%M",
         ),
+        label="Data do evento"
     )
 
     class Meta:
@@ -27,6 +29,21 @@ class EventForm(forms.ModelForm):
             "duration",
             "organizers",
         ]
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "Título do evento"}),
+            "description": forms.Textarea(
+                attrs={
+                    "placeholder": (
+                        "Descreva o objetivo, atividades e orientações do evento"
+                    )
+                }
+            ),
+            "local": forms.TextInput(
+                attrs={"placeholder": "Endereço ou ponto de encontro"}
+            ),
+            "spots": forms.NumberInput(attrs={"placeholder": "0"}),
+            "duration": forms.NumberInput(attrs={"placeholder": "Horas"}),
+        }
 
     def clean_event_date(self):
         event_date = self.cleaned_data.get("event_date")

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block page_title %}{{page_title}}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<form method="post" novalidate class="mx-auto max-w-4xl space-y-8">
+<form method="post" novalidate class="event-form flex min-h-0 flex-1 flex-col gap-4">
     {% csrf_token %}
 
     {% if form.non_field_errors %}
@@ -23,34 +23,16 @@
         {{ hidden_field }}
     {% endfor %}
 
-    <div class="grid gap-6 md:grid-cols-2">
-        {% for field in form.visible_fields %}
-        <div class="form-field{% if field.errors %} is-invalid{% endif %}{% if field.name == 'description' or field.name == 'organizers' %} md:col-span-2{% endif %}">
-            <label class="form-field-label" for="{{ field.id_for_label }}">
-                {{ field.label }}
-                {% if field.field.required %}
-                <span class="text-red-600" aria-label="obrigatorio">*</span>
-                {% endif %}
-            </label>
-
-            <div class="form-field-control">
-                {{ field }}
+    <div class="border-b border-slate-200 pb-3">
+        <div class="form-field{% if form.title.errors %} is-invalid{% endif %}">
+            <label class="sr-only" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            <div class="form-field-control event-title-control">
+                {{ form.title }}
             </div>
 
-            {% if field.help_text %}
-            <p class="form-field-help" id="{{ field.auto_id }}_help">
-                <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M12 16v-4"></path>
-                    <path d="M12 8h.01"></path>
-                </svg>
-                <span>{{ field.help_text }}</span>
-            </p>
-            {% endif %}
-
-            {% if field.errors %}
+            {% if form.title.errors %}
             <div class="space-y-1" role="alert">
-                {% for error in field.errors %}
+                {% for error in form.title.errors %}
                 <p class="form-field-message">
                     <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
@@ -61,11 +43,197 @@
             </div>
             {% endif %}
         </div>
-        {% endfor %}
     </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-6">
+    <div class="grid min-h-0 flex-1 gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="grid min-h-0 gap-4 xl:grid-rows-[auto_minmax(0,1fr)]">
+            <section class="space-y-2" aria-labelledby="event-info-heading">
+                <h2 id="event-info-heading" class="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                    Informações
+                </h2>
+
+                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+                    <div class="form-field md:col-span-2 xl:col-span-3{% if form.local.errors %} is-invalid{% endif %}">
+                        <label class="form-field-label" for="{{ form.local.id_for_label }}">
+                            {{ form.local.label }}
+                            {% if form.local.field.required %}
+                            <span class="text-red-600" aria-label="obrigatorio">*</span>
+                            {% endif %}
+                        </label>
+
+                        <div class="form-field-control">
+                            {{ form.local }}
+                        </div>
+
+                        {% if form.local.errors %}
+                        <div class="space-y-1" role="alert">
+                            {% for error in form.local.errors %}
+                            <p class="form-field-message">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                                </svg>
+                                <span>{{ error }}</span>
+                            </p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field md:col-span-2 xl:col-span-3{% if form.event_date.errors %} is-invalid{% endif %}">
+                        <label class="form-field-label" for="{{ form.event_date.id_for_label }}">
+                            {{ form.event_date.label }}
+                            {% if form.event_date.field.required %}
+                            <span class="text-red-600" aria-label="obrigatorio">*</span>
+                            {% endif %}
+                        </label>
+
+                        <div class="form-field-control">
+                            {{ form.event_date }}
+                        </div>
+
+                        {% if form.event_date.errors %}
+                        <div class="space-y-1" role="alert">
+                            {% for error in form.event_date.errors %}
+                            <p class="form-field-message">
+                                <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                                </svg>
+                                <span>{{ error }}</span>
+                            </p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2 md:col-span-2 xl:col-span-6">
+                        <div class="form-field{% if form.spots.errors %} is-invalid{% endif %}">
+                            <label class="form-field-label" for="{{ form.spots.id_for_label }}">
+                                {{ form.spots.label }}
+                                {% if form.spots.field.required %}
+                                <span class="text-red-600" aria-label="obrigatorio">*</span>
+                                {% endif %}
+                            </label>
+
+                            <div class="form-field-control">
+                                {{ form.spots }}
+                            </div>
+
+                            {% if form.spots.errors %}
+                            <div class="space-y-1" role="alert">
+                                {% for error in form.spots.errors %}
+                                <p class="form-field-message">
+                                    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                                    </svg>
+                                    <span>{{ error }}</span>
+                                </p>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-field{% if form.duration.errors %} is-invalid{% endif %}">
+                            <label class="form-field-label" for="{{ form.duration.id_for_label }}">
+                                {{ form.duration.label }}
+                                {% if form.duration.field.required %}
+                                <span class="text-red-600" aria-label="obrigatorio">*</span>
+                                {% endif %}
+                            </label>
+
+                            <div class="form-field-control">
+                                {{ form.duration }}
+                            </div>
+
+                            {% if form.duration.errors %}
+                            <div class="space-y-1" role="alert">
+                                {% for error in form.duration.errors %}
+                                <p class="form-field-message">
+                                    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                                    </svg>
+                                    <span>{{ error }}</span>
+                                </p>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="event-description-section space-y-2" aria-labelledby="event-description-heading">
+                <h2 id="event-description-heading" class="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                    Descrição
+                </h2>
+
+                <div class="form-field{% if form.description.errors %} is-invalid{% endif %}">
+                    <label class="sr-only" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    <div class="form-field-control">
+                        {{ form.description }}
+                    </div>
+
+                    {% if form.description.errors %}
+                    <div class="space-y-1" role="alert">
+                        {% for error in form.description.errors %}
+                        <p class="form-field-message">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                            </svg>
+                            <span>{{ error }}</span>
+                        </p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+
+        <aside class="border-t border-slate-200 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+            <div class="form-field{% if form.organizers.errors %} is-invalid{% endif %}">
+                <label class="form-field-label" for="{{ form.organizers.id_for_label }}">
+                    {{ form.organizers.label }}
+                    {% if form.organizers.field.required %}
+                    <span class="text-red-600" aria-label="obrigatorio">*</span>
+                    {% endif %}
+                </label>
+
+                <div class="form-field-control">
+                    {{ form.organizers }}
+                </div>
+
+                {% if form.organizers.help_text %}
+                <p class="form-field-help" id="{{ form.organizers.auto_id }}_help">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    <span>{{ form.organizers.help_text }}</span>
+                </p>
+                {% endif %}
+
+                {% if form.organizers.errors %}
+                <div class="space-y-1" role="alert">
+                    {% for error in form.organizers.errors %}
+                    <p class="form-field-message">
+                        <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+                        </svg>
+                        <span>{{ error }}</span>
+                    </p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+
+    <div class="mt-auto flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
+        {% if form.instance.pk %}
+        <a href="{{ form.instance.get_absolute_url }}" class="btn btn-tonal">Cancelar</a>
+        {% else %}
         <a href="{% url 'core:home' %}" class="btn btn-tonal">Cancelar</a>
+        {% endif %}
         <button type="submit" class="btn btn-filled">Salvar evento</button>
     </div>
 </form>
