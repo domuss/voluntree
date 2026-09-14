@@ -15,7 +15,10 @@ class EventForm(forms.ModelForm):
             },
             format="%Y-%m-%dT%H:%M",
         ),
-        label="Data do evento"
+        label="Data do evento",
+    )
+    continue_editing = forms.BooleanField(
+            initial=False, required=False, widget=forms.HiddenInput(attrs={"id": "continue_editing"})
     )
 
     class Meta:
@@ -28,6 +31,7 @@ class EventForm(forms.ModelForm):
             "event_date",
             "duration",
             "organizers",
+            "continue_editing",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "Título do evento"}),

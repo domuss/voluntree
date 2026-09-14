@@ -35,19 +35,22 @@ class EventSave(View):
         form = EventForm(request.POST, instance=event)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
-        if form.is_valid():
-            event_saved = form.save()
-            # event_saved.slug = slugify(event_saved.title)
-            # event_saved.save()
-            # form.save_m2m()
+        if not form.is_valid():
+            return render(
+                request,
+                EVENT_FORM_TEMPLATE,
+                {"form": form, "page_title": page_title},
+            )
 
+        event_saved = form.save()
+        # event_saved.slug = slugify(event_saved.title)
+        # event_saved.save()
+        # form.save_m2m()
+
+        if not form.cleaned_data["continue_editing"]:
             return redirect(event_saved)
 
-        return render(
-            request,
-            EVENT_FORM_TEMPLATE,
-            {"form": form, "page_title": page_title},
-        )
+        return redirect("organization:edit_event", slug=event_saved.slug)
 
 
 class EventDelete(View):

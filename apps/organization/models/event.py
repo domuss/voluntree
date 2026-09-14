@@ -30,8 +30,10 @@ class Event(models.Model):
         verbose_name_plural = "Eventos"
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
+        new_slug = slugify(self.title)
+
+        if self.slug != new_slug:
+            self.slug = new_slug
 
         return super().save(*args, **kwargs)
 

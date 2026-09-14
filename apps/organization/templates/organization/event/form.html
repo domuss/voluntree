@@ -234,7 +234,19 @@
         {% else %}
         <a href="{% url 'core:home' %}" class="btn btn-tonal">Cancelar</a>
         {% endif %}
-        <button type="submit" class="btn btn-filled">Salvar evento</button>
+        <button type="submit" class="btn btn-filled">Salvar e sair</button>
+        <button type="submit" class="btn btn-filled" id="save-continue">Salvar e continuar</button>
     </div>
 </form>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  const continue_b = document.querySelector("#save-continue")
+  const continue_i = document.querySelector("#continue_editing")
+
+  continue_b.addEventListener("click", (e) => {
+    continue_i.value = "True"
+  })
+</script>
 {% endblock %}
