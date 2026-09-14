@@ -59,7 +59,6 @@ class EventDelete(View):
         )
 
     def delete(self, request, slug: str | None = None):
-        print("TA CHEGANDO NO DELETE")
         event = get_object_or_404(Event, slug=slug)
         event.delete()
 
