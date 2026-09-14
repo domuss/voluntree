@@ -1,18 +1,23 @@
+from enum import unique
+
 from django.db import models
 from django.urls import reverse
+from django.utils.text import slugify
 
 from apps.organization.models import Organization
 from apps.volunteer.models import Volunteer
 
 
 class Event(models.Model):
-    title = models.CharField(max_length=100, verbose_name="Título")
+    title = models.CharField(max_length=100, verbose_name="Título", unique=True)
     event_date = models.DateTimeField(verbose_name="Data do evento")
     local = models.CharField(max_length=150, verbose_name="Endereço")
     description = models.TextField(verbose_name="Descrição")
     spots = models.PositiveIntegerField(verbose_name="Vagas")
     duration = models.PositiveIntegerField(verbose_name="Duração")
-    slug = models.SlugField(max_length=100, blank=True, unique=True)
+    slug = models.SlugField(
+        max_length=100, blank=True, unique=True, default=slugify(title)
+    )
 
     organizers = models.ManyToManyField(
         Organization, related_name="events", verbose_name="Organizadores"
