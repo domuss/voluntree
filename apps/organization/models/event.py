@@ -15,9 +15,7 @@ class Event(models.Model):
     description = models.TextField(verbose_name="Descrição")
     spots = models.PositiveIntegerField(verbose_name="Vagas")
     duration = models.PositiveIntegerField(verbose_name="Duração")
-    slug = models.SlugField(
-        max_length=100, blank=True, unique=True, default=slugify(title)
-    )
+    slug = models.SlugField(max_length=100, blank=True, unique=True)
 
     organizers = models.ManyToManyField(
         Organization, related_name="events", verbose_name="Organizadores"
@@ -30,6 +28,12 @@ class Event(models.Model):
         ordering = ["title"]
         verbose_name = "Evento"
         verbose_name_plural = "Eventos"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title

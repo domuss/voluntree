@@ -13,14 +13,14 @@ from apps.organization.models.event import Event
 EVENT_FORM_TEMPLATE = "organization/event/form.html"
 
 
-def __get_event(slug: str | None = None) -> Event | None:
+def _get_event(slug: str | None = None) -> Event | None:
     return get_object_or_404(Event, slug=slug) if slug is not None else None
 
 
 class EventSave(View):
 
     def get(self, request, slug: str | None = None):
-        event = __get_event(slug=slug)
+        event = _get_event(slug=slug)
         form = EventForm(instance=event)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
@@ -31,15 +31,15 @@ class EventSave(View):
         )
 
     def post(self, request: HttpRequest, slug: str | None = None):
-        event = __get_event(slug)
+        event = _get_event(slug)
         form = EventForm(request.POST, instance=event)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
         if form.is_valid():
-            event_saved = form.save(commit=False)
-            event_saved.slug = slugify(event_saved.title)
-            event_saved.save()
-            form.save_m2m()
+            event_saved = form.save()
+            # event_saved.slug = slugify(event_saved.title)
+            # event_saved.save()
+            # form.save_m2m()
 
             return redirect(event_saved)
 
