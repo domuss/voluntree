@@ -1,15 +1,17 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
-from django.db import transaction
-from localflavor.br.forms import BRCPFField, BRCNPJField  # já tem o localflavor no projeto
-
-from .models.user import User
+from apps.user.models.user import User
 from apps.volunteer.models.volunteer import Volunteer
 from apps.organization.models import Organization
+from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
+from localflavor.br.forms import (
+    BRCPFField,
+    BRCNPJField,
+)
 
 
 class BaseSignUpForm(UserCreationForm):
-    
+
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("name", "email", "username")
@@ -27,7 +29,7 @@ class VolunteerSignUpForm(BaseSignUpForm):
 
     def clean_cpf(self):
         cpf = self.cleaned_data["cpf"]
-    
+
         if Volunteer.objects.filter(cpf=cpf).exists():
             raise forms.ValidationError("Este CPF já está cadastrado.")
         return cpf

@@ -14,7 +14,7 @@ def feed(request):
             post = form.save(commit=False)
             post.author = request.user
             post.save()
-            return redirect("feed")
+            return redirect("social:feed")
     else:
         form = PostForm()
 
@@ -34,4 +34,4 @@ def feed(request):
 def delete_post(request, pk):
     post = get_object_or_404(Post, pk=pk, author=request.user)
     post.delete()
-    return redirect("feed")
+    return redirect("social:feed")

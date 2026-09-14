@@ -10,3 +10,6 @@ class Organization(models.Model):
     class Meta():
         verbose_name = "Organização"
         verbose_name_plural = "Organizações"
+
+    def __str__(self):
+        return self.user.name

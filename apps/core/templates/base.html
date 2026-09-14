@@ -8,6 +8,229 @@
     <link rel="icon" type="image/svg+xml" href="{% static 'core/favicon.svg' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        .btn {
+            align-items: center;
+            border-radius: .5rem;
+            display: inline-flex;
+            font-size: .875rem;
+            font-weight: 600;
+            height: 2.75rem;
+            justify-content: center;
+            line-height: 1.25rem;
+            padding: 0 1.25rem;
+            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .btn:focus-visible,
+        .form-field-control :is(input, textarea, select):focus-visible {
+            outline: 2px solid #047857;
+            outline-offset: 2px;
+        }
+
+        .btn-filled {
+            background: #047857;
+            color: #fff;
+        }
+
+        .btn-filled:hover {
+            background: #065f46;
+        }
+
+        .btn-tonal {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .btn-tonal:hover {
+            background: #d1fae5;
+        }
+
+        .form-alert {
+            align-items: flex-start;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: .75rem;
+            color: #991b1b;
+            display: flex;
+            gap: .625rem;
+            padding: .875rem 1rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: .375rem;
+        }
+
+        .form-field-label {
+            color: #334155;
+            font-size: .875rem;
+            font-weight: 600;
+            line-height: 1.25rem;
+        }
+
+        .form-field-control :is(input, textarea, select) {
+            background: #fff;
+            border: 1px solid #94a3b8;
+            border-radius: .625rem;
+            color: #0f172a;
+            display: block;
+            font-size: 1rem;
+            line-height: 1.5rem;
+            min-height: 2.75rem;
+            padding: .625rem .75rem;
+            width: 100%;
+        }
+
+        .form-field-control textarea {
+            min-height: 8rem;
+            resize: vertical;
+        }
+
+        .form-field-control select[multiple] {
+            min-height: 9.5rem;
+            padding: .5rem;
+        }
+
+        .form-field-control :is(input, textarea, select):hover {
+            border-color: #475569;
+        }
+
+        .form-field-control :is(input, textarea, select):focus {
+            border-color: #047857;
+            box-shadow: 0 0 0 1px #047857;
+            outline: none;
+        }
+
+        .form-field-control :is(input, textarea, select)::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-field.is-invalid .form-field-label,
+        .form-field.is-invalid .form-field-message {
+            color: #b91c1c;
+        }
+
+        .form-field.is-invalid .form-field-control :is(input, textarea, select) {
+            border-color: #b91c1c;
+        }
+
+        .form-field.is-invalid .form-field-control :is(input, textarea, select):focus {
+            box-shadow: 0 0 0 1px #b91c1c;
+        }
+
+        .form-field-help,
+        .form-field-message {
+            align-items: flex-start;
+            display: flex;
+            gap: .375rem;
+            font-size: .8125rem;
+            line-height: 1.125rem;
+            padding: 0 .25rem;
+        }
+
+        .form-field-help {
+            color: #64748b;
+        }
+
+        .form-field-message {
+            color: #b91c1c;
+        }
+
+        .event-title-control input {
+            background: transparent;
+            border-color: transparent;
+            border-radius: .5rem;
+            color: #020617;
+            font-size: 1.875rem;
+            font-weight: 700;
+            line-height: 1.1;
+            min-height: 2.75rem;
+            padding: .25rem .5rem;
+        }
+
+        .event-title-control input:hover {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .event-title-control input:focus {
+            background: #fff;
+            border-color: #047857;
+            box-shadow: 0 0 0 1px #047857;
+        }
+
+        .event-title-control input::placeholder {
+            color: #94a3b8;
+        }
+
+        .content-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .content-panel > * {
+            margin-left: 0;
+            margin-right: 0;
+            max-width: none;
+            width: 100%;
+        }
+
+        .content-panel > form {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .event-form .form-field {
+            gap: .25rem;
+        }
+
+        .event-form .form-field-label {
+            font-size: .8125rem;
+            line-height: 1.125rem;
+        }
+
+        .event-form .form-field-control :is(input, textarea, select) {
+            min-height: 2.5rem;
+            padding-bottom: .5rem;
+            padding-top: .5rem;
+        }
+
+        .event-form .form-field-control textarea {
+            height: 6rem;
+            min-height: 6rem;
+        }
+
+        .event-form .form-field-control select[multiple] {
+            height: 13rem;
+            min-height: 13rem;
+        }
+
+        .event-form .event-description-section {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .event-form .event-description-section .form-field,
+        .event-form .event-description-section .form-field-control {
+            display: flex;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .event-form .event-description-section .form-field-control textarea {
+            height: 100%;
+            min-height: 9rem;
+        }
+
+        @media (min-width: 1280px) {
+            .event-form .event-description-section .form-field-control textarea {
+                min-height: 13rem;
+            }
+        }
+
         .app-sidebar {
             width: 5rem;
             transition: width 260ms ease;
@@ -149,7 +372,7 @@
     <div class="flex min-h-screen">
         <aside class="app-sidebar fixed inset-y-0 left-0 z-20 flex flex-col border-r border-slate-200 bg-white px-3 py-4 shadow-sm">
             <div class="sidebar-header">
-                <a href="{% url 'home' %}"
+                <a href="{% url 'core:home' %}"
                    class="sidebar-home grid h-12 grid-cols-[48px_1fr] items-center overflow-hidden rounded-lg text-slate-900 hover:bg-emerald-50"
                    aria-label="Pagina principal">
                     <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200">
@@ -193,7 +416,7 @@
 
             <nav class="mt-10 flex flex-1 flex-col gap-3" aria-label="Menu principal">
                 {% with current=request.resolver_match.url_name %}
-                <a href="{% url 'home' %}"
+                <a href="{% url 'core:home' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'home' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'home' %}aria-current="page"{% endif %}
                    title="Eventos">
@@ -210,7 +433,7 @@
                     </span>
                 </a>
 
-                <a href="{% url 'feed' %}"
+                <a href="{% url 'social:feed' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'feed' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'feed' %}aria-current="page"{% endif %}
                    title="Feed">
@@ -269,7 +492,7 @@
                         Perfil
                     </a>
 
-                    <form method="post" action="{% url 'logout' %}" class="shrink-0">
+                    <form method="post" action="{% url 'user:logout' %}" class="shrink-0">
                         {% csrf_token %}
                         <button type="submit"
                                 class="flex h-7 w-7 items-center justify-center rounded-md text-red-600 hover:bg-red-50"
@@ -292,7 +515,7 @@
                     </h1>
                 </header>
 
-                <section class="flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60 sm:p-6">
+                <section class="content-panel flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60 sm:p-6">
                     {% block content %}
                     {% endblock %}
                 </section>
@@ -313,5 +536,6 @@
             syncSidebarToggle(document.body.classList.toggle('sidebar-open'));
         });
     </script>
+    {% block page_scripts %}{% endblock %}
 </body>
 </html>
