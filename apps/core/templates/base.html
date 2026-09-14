@@ -271,6 +271,36 @@
             transition-delay: 100ms;
         }
 
+        .sidebar-group-chevron {
+            opacity: 0;
+            transform: rotate(-90deg);
+            transition: opacity 120ms ease, transform 160ms ease;
+        }
+
+        body.sidebar-open .sidebar-group-chevron {
+            opacity: 1;
+        }
+
+        .sidebar-group:is(:hover, :focus-within, .is-open) .sidebar-group-chevron {
+            transform: rotate(0deg);
+        }
+
+        .sidebar-nested {
+            display: flex;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+            transition: max-height 220ms ease, opacity 160ms ease, padding-top 220ms ease;
+        }
+
+        body.sidebar-open .sidebar-group:is(:hover, :focus-within, .is-open) .sidebar-nested {
+            max-height: 9rem;
+            opacity: 1;
+            pointer-events: auto;
+            padding-top: .25rem;
+        }
+
         .sidebar-header {
             height: 3rem;
             position: relative;
@@ -413,23 +443,65 @@
             </div>
 
             <nav class="mt-10 flex flex-1 flex-col gap-3" aria-label="Menu principal">
-                {% with current=request.resolver_match.url_name %}
+                {% with current=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
                 <a href="{% url 'core:home' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'home' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'home' %}aria-current="page"{% endif %}
-                   title="Eventos">
+                   title="Início">
                     <span class="flex h-11 w-11 items-center justify-center">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M8 2v4"></path>
-                            <path d="M16 2v4"></path>
-                            <path d="M3 10h18"></path>
-                            <rect x="4" y="4" width="16" height="18" rx="2"></rect>
+                            <path d="M3 10.5 12 3l9 7.5"></path>
+                            <path d="M5 10v10h14V10"></path>
+                            <path d="M9 20v-6h6v6"></path>
                         </svg>
                     </span>
                     <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
-                        Eventos
+                        Início
                     </span>
                 </a>
+
+                <div class="sidebar-group space-y-1{% if namespace == 'event' %} is-open{% endif %}" data-sidebar-group>
+                    <a href="{% url 'event:list_events' %}"
+                       class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr_32px] items-center overflow-hidden rounded-lg border {% if namespace == 'event' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
+                       {% if namespace == 'event' %}aria-current="page"{% endif %}
+                       aria-controls="eventsSidebarGroup"
+                       title="Eventos">
+                        <span class="flex h-11 w-11 items-center justify-center">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 2v4"></path>
+                                <path d="M16 2v4"></path>
+                                <path d="M3 10h18"></path>
+                                <rect x="4" y="4" width="16" height="18" rx="2"></rect>
+                            </svg>
+                        </span>
+                        <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                            Eventos
+                        </span>
+                        <span class="sidebar-group-chevron sidebar-label flex h-8 w-8 items-center justify-center">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </span>
+                    </a>
+
+                    <div id="eventsSidebarGroup" class="sidebar-nested ml-11 flex-col gap-1 border-l border-slate-200 pl-3">
+                        <a href="{% url 'event:list_events' %}"
+                           class="rounded-md px-3 py-2 text-sm font-medium {% if current == 'list_events' %}bg-emerald-50 text-emerald-700{% else %}text-slate-500 hover:bg-slate-50 hover:text-slate-900{% endif %}"
+                           {% if current == 'list_events' %}aria-current="page"{% endif %}>
+                            Todos
+                        </a>
+                        <a href="{% url 'event:list_my_events' %}"
+                           class="rounded-md px-3 py-2 text-sm font-medium {% if current == 'list_my_events' %}bg-emerald-50 text-emerald-700{% else %}text-slate-500 hover:bg-slate-50 hover:text-slate-900{% endif %}"
+                           {% if current == 'list_my_events' %}aria-current="page"{% endif %}>
+                            Meus eventos
+                        </a>
+                        <a href="{% url 'event:create_event' %}"
+                           class="rounded-md px-3 py-2 text-sm font-medium {% if current == 'create_event' %}bg-emerald-50 text-emerald-700{% else %}text-slate-500 hover:bg-slate-50 hover:text-slate-900{% endif %}"
+                           {% if current == 'create_event' %}aria-current="page"{% endif %}>
+                            Criar evento
+                        </a>
+                    </div>
+                </div>
 
                 <a href="{% url 'social:feed' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'feed' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
@@ -445,50 +517,19 @@
                     </span>
                 </a>
                 {% endwith %}
-
-                <a href="#"
-                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
-                   title="Organizacoes">
-                    <span class="flex h-11 w-11 items-center justify-center">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M3 21h18"></path>
-                            <path d="M5 21V7l7-4 7 4v14"></path>
-                            <path d="M9 21v-7h6v7"></path>
-                        </svg>
-                    </span>
-                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
-                        Organizacoes
-                    </span>
-                </a>
-
-                <a href="#"
-                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
-                   title="Voluntarios">
-                    <span class="flex h-11 w-11 items-center justify-center">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </span>
-                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
-                        Voluntarios
-                    </span>
-                </a>
             </nav>
 
             <div class="sidebar-action flex h-11 w-11 items-center overflow-hidden rounded-lg border border-slate-300 text-slate-600">
-                <a href="#" class="flex h-11 w-11 shrink-0 items-center justify-center" title="Perfil">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center" title="Perfil">
                     <span class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-100 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
                         {% with display_name=request.user.name|default:request.user.username %}{{ display_name|first|upper }}{% endwith %}
                     </span>
-                </a>
+                </div>
 
                 <div class="sidebar-extra flex flex-1 items-center justify-between overflow-hidden pr-1">
-                    <a href="#" class="whitespace-nowrap text-sm font-medium hover:text-emerald-700" title="Perfil">
+                    <span class="whitespace-nowrap text-sm font-medium" title="Perfil">
                         Perfil
-                    </a>
+                    </span>
 
                     <form method="post" action="{% url 'user:logout' %}" class="shrink-0">
                         {% csrf_token %}
@@ -533,6 +574,7 @@
         sidebarToggleButton.addEventListener('click', () => {
             syncSidebarToggle(document.body.classList.toggle('sidebar-open'));
         });
+
     </script>
     {% block page_scripts %}{% endblock %}
 </body>
