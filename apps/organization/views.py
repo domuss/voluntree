@@ -50,7 +50,7 @@ class EventSave(View):
         if not form.cleaned_data["continue_editing"]:
             return redirect(event_saved)
 
-        return redirect("organization:edit_event", slug=event_saved.slug)
+        return redirect("event:edit_event", slug=event_saved.slug)
 
 
 class EventDelete(View):
