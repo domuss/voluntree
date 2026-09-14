@@ -4,7 +4,7 @@
 
 {% block content %}
 <form method="post"
-      action="{% url 'organization:delete_event' event.slug %}"
+      action="{% url 'event:delete_event' event.slug %}"
       class="flex min-h-0 flex-1 flex-col">
     {% csrf_token %}
     <input type="hidden" name="_method" value="DELETE">
@@ -47,7 +47,7 @@
     </div>
 
     <div class="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
-        <a href="{% url 'organization:event_details' event.slug %}" class="btn btn-tonal">Cancelar</a>
+        <a href="{% url 'event:event_details' event.slug %}" class="btn btn-tonal">Cancelar</a>
         <button type="submit"
                 class="inline-flex h-11 items-center justify-center rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
             Excluir evento

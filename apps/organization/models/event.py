@@ -41,4 +41,4 @@ class Event(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse("organization:event_details", args=[self.slug])
+        return reverse("event:event_details", args=[self.slug])

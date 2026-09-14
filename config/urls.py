@@ -6,5 +6,6 @@ urlpatterns = [
     path('user/', include("apps.user.urls")),
     path('', include("apps.social.urls")),
     path('', include("apps.core.urls")),
-    path('organization/', include("apps.organization.urls"))
+    path('event/', include("apps.organization.urls.event")),
+    # path('organization/', include("apps.organization.urls"))
 ]

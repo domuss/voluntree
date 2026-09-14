@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Eventos | Voluntree{% endblock %}
+{% block page_title %}Eventos{% endblock %}
+
+{% block content %}
+<div class="flex min-h-0 flex-1 flex-col">
+    <header class="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-slate-500">
+                {{ paginator.count }} evento{{ paginator.count|pluralize }} encontrado{{ paginator.count|pluralize }}
+            </p>
+            <h2 class="mt-1 text-2xl font-semibold tracking-normal text-slate-950">
+                Listagem de eventos
+            </h2>
+        </div>
+
+        {% if my %}
+        <a href="{% url 'event:create_event' %}" class="btn btn-filled gap-2">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+            </svg>
+            Criar evento
+        </a>
+        {% endif %}
+    </header>
+
+    {% if object_list %}
+    <div class="min-h-0 flex-1 divide-y divide-slate-200">
+        {% for event in object_list %}
+        <article class="grid gap-4 py-5 lg:grid-cols-[minmax(0,1fr)_12rem_9rem_7rem] lg:items-center">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    {% now "Y-m-d H:i:s" as current_time %}
+                    {% if event.event_date|date:"Y-m-d H:i:s" < current_time %}
+                    <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Encerrado
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                        Aberto
+                    </span>
+                    {% endif %}
+
+                    <span class="text-xs font-medium text-slate-500">
+                        {{ event.duration }}h
+                    </span>
+                </div>
+
+                <h3 class="mt-2 truncate text-lg font-semibold text-slate-950">
+                    {{ event.title }}
+                </h3>
+                <p class="mt-1 line-clamp-2 text-sm leading-6 text-slate-500">
+                    {{ event.description }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Data</p>
+                <p class="mt-1 text-sm font-semibold text-slate-900">{{ event.event_date|date:"d/m/Y" }}</p>
+                <p class="text-sm text-slate-500">{{ event.event_date|date:"H:i" }}</p>
+            </div>
+
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Local</p>
+                <p class="mt-1 truncate text-sm font-semibold text-slate-900" title="{{ event.local }}">
+                    {{ event.local }}
+                </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 lg:justify-end">
+                <div class="lg:text-right">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Vagas</p>
+                    <p class="mt-1 text-sm font-semibold text-slate-900">{{ event.spots }}</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    {% if my %}
+                    <a href="{% url 'event:edit_event' event.slug %}"
+                       class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                       aria-label="Editar {{ event.title }}"
+                       title="Editar">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                        </svg>
+                    </a>
+                    <a href="{% url 'event:delete_event' event.slug %}"
+                       class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 transition hover:border-red-300 hover:bg-red-100 hover:text-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                       aria-label="Excluir {{ event.title }}"
+                       title="Excluir">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18"></path>
+                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            <path d="M19 6 18 20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                        </svg>
+                    </a>
+                    {% endif %}
+
+                    <a href="{{ event.get_absolute_url }}"
+                       class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                       aria-label="Ver detalhes de {{ event.title }}"
+                       title="Ver detalhes">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4" aria-label="Paginação">
+        <p class="text-sm text-slate-500">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </p>
+
+        <div class="flex items-center gap-2">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-tonal">Anterior</a>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-filled">Próxima</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="flex flex-1 flex-col items-center justify-center py-12 text-center">
+        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2v4"></path>
+                <path d="M16 2v4"></path>
+                <path d="M3 10h18"></path>
+                <rect x="4" y="4" width="16" height="18" rx="2"></rect>
+            </svg>
+        </div>
+        <h2 class="mt-5 text-2xl font-semibold tracking-normal text-slate-950">
+            Nenhum evento cadastrado
+        </h2>
+        <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">
+            Crie o primeiro evento para começar a organizar oportunidades de voluntariado.
+        </p>
+        {% if my %}
+        <a href="{% url 'event:create_event' %}" class="btn btn-filled mt-6">Criar evento</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
