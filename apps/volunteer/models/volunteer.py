@@ -10,3 +10,6 @@ class Volunteer(models.Model):
     class Meta(User.Meta):
         verbose_name = "Voluntário"
         verbose_name_plural = "Voluntários"
+
+    def __str__(self):
+        return self.user.name
