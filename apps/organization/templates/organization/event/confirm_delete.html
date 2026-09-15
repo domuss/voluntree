@@ -42,16 +42,47 @@
                     <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Vagas</dt>
                     <dd class="mt-1 text-sm font-medium text-slate-900">{{ event.spots }}</dd>
                 </div>
+                <div class="flex flex-col items-center">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Participantes</dt>
+                    <dd class="mt-1 text-sm font-medium text-slate-900">{{ participants_count }}</dd>
+                </div>
             </dl>
+
+            {% if participants_count > 0 %}
+            <label class="mx-auto mt-5 flex max-w-xl cursor-pointer items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-left text-sm text-red-900">
+                <input type="checkbox"
+                       id="confirmParticipantsDeletion"
+                       class="mt-1 h-4 w-4 rounded border-red-300 text-red-700 focus:ring-red-700"
+                       data-delete-confirmation>
+                <span>
+                    Entendo que este evento tem {{ participants_count }} participante{{ participants_count|pluralize }}
+                    e ainda assim quero excluí-lo permanentemente.
+                </span>
+            </label>
+            {% endif %}
         </section>
     </div>
 
     <div class="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
         <a href="{% url 'event:event_details' event.slug %}" class="btn btn-tonal">Cancelar</a>
         <button type="submit"
-                class="inline-flex h-11 items-center justify-center rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700">
+                class="inline-flex h-11 items-center justify-center rounded-lg bg-red-700 px-5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-red-300 disabled:text-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                {% if participants_count > 0 %}disabled data-delete-button{% endif %}>
             Excluir evento
         </button>
     </div>
 </form>
+{% endblock %}
+
+{% block page_scripts %}
+{% if participants_count > 0 %}
+<script>
+    const deleteConfirmation = document.querySelector('[data-delete-confirmation]');
+    const deleteButton = document.querySelector('[data-delete-button]');
+
+    deleteConfirmation.addEventListener('change', () => {
+        deleteButton.disabled = !deleteConfirmation.checked;
+    });
+</script>
+{% endif %}
 {% endblock %}
