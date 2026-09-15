@@ -1,3 +1,5 @@
+from typing import cast
+
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -6,6 +8,8 @@ from django.utils.text import slugify
 from django.views import View
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import DeleteView
+from django.views.generic.list import ListView
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from apps.organization.forms import EventForm
 from apps.organization.models.event import Event
@@ -50,15 +54,18 @@ class EventSave(View):
         if not form.cleaned_data["continue_editing"]:
             return redirect(event_saved)
 
-        return redirect("organization:edit_event", slug=event_saved.slug)
+        return redirect("event:edit_event", slug=event_saved.slug)
 
 
 class EventDelete(View):
     def get(self, request, slug: str | None = None):
         event = get_object_or_404(Event, slug=slug)
+        participants_count = event.participants.count()
 
         return render(
-            request, "organization/event/confirm_delete.html", {"event": event}
+            request,
+            "organization/event/confirm_delete.html",
+            {"event": event, "participants_count": participants_count},
         )
 
     def delete(self, request, slug: str | None = None):
@@ -89,3 +96,20 @@ class EventDetails(DetailView):
         context["event_has_finished"] = self.object.event_date < context["now"]
 
         return context
+
+
+class EventList(LoginRequiredMixin, ListView):
+    model = Event
+    template_name = "organization/event/list.html"
+    paginate_by = 10
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        context = super().get_context_data(object_list=object_list, **kwargs)
+        context["my"] = "/my" in self.request.path
+        return context
+
+    def get_queryset(self):
+        if "/my" in self.request.path:
+            return Event.objects.filter(organizers__user=self.request.user)
+
+        return Event.objects.all()
