@@ -60,9 +60,12 @@ class EventSave(View):
 class EventDelete(View):
     def get(self, request, slug: str | None = None):
         event = get_object_or_404(Event, slug=slug)
+        participants_count = event.participants.count()
 
         return render(
-            request, "organization/event/confirm_delete.html", {"event": event}
+            request,
+            "organization/event/confirm_delete.html",
+            {"event": event, "participants_count": participants_count},
         )
 
     def delete(self, request, slug: str | None = None):
