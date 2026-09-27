@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 from apps.organization.models import Organization
-from apps.volunteer.models import Volunteer
+from apps.volunteer.models import Volunteer, Subscription
 
 
 class Event(models.Model):
@@ -23,6 +23,10 @@ class Event(models.Model):
     participants = models.ManyToManyField(
         Volunteer, related_name="events", verbose_name="Participantes"
     )
+
+    @property
+    def remaining_spots(self):
+        return self.spots - Subscription.objects.filter(event=self).count()
 
     class Meta:
         ordering = ["title"]
