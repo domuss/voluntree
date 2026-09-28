@@ -37,7 +37,3 @@ class Subscription(models.Model):
         verbose_name = "Inscrição"
         verbose_name_plural = "Inscrições"
         unique_together = ("volunteer", "event")
-
-    
-
-    
