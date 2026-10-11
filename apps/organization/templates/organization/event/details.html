@@ -58,7 +58,7 @@
 
         <div class="flex shrink-0 items-center gap-2 self-start" aria-label="Ações do evento">
             {% if user.volunteer and not event_has_finished %}
-                {% if user.volunteer in object.participants.all %}
+                {% if is_subscribe %}
                 <form method="post" action="{% url 'volunteer:unsubscribe' object.slug %}">
                     {% csrf_token %}
                     <button type="submit"
