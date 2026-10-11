@@ -1,1 +1,1 @@
-from volunteerRequiredMixin import VolunteerRequiredMixin
+from .volunteerRequiredMixin import VolunteerRequiredMixin

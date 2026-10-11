@@ -1,16 +1,19 @@
 from django.views import View
+from django.views.generic.list import ListView
 from django.http import HttpRequest
 from django.http.response import Http404
 from django.db import transaction
 from django.contrib import messages
 from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.mixins import UserPassesTestMixin
 
 from apps.organization.views import _get_event
 from apps.volunteer.models import Subscription
 from apps.organization.models import Event
+from apps.volunteer.mixins import VolunteerRequiredMixin
 
 
-class Subscribe(View):
+class Subscribe(VolunteerRequiredMixin, View):
 
     def post(self, request: HttpRequest, slug: str):
         volunteer = request.user.volunteer
@@ -33,7 +36,7 @@ class Subscribe(View):
         return redirect("event:event_details", slug=slug)
 
 
-class Unsubscribe(View):
+class Unsubscribe(VolunteerRequiredMixin, View):
 
     def post(self, request: HttpRequest, slug: str):
         volunteer = request.user.volunteer
@@ -49,4 +52,16 @@ class Unsubscribe(View):
                 messages.success(request, "Desinscrição realizada com succeso !")
 
         return redirect("event:event_details", slug=slug)
-                
+
+
+class MySubscriptions(VolunteerRequiredMixin, ListView):
+   model = Subscription
+   paginate_by = 10
+   context_object_name = "MySubscriptions"
+   template_name = "volunteer/mySubscriptions.html"
+
+   def test_func(self):
+       return hasattr(self.request.user, "volunteer")
+
+   def get_queryset(self):
+       return Subscription.objects.filter(volunteer = self.request.user.volunteer)
