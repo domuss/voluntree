@@ -3,12 +3,13 @@ from datetime import timedelta
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.organization.models import Event, Organization
 from apps.user.models import User
-from apps.volunteer.models import Volunteer
+from apps.volunteer.models import Subscription, Volunteer
 
 SENHA_PADRAO = "senha123"
 DOMINIO_EXEMPLO = "@exemplo.com"
@@ -101,9 +102,15 @@ class Command(BaseCommand):
         self.stdout.write(f"Senha de todos os usuários de exemplo: {SENHA_PADRAO}")
 
     def _limpar(self):
-        Event.objects.filter(
+        eventos = Event.objects.filter(
             organizers__user__email__endswith=DOMINIO_EXEMPLO
+        )
+        # As inscrições protegem eventos e voluntários contra exclusão.
+        Subscription.objects.filter(
+            Q(event__in=eventos)
+            | Q(volunteer__user__email__endswith=DOMINIO_EXEMPLO)
         ).delete()
+        eventos.delete()
         apagados, _ = User.objects.filter(email__endswith=DOMINIO_EXEMPLO).delete()
         self.stdout.write(
             self.style.WARNING(f"Dados de exemplo removidos ({apagados} registros).")
@@ -187,13 +194,16 @@ class Command(BaseCommand):
     def _criar_inscricoes(self, eventos, voluntarios):
         criadas = 0
         for evento in eventos:
-            if evento.participants.exists():
+            if evento.subscriptions.exists():
                 continue  # evento já populado numa execução anterior
             # ocupa entre 30% e 100% das vagas, limitado ao número de voluntários
             quantidade = min(
                 random.randint(max(1, int(evento.spots * 0.3)), evento.spots),
                 len(voluntarios),
             )
-            evento.participants.add(*random.sample(voluntarios, quantidade))
-            criadas += quantidade
+            for voluntario in random.sample(voluntarios, quantidade):
+                _, criada = Subscription.objects.get_or_create(
+                    event=evento, volunteer=voluntario
+                )
+                criadas += int(criada)
         self.stdout.write(f"Inscrições: {criadas} criadas")

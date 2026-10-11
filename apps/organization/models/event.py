@@ -20,10 +20,7 @@ class Event(models.Model):
     organizers = models.ManyToManyField(
         Organization, related_name="events", verbose_name="Organizadores"
     )
-    participants = models.ManyToManyField(
-        Volunteer, related_name="events", verbose_name="Participantes"
-    )
-
+   
     @property
     def remaining_spots(self):
         return self.spots - Subscription.objects.filter(event=self).count()

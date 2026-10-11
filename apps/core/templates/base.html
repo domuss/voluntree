@@ -505,6 +505,25 @@
                     </div>
                 </div>
 
+                {% if request.user.is_authenticated and request.user.volunteer %}
+                <a href="{% url 'volunteer:mySubscriptions' %}"
+                   class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if namespace == 'volunteer' and current == 'mySubscriptions' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
+                   {% if namespace == 'volunteer' and current == 'mySubscriptions' %}aria-current="page"{% endif %}
+                   aria-label="Minhas inscrições"
+                   title="Minhas inscrições">
+                    <span class="flex h-11 w-11 items-center justify-center">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+                            <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"></path>
+                            <path d="m9 14 2 2 4-4"></path>
+                        </svg>
+                    </span>
+                    <span class="sidebar-label ml-3 whitespace-nowrap text-sm font-medium">
+                        Minhas inscrições
+                    </span>
+                </a>
+                {% endif %}
+
                 <a href="{% url 'social:feed' %}"
                    class="sidebar-action grid h-11 w-11 grid-cols-[44px_1fr] items-center overflow-hidden rounded-lg border {% if current == 'feed' %}border-emerald-300 bg-emerald-100 text-emerald-700 shadow-sm hover:border-emerald-400 hover:bg-emerald-200{% else %}border-slate-200 text-slate-500 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %}"
                    {% if current == 'feed' %}aria-current="page"{% endif %}
