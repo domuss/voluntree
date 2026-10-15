@@ -1,5 +1,8 @@
-from typing import cast
+from datetime import date, timedelta
 
+from django.db.models import F, ExpressionWrapper
+from django.db.models.functions import Cast
+from django.db.models import DurationField, IntegerField
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -115,9 +118,7 @@ class EventDetails(DetailView):
                 event=self.object, volunteer=volunteer
             ).exists()
         )
-        context["available_spots"] = max(
-            self.object.spots - context["participants_count"], 0
-        )
+        context["available_spots"] = self.object.remaining_spots
         context["event_has_finished"] = self.object.event_date < context["now"]
         context["is_organizer"] = (
             getattr(self.request.user, "organization", None)
@@ -130,7 +131,8 @@ class EventDetails(DetailView):
 class EventList(LoginRequiredMixin, ListView):
     model = Event
     template_name = "organization/event/list.html"
-    paginate_by = 10
+    paginate_by = 4
+    order_by_fields = ["title", "event_date", "spots", "duration"]
 
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(object_list=object_list, **kwargs)
@@ -138,7 +140,98 @@ class EventList(LoginRequiredMixin, ListView):
         return context
 
     def get_queryset(self):
-        if "/my" in self.request.path:
-            return Event.objects.filter(organizers__user=self.request.user)
+        filters = self.__get_filters()
+        ordering = self.__get_ordering()
 
-        return Event.objects.all()
+        if "/my" in self.request.path:
+            return Event.objects.filter(
+                organizers__user=self.request.user, **filters
+            ).order_by(ordering)
+
+        return Event.objects.filter(**filters).order_by(ordering)
+
+    def __get_ordering(self):
+        params = self.request.GET
+        order_by = params.get("order_by")
+        order = params.get("order")
+        default = "title"
+
+        if not order_by:
+            return default
+
+        if not order:
+            order = ""
+
+        if (order_by := order_by.lower()) in self.order_by_fields:
+            return f"{order}{order_by}"
+
+        return default
+
+    def __get_filters(self):
+        filters = {}
+        filters.update(self.__get_duration_filter())
+        filters.update(self.__get_date_filter())
+        filters.update(self.__get_open_filter())
+        filters.update(self.__get_search())
+
+        return filters
+
+    def __get_search(self):
+        params = self.request.GET
+        search = params.get("q")
+
+        if search is None:
+            return {}
+
+        return {"title__icontains": search}
+
+    def __get_open_filter(self):
+        params = self.request.GET
+        open_events = params.get("open")
+        duration = ExpressionWrapper(
+            Cast(F("duration"), IntegerField()) * timedelta(hours=1),
+            output_field=DurationField(),
+        )
+        if open_events is None:
+            return {}
+
+        if open_events.upper() == "TRUE":
+            return {"event_date__gt": timezone.now() - duration}
+
+        if open_events.upper() == "FALSE":
+            return {"event_date__lte": timezone.now() - duration}
+
+        return {}
+
+    def __get_date_filter(self):
+        params = self.request.GET
+        event_date_e = params.get("event_date_e")
+        event_date_lte = params.get("event_date_lte")
+        event_date_gte = params.get("event_date_gte")
+
+        if event_date_e is not None:
+            event_date_e = date.fromisoformat(event_date_e)
+            return {"event_date__date": event_date_e}
+
+        if event_date_gte is not None:
+            event_date_gte = date.fromisoformat(event_date_gte)
+            return {"event_date__date__gte": event_date_gte}
+
+        if event_date_lte is not None:
+            event_date_lte = date.fromisoformat(event_date_lte)
+            return {"event_date__date__lte": event_date_lte}
+
+        return {}
+
+    def __get_duration_filter(self):
+        params = self.request.GET
+        duration_lte = params.get("duration_lte")
+        duration_gte = params.get("duration_gte")
+
+        if duration_gte is not None:
+            return {"duration__gte": int(duration_gte)}
+
+        if duration_lte is not None:
+            return {"duration__lte": int(duration_lte)}
+
+        return {}
