@@ -161,19 +161,71 @@
     </div>
 
     {% if is_paginated %}
-    <nav class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4" aria-label="Paginação">
-        <p class="text-sm text-slate-500">
+    <style>
+        .event-pagination { container-type: inline-size; }
+        .pagination-pages, .pagination-edge { display: none; }
+        .pagination-compact { display: inline-flex; }
+        @container (min-width: 40rem) {
+            .pagination-edge { display: inline-flex; }
+        }
+        @container (min-width: 60rem) {
+            .pagination-pages { display: inline-flex; }
+            .pagination-compact { display: none; }
+        }
+    </style>
+    <nav class="event-pagination mt-auto min-w-0 border-t border-slate-200 pt-4" aria-label="Paginação">
+        <div class="flex min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto whitespace-nowrap py-1">
+        <p class="shrink-0 text-sm text-slate-500">
             Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
         </p>
 
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 flex-nowrap items-center gap-1">
             {% if page_obj.has_previous %}
-            <a href="{% querystring page=page_obj.previous_page_number %}" class="btn btn-tonal">Anterior</a>
+            <a href="{% querystring page=1 %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a primeira página" title="Primeira página"><span aria-hidden="true">&laquo;</span></a>
+            <a href="{% querystring page=page_obj.previous_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a página anterior" title="Página anterior"><span aria-hidden="true">&lsaquo;</span></a>
             {% endif %}
 
+            <span class="pagination-compact h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 text-sm font-semibold text-slate-700" aria-current="page" aria-label="Página {{ page_obj.number }}, atual">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            <div class="pagination-pages shrink-0 items-center gap-1">
+            {% with last_start=paginator.num_pages|add:"-3" current_start=page_obj.number|add:"-1" current_end=page_obj.number|add:"1" next_gap=page_obj.number|add:"2" %}
+            {% for number in paginator.page_range %}
+                {% if number <= 3 or number > last_start or number >= current_start and number <= current_end %}
+                    {% if number == page_obj.number %}
+                    <span class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white" aria-current="page" aria-label="Página {{ number }}, atual">{{ number }}</span>
+                    {% else %}
+                    <a href="{% querystring page=number %}" class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" aria-label="Ir para a página {{ number }}">{{ number }}</a>
+                    {% endif %}
+                {% elif number == 4 or number == next_gap %}
+                <span class="px-1 text-slate-400" aria-hidden="true">&hellip;</span>
+                {% endif %}
+            {% endfor %}
+            {% endwith %}
+            </div>
+
             {% if page_obj.has_next %}
-            <a href="{% querystring page=page_obj.next_page_number %}" class="btn btn-filled">Próxima</a>
+            <a href="{% querystring page=page_obj.next_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a próxima página" title="Próxima página"><span aria-hidden="true">&rsaquo;</span></a>
+            <a href="{% querystring page=paginator.num_pages %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a última página" title="Última página"><span aria-hidden="true">&raquo;</span></a>
             {% endif %}
+        </div>
+
+        <form method="get" class="flex shrink-0 flex-nowrap items-center gap-2">
+            {% for key, values in request.GET.lists %}
+                {% if key != 'page' %}
+                    {% for value in values %}
+                    <input type="hidden" name="{{ key }}" value="{{ value }}">
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+            <label for="jump-page" class="whitespace-nowrap text-sm font-medium text-slate-600">Ir para</label>
+            <div class="form-field-control">
+                <select id="jump-page" name="page">
+                    {% for number in paginator.page_range %}
+                    <option value="{{ number }}" {% if number == page_obj.number %}selected{% endif %}>{{ number }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">Ir</button>
+        </form>
         </div>
     </nav>
     {% endif %}
