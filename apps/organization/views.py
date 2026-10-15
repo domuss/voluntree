@@ -132,6 +132,7 @@ class EventList(LoginRequiredMixin, ListView):
     model = Event
     template_name = "organization/event/list.html"
     paginate_by = 4
+    order_by_fields = ["title", "event_date", "spots", "duration"]
 
     def get_context_data(self, *, object_list=None, **kwargs):
         context = super().get_context_data(object_list=object_list, **kwargs)
@@ -139,14 +140,32 @@ class EventList(LoginRequiredMixin, ListView):
         return context
 
     def get_queryset(self):
-        get = self.request.GET
-
         filters = self.__get_filters()
+        ordering = self.__get_ordering()
 
         if "/my" in self.request.path:
-            return Event.objects.filter(organizers__user=self.request.user, **filters)
+            return Event.objects.filter(
+                organizers__user=self.request.user, **filters
+            ).order_by(ordering)
 
-        return Event.objects.filter(**filters)
+        return Event.objects.filter(**filters).order_by(ordering)
+
+    def __get_ordering(self):
+        params = self.request.GET
+        order_by = params.get("order_by")
+        order = params.get("order")
+        default = "title"
+
+        if not order_by:
+            return default
+
+        if not order:
+            order = ""
+
+        if (order_by := order_by.lower()) in self.order_by_fields:
+            return f"{order}{order_by}"
+
+        return default
 
     def __get_filters(self):
         filters = {}

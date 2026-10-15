@@ -26,7 +26,7 @@
         {% endif %}
     </header>
 
-    <form method="get" id="event-filters" class="grid gap-4 border-b border-slate-200 py-5 lg:grid-cols-[1fr_2fr_2fr_auto] lg:items-end" aria-label="Filtros de eventos">
+    <form method="get" id="event-filters" class="grid gap-4 border-b border-slate-200 py-5 lg:grid-cols-3 lg:items-end" aria-label="Filtros e ordenação de eventos">
         <div class="form-field">
             <label for="filter-open" class="form-field-label">Situação</label>
             <div class="form-field-control">
@@ -66,8 +66,30 @@
             </div>
         </fieldset>
 
-        <div class="flex items-center gap-2">
-            <button type="submit" class="btn btn-filled">Filtrar</button>
+        <fieldset class="form-field min-w-0 lg:col-span-2">
+            <legend class="form-field-label mb-1.5">Ordenação</legend>
+            <div class="grid grid-cols-2 gap-2 form-field-control">
+                <div class="min-w-0">
+                    <label for="filter-order-by" class="sr-only">Ordenar por</label>
+                    <select id="filter-order-by" name="order_by">
+                        <option value="title" {% if request.GET.order_by|lower != 'event_date' and request.GET.order_by|lower != 'spots' and request.GET.order_by|lower != 'duration' %}selected{% endif %}>Título</option>
+                        <option value="event_date" {% if request.GET.order_by|lower == 'event_date' %}selected{% endif %}>Data do evento</option>
+                        <option value="spots" {% if request.GET.order_by|lower == 'spots' %}selected{% endif %}>Total de vagas</option>
+                        <option value="duration" {% if request.GET.order_by|lower == 'duration' %}selected{% endif %}>Duração</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
+                    <label for="filter-order" class="sr-only">Sentido da ordenação</label>
+                    <select id="filter-order" {% if request.GET.order == '-' %}name="order"{% endif %}>
+                        <option value="" {% if request.GET.order != '-' %}selected{% endif %}>Crescente</option>
+                        <option value="-" {% if request.GET.order == '-' %}selected{% endif %}>Decrescente</option>
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="flex items-center gap-2 lg:justify-end">
+            <button type="submit" class="btn btn-filled">Aplicar</button>
             <a href="{{ request.path }}" class="btn btn-tonal">Limpar</a>
         </div>
     </form>
@@ -277,12 +299,18 @@
 {% block page_scripts %}
 <script>
     const eventFilters = document.getElementById('event-filters');
+    const orderFilter = document.getElementById('filter-order');
     const filterFields = [
         [document.getElementById('filter-date-mode'), document.getElementById('filter-date')],
         [document.getElementById('filter-duration-mode'), document.getElementById('filter-duration')],
     ];
 
     const syncFilterFields = () => {
+        if (orderFilter.value) {
+            orderFilter.name = 'order';
+        } else {
+            orderFilter.removeAttribute('name');
+        }
         filterFields.forEach(([mode, input]) => {
             if (input.value) {
                 input.name = mode.value;
@@ -296,6 +324,7 @@
         mode.addEventListener('change', syncFilterFields);
         input.addEventListener('input', syncFilterFields);
     });
+    orderFilter.addEventListener('change', syncFilterFields);
     eventFilters.addEventListener('submit', syncFilterFields);
     syncFilterFields();
 </script>
