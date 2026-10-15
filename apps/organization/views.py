@@ -118,9 +118,7 @@ class EventDetails(DetailView):
                 event=self.object, volunteer=volunteer
             ).exists()
         )
-        context["available_spots"] = max(
-            self.object.spots - context["participants_count"], 0
-        )
+        context["available_spots"] = self.object.remaining_spots
         context["event_has_finished"] = self.object.event_date < context["now"]
         context["is_organizer"] = (
             getattr(self.request.user, "organization", None)

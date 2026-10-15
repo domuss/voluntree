@@ -73,10 +73,25 @@
     </form>
 
     {% if object_list %}
-    <div class="min-h-0 flex-1 divide-y divide-slate-200">
+    <style>
+        .event-list { container-type: inline-size; }
+        .event-card { grid-template-areas: "summary" "meta" "actions"; grid-template-columns: minmax(0, 1fr); }
+        .event-card-summary { grid-area: summary; }
+        .event-card-meta { grid-area: meta; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .event-card-actions { grid-area: actions; }
+        @container (min-width: 40rem) {
+            .event-card { grid-template-areas: "summary actions" "meta meta"; grid-template-columns: minmax(0, 1fr) auto; }
+            .event-card-actions { align-self: center; border-top: 0; padding-top: 0; }
+        }
+        @container (min-width: 56rem) {
+            .event-card { grid-template-areas: "summary meta actions"; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; }
+            .event-card-meta { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .8fr); }
+        }
+    </style>
+    <div class="event-list grid min-h-0 flex-1 content-start gap-3 py-4">
         {% for event in object_list %}
-        <article class="grid gap-4 py-5 lg:grid-cols-[minmax(0,1fr)_12rem_9rem_7rem] lg:items-center">
-            <div class="min-w-0">
+        <article class="event-card grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:px-4">
+            <div class="event-card-summary min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     {% now "Y-m-d H:i:s" as current_time %}
                     {% if event.event_date|date:"Y-m-d H:i:s" < current_time %}
@@ -94,34 +109,37 @@
                     </span>
                 </div>
 
-                <h3 class="mt-2 truncate text-lg font-semibold text-slate-950">
+                <h3 class="mt-2 min-w-0 truncate text-base font-semibold leading-6 text-slate-950" title="{{ event.title }}">
                     {{ event.title }}
                 </h3>
-                <p class="mt-1 line-clamp-2 text-sm leading-6 text-slate-500">
+                <p class="mt-0.5 truncate text-sm leading-5 text-slate-500" title="{{ event.description }}">
                     {{ event.description }}
                 </p>
             </div>
 
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Data</p>
-                <p class="mt-1 text-sm font-semibold text-slate-900">{{ event.event_date|date:"d/m/Y" }}</p>
-                <p class="text-sm text-slate-500">{{ event.event_date|date:"H:i" }}</p>
-            </div>
-
-            <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Local</p>
-                <p class="mt-1 truncate text-sm font-semibold text-slate-900" title="{{ event.local }}">
-                    {{ event.local }}
-                </p>
-            </div>
-
-            <div class="flex items-center justify-between gap-3 lg:justify-end">
-                <div class="lg:text-right">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Vagas</p>
-                    <p class="mt-1 text-sm font-semibold text-slate-900">{{ event.annotate_remaining_spots }} de {{event.spots}}</p>
+            <dl class="event-card-meta grid min-w-0 gap-3 rounded-lg bg-slate-50 p-2.5">
+                <div class="min-w-0">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Data</dt>
+                    <dd class="mt-1 text-sm font-semibold leading-5 text-slate-900" title="{{ event.event_date|date:'d/m/Y H:i' }}">
+                        <span class="block truncate">{{ event.event_date|date:"d/m/Y" }}</span>
+                        <span class="block truncate font-normal text-slate-500">{{ event.event_date|date:"H:i" }}</span>
+                    </dd>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="min-w-0">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Local</dt>
+                    <dd class="mt-1 truncate text-sm font-semibold leading-5 text-slate-900" title="{{ event.local }}">
+                        {{ event.local }}
+                    </dd>
+                </div>
+
+                <div class="min-w-0">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Vagas</dt>
+                    <dd class="mt-1 truncate text-sm font-semibold leading-5 text-slate-900">{{ event.remaining_spots }} de {{ event.spots }}</dd>
+                </div>
+            </dl>
+
+            <div class="event-card-actions flex min-w-0 items-center justify-end gap-2 border-t border-slate-100 pt-2" role="group" aria-label="Ações de {{ event.title }}">
                     {% if my and request.user.is_authenticated and request.user.organization %}
                     <a href="{% url 'event:edit_event' event.slug %}"
                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
@@ -154,7 +172,6 @@
                             <path d="m9 18 6-6-6-6"></path>
                         </svg>
                     </a>
-                </div>
             </div>
         </article>
         {% endfor %}
