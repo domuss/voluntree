@@ -11,7 +11,7 @@
                 {{ paginator.count }} evento{{ paginator.count|pluralize }} encontrado{{ paginator.count|pluralize }}
             </p>
             <h2 class="mt-1 text-2xl font-semibold tracking-normal text-slate-950">
-                Listagem de eventos
+                {% if my %}Meus eventos{% else %}Todos os eventos{% endif %}
             </h2>
         </div>
 
