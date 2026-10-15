@@ -18,9 +18,9 @@ class Event(models.Model):
     slug = models.SlugField(max_length=100, blank=True, unique=True)
 
     organizers = models.ManyToManyField(
-        Organization, related_name="events", verbose_name="Organizadores"
+        Organization, related_name="events", verbose_name="Organizadores", blank=True
     )
-   
+
     @property
     def remaining_spots(self):
         return self.spots - Subscription.objects.filter(event=self).count()

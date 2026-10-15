@@ -236,17 +236,22 @@
         {% endif %}
         <button type="submit" class="btn btn-filled">Salvar e sair</button>
         <button type="submit" class="btn btn-filled" id="save-continue">Salvar e continuar</button>
+        {% if not form.instance.pk %}
+        <button type="submit" class="btn btn-filled" id="save-create-more">Salvar e criar mais</button>
+        {% endif %}
     </div>
 </form>
 {% endblock %}
 
 {% block page_scripts %}
 <script>
-  const continue_b = document.querySelector("#save-continue")
+  const event_form = document.querySelector(".event-form")
   const continue_i = document.querySelector("#continue_editing")
+  const create_more_i = document.querySelector("#create_more")
 
-  continue_b.addEventListener("click", (e) => {
-    continue_i.value = "True"
+  event_form.addEventListener("submit", (e) => {
+    continue_i.value = e.submitter?.id === "save-continue" ? "True" : "False"
+    create_more_i.value = e.submitter?.id === "save-create-more" ? "True" : "False"
   })
 </script>
 {% endblock %}
