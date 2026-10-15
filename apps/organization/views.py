@@ -172,8 +172,18 @@ class EventList(LoginRequiredMixin, ListView):
         filters.update(self.__get_duration_filter())
         filters.update(self.__get_date_filter())
         filters.update(self.__get_open_filter())
+        filters.update(self.__get_search())
 
         return filters
+
+    def __get_search(self):
+        params = self.request.GET
+        search = params.get("q")
+
+        if search is None:
+            return {}
+
+        return {"title__icontains": search}
 
     def __get_open_filter(self):
         params = self.request.GET
