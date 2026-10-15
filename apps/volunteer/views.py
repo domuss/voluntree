@@ -60,8 +60,6 @@ class MySubscriptions(VolunteerRequiredMixin, ListView):
    context_object_name = "MySubscriptions"
    template_name = "volunteer/mySubscriptions.html"
 
-   def test_func(self):
-       return hasattr(self.request.user, "volunteer")
 
    def get_queryset(self):
        return Subscription.objects.filter(volunteer = self.request.user.volunteer)
