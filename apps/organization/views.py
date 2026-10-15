@@ -49,14 +49,15 @@ class EventSave(OrganizationRequiredMixin, View):
             )
 
         event_saved = form.save()
-        # event_saved.slug = slugify(event_saved.title)
-        # event_saved.save()
-        # form.save_m2m()
+        event_saved.organizers.add(request.user.organization)
 
-        if not form.cleaned_data["continue_editing"]:
-            return redirect(event_saved)
+        if form.cleaned_data["create_more"]:
+            return redirect("event:create_event")
 
-        return redirect("event:edit_event", slug=event_saved.slug)
+        if form.cleaned_data["continue_editing"]:
+            return redirect("event:edit_event", slug=event_saved.slug)
+
+        return redirect(event_saved)
 
 
 class EventDelete(OrganizationRequiredMixin, View):
@@ -93,7 +94,9 @@ class EventDetails(DetailView):
         volunteer = getattr(self.request.user, "volunteer", None)
         context["is_subscribe"] = (
             volunteer is not None
-            and Subscription.objects.filter(event=self.object, volunteer=volunteer).exists()
+            and Subscription.objects.filter(
+                event=self.object, volunteer=volunteer
+            ).exists()
         )
         context["available_spots"] = max(
             self.object.spots - context["participants_count"], 0

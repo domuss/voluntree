@@ -18,7 +18,14 @@ class EventForm(forms.ModelForm):
         label="Data do evento",
     )
     continue_editing = forms.BooleanField(
-            initial=False, required=False, widget=forms.HiddenInput(attrs={"id": "continue_editing"})
+        initial=False,
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "continue_editing"}),
+    )
+    create_more = forms.BooleanField(
+        initial=False,
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "create_more"}),
     )
 
     class Meta:
@@ -32,6 +39,7 @@ class EventForm(forms.ModelForm):
             "duration",
             "organizers",
             "continue_editing",
+            "create_more",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "Título do evento"}),
