@@ -492,6 +492,7 @@
                            {% if current == 'list_events' %}aria-current="page"{% endif %}>
                             Todos
                         </a>
+                        {% if request.user.is_authenticated and request.user.organization %}
                         <a href="{% url 'event:list_my_events' %}"
                            class="rounded-md px-3 py-2 text-sm font-medium {% if current == 'list_my_events' %}bg-emerald-50 text-emerald-700{% else %}text-slate-500 hover:bg-slate-50 hover:text-slate-900{% endif %}"
                            {% if current == 'list_my_events' %}aria-current="page"{% endif %}>
@@ -502,6 +503,7 @@
                            {% if current == 'create_event' %}aria-current="page"{% endif %}>
                             Criar evento
                         </a>
+                        {% endif %}
                     </div>
                 </div>
 
