@@ -14,6 +14,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from apps.organization.forms import EventForm
 from apps.organization.mixins import OrganizationRequiredMixin
 from apps.organization.models.event import Event
+from apps.organization.models.organization import Organization
 from apps.volunteer.models.subscription import Subscription
 
 EVENT_FORM_TEMPLATE = "organization/event/form.html"
@@ -23,10 +24,20 @@ def _get_event(slug: str | None = None) -> Event | None:
     return get_object_or_404(Event, slug=slug) if slug is not None else None
 
 
+def _get_event_from_org(
+    organization: Organization, slug: str | None = None
+) -> Event | None:
+    return (
+        get_object_or_404(Event, slug=slug, organizers=organization)
+        if slug is not None
+        else None
+    )
+
+
 class EventSave(OrganizationRequiredMixin, View):
 
     def get(self, request, slug: str | None = None):
-        event = _get_event(slug=slug)
+        event = _get_event_from_org(request.user.organization, slug)
         form = EventForm(instance=event)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
@@ -37,7 +48,7 @@ class EventSave(OrganizationRequiredMixin, View):
         )
 
     def post(self, request: HttpRequest, slug: str | None = None):
-        event = _get_event(slug)
+        event = _get_event_from_org(request.user.organization, slug)
         form = EventForm(request.POST, instance=event)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
@@ -49,7 +60,9 @@ class EventSave(OrganizationRequiredMixin, View):
             )
 
         event_saved = form.save()
-        event_saved.organizers.add(request.user.organization)
+
+        if event is None:
+            event_saved.organizers.add(request.user.organization)
 
         if form.cleaned_data["create_more"]:
             return redirect("event:create_event")
@@ -62,7 +75,9 @@ class EventSave(OrganizationRequiredMixin, View):
 
 class EventDelete(OrganizationRequiredMixin, View):
     def get(self, request, slug: str | None = None):
-        event: Event = get_object_or_404(Event, slug=slug)
+        event: Event = get_object_or_404(
+            Event, slug=slug, organizers__user=request.user
+        )
         participants_count = event.subscriptions.count()
 
         return render(
@@ -72,7 +87,9 @@ class EventDelete(OrganizationRequiredMixin, View):
         )
 
     def delete(self, request, slug: str | None = None):
-        event = get_object_or_404(Event, slug=slug)
+        event: Event = get_object_or_404(
+            Event, slug=slug, organizers__user=request.user
+        )
         event.delete()
 
         return redirect("core:home")
@@ -102,6 +119,10 @@ class EventDetails(DetailView):
             self.object.spots - context["participants_count"], 0
         )
         context["event_has_finished"] = self.object.event_date < context["now"]
+        context["is_organizer"] = (
+            getattr(self.request.user, "organization", None)
+            and self.request.user.organization in self.object.organizers.all()
+        )
 
         return context
 

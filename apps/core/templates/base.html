@@ -255,6 +255,18 @@
             transition: width 260ms ease, margin 260ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
         }
 
+        .profile-popover {
+            bottom: 4.5rem;
+            left: .75rem;
+            margin: 0;
+            max-height: calc(100dvh - 5.5rem);
+            overflow-y: auto;
+            position: fixed;
+            right: auto;
+            top: auto;
+            width: min(20rem, calc(100vw - 1.5rem));
+        }
+
         body.sidebar-open .sidebar-action {
             margin-left: 0 !important;
             margin-right: 0 !important;
@@ -543,16 +555,20 @@
             </nav>
 
             <div class="sidebar-action flex h-11 w-11 items-center overflow-hidden rounded-lg border border-slate-300 text-slate-600">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center" title="Perfil">
+                <button type="button" popovertarget="profilePopover"
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700"
+                        title="Ver meu perfil" aria-label="Ver meu perfil" aria-haspopup="dialog">
                     <span class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-100 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
                         {% with display_name=request.user.name|default:request.user.username %}{{ display_name|first|upper }}{% endwith %}
                     </span>
-                </div>
+                </button>
 
                 <div class="sidebar-extra flex flex-1 items-center justify-between overflow-hidden pr-1">
-                    <span class="whitespace-nowrap text-sm font-medium" title="Perfil">
+                    <button type="button" popovertarget="profilePopover"
+                            class="rounded-md px-1 py-2 text-left text-sm font-medium hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+                            aria-haspopup="dialog">
                         Perfil
-                    </span>
+                    </button>
 
                     <form method="post" action="{% url 'user:logout' %}" class="shrink-0">
                         {% csrf_token %}
@@ -568,6 +584,8 @@
                 </div>
             </div>
         </aside>
+
+        {% include "core/partials/profile_popover.html" %}
 
         <main class="app-main min-h-screen min-w-0 flex-1">
             <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-7">
