@@ -1,5 +1,8 @@
-from typing import cast
+from datetime import date, timedelta
 
+from django.db.models import F, ExpressionWrapper
+from django.db.models.functions import Cast
+from django.db.models import DurationField, IntegerField
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -138,7 +141,70 @@ class EventList(LoginRequiredMixin, ListView):
         return context
 
     def get_queryset(self):
-        if "/my" in self.request.path:
-            return Event.objects.filter(organizers__user=self.request.user)
+        get = self.request.GET
 
-        return Event.objects.all()
+        filters = self.__get_filters()
+
+        if "/my" in self.request.path:
+            return Event.objects.filter(organizers__user=self.request.user, **filters)
+
+        return Event.objects.filter(**filters)
+
+    def __get_filters(self):
+        filters = {}
+        filters.update(self.__get_duration_filter())
+        filters.update(self.__get_date_filter())
+        filters.update(self.__get_open_filter())
+
+        return filters
+
+    def __get_open_filter(self):
+        params = self.request.GET
+        open_events = params.get("open")
+        duration = ExpressionWrapper(
+            Cast(F("duration"), IntegerField()) * timedelta(hours=1),
+            output_field=DurationField(),
+        )
+        if open_events is None:
+            return {}
+
+        if open_events.upper() == "TRUE":
+            return {"event_date__gt": timezone.now() - duration}
+
+        if open_events.upper() == "FALSE":
+            return {"event_date__lte": timezone.now() - duration}
+
+        return {}
+
+    def __get_date_filter(self):
+        params = self.request.GET
+        event_date_e = params.get("event_date_e")
+        event_date_lte = params.get("event_date_lte")
+        event_date_gte = params.get("event_date_gte")
+
+        if event_date_e is not None:
+            event_date_e = date.fromisoformat(event_date_e)
+            return {"event_date__date": event_date_e}
+
+        if event_date_gte is not None:
+            event_date_gte = date.fromisoformat(event_date_gte)
+            return {"event_date__date__gte": event_date_gte}
+
+        if event_date_lte is not None:
+            event_date_lte = date.fromisoformat(event_date_lte)
+            return {"event_date__date__lte": event_date_lte}
+
+        return {}
+
+    def __get_duration_filter(self):
+        params = self.request.GET
+        duration_lte = params.get("duration_lte")
+        duration_gte = params.get("duration_gte")
+
+        if duration_gte is not None:
+            return {"duration__gte": int(duration_gte)}
+
+        if duration_lte is not None:
+            return {"duration__lte": int(duration_lte)}
+
+        return {}
