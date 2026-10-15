@@ -15,7 +15,7 @@
             </h2>
         </div>
 
-        {% if my %}
+        {% if my and request.user.is_authenticated and request.user.organization %}
         <a href="{% url 'event:create_event' %}" class="btn btn-filled gap-2">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14"></path>
@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    {% if my %}
+                    {% if my and request.user.is_authenticated and request.user.organization %}
                     <a href="{% url 'event:edit_event' event.slug %}"
                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                        aria-label="Editar {{ event.title }}"
@@ -147,7 +147,7 @@
         <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">
             Crie o primeiro evento para começar a organizar oportunidades de voluntariado.
         </p>
-        {% if my %}
+        {% if my and request.user.is_authenticated and request.user.organization %}
         <a href="{% url 'event:create_event' %}" class="btn btn-filled mt-6">Criar evento</a>
         {% endif %}
     </div>

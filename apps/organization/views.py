@@ -12,6 +12,7 @@ from django.views.generic.list import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from apps.organization.forms import EventForm
+from apps.organization.mixins import OrganizationRequiredMixin
 from apps.organization.models.event import Event
 from apps.volunteer.models.subscription import Subscription
 
@@ -22,7 +23,7 @@ def _get_event(slug: str | None = None) -> Event | None:
     return get_object_or_404(Event, slug=slug) if slug is not None else None
 
 
-class EventSave(View):
+class EventSave(OrganizationRequiredMixin, View):
 
     def get(self, request, slug: str | None = None):
         event = _get_event(slug=slug)
@@ -58,7 +59,7 @@ class EventSave(View):
         return redirect("event:edit_event", slug=event_saved.slug)
 
 
-class EventDelete(View):
+class EventDelete(OrganizationRequiredMixin, View):
     def get(self, request, slug: str | None = None):
         event: Event = get_object_or_404(Event, slug=slug)
         participants_count = event.subscriptions.count()
@@ -82,16 +83,18 @@ class EventDetails(DetailView):
 
     # o que carregar, evita de deixar lazy e fazer várias queries
     def get_queryset(self):
-        return (
-            super().get_queryset().prefetch_related("organizers__user")
-        )
+        return super().get_queryset().prefetch_related("organizers__user")
 
     # colocar variáveis no template
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["now"] = timezone.now()
         context["participants_count"] = self.object.subscriptions.count()
-        context["is_subscribe"] = Subscription.objects.filter(event = self.object, volunteer = self.request.user.volunteer).exists()
+        volunteer = getattr(self.request.user, "volunteer", None)
+        context["is_subscribe"] = (
+            volunteer is not None
+            and Subscription.objects.filter(event=self.object, volunteer=volunteer).exists()
+        )
         context["available_spots"] = max(
             self.object.spots - context["participants_count"], 0
         )
