@@ -40,6 +40,7 @@ class EventForm(forms.ModelForm):
             "organizers",
             "continue_editing",
             "create_more",
+            "check_in_activated",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "Título do evento"}),
