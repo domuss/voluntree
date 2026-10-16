@@ -1,10 +1,12 @@
 from datetime import date, timedelta
+from typing import Any
 
+from django.contrib import messages
 from django.db import models
 from django.db.models import F, Q, ExpressionWrapper
 from django.db.models.functions import Cast
 from django.db.models import DurationField, IntegerField
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -263,7 +265,17 @@ class EventCheckIn(OrganizationRequiredMixin, UpdateView):
     form_class = CheckInForm
     template_name = "organization/event/checkin.html"
 
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.object = self.get_object()
+
+        if self.object.showed_up_at != None:
+            messages.info(self.request, "Usuário já credenciado!")
+            return redirect("event:checked_in", event_slug=self.kwargs["event_slug"])
+
+        return super().get(request, *args, **kwargs)
+
     def get_success_url(self) -> str:
+        messages.info(self.request, "Usuário credenciado!")
         return reverse("event:checked_in", args=[self.kwargs["event_slug"]])
 
     def form_valid(self, form):
@@ -271,6 +283,9 @@ class EventCheckIn(OrganizationRequiredMixin, UpdateView):
         return super().form_valid(form)
 
     def get_object(self, queryset=...):
+        if hasattr(self, "object") and self.object is not None:
+            return self.object
+
         event = get_object_or_404(
             Event,
             slug=self.kwargs["event_slug"],
