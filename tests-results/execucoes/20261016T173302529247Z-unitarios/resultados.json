@@ -1,0 +1,703 @@
+{
+  "execucao_id": "20261016T173302529247Z-unitarios",
+  "tipo": "Unitário",
+  "escopo": "Regressão da baseline atual",
+  "sprint": "Transversal; vínculos por teste no CSV",
+  "inicio_utc": "2026-10-16T17:33:02.529247+00:00",
+  "fim_utc": "2026-10-16T17:33:58.921945+00:00",
+  "duracao_s": 56.3927,
+  "baseline_commit": "b005e0a230b3b82ab9dab2562dce970b3ad41312",
+  "alteracoes_locais": [
+    "?? tests-results/",
+    "?? tests-specs/"
+  ],
+  "comando": "/home/arthur/dev/voluntree/.venv/bin/python tests-results/executar_unitarios.py",
+  "python": "3.14.7",
+  "django": "6.1.1",
+  "plataforma": "Linux-7.2.9-2-cachyos-x86_64-with-glibc2.44",
+  "banco": "SQLite de teste em memória",
+  "settings": "config.settings",
+  "inclui_inscricao_explicita": true,
+  "total_metodos": 53,
+  "resultados": {
+    "Passou": 39,
+    "Falhou": 8,
+    "Bloqueado": 6,
+    "Não executado": 0
+  },
+  "eventos_falha_unittest": 8,
+  "eventos_erro_unittest": 8,
+  "codigo_saida": 1,
+  "erro_infraestrutura": "",
+  "status_suite": "REPROVADA",
+  "status_build": "NÃO AVALIADA — aceitação funcional e MTP pendentes",
+  "bugs_publicados_openproject": null,
+  "testes": [
+    {
+      "teste_id": "apps.core.tests.ProfileNavigationTests.test_details_actions_match_profile",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.118,
+      "us_ids": "32209",
+      "ca_ids": "32207",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha/erro em subteste",
+      "detalhes": [
+        "test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='ong', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)",
+        "test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='volunteer', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)",
+        "test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='user', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)"
+      ],
+      "duracao_s": 0.1394,
+      "us_ids": "32209",
+      "ca_ids": "32207",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.core.tests.ProfileNavigationTests.test_non_organization_cannot_see_create_action_on_empty_my_events",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0384,
+      "us_ids": "32209",
+      "ca_ids": "32207",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.core.tests.ProfileNavigationTests.test_organization_sees_management_actions_on_my_events",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0274,
+      "us_ids": "31133,31243,31241",
+      "ca_ids": "31244,31239",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.core.tests.ProfileNavigationTests.test_subscribed_volunteer_sees_cancellation_action",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0269,
+      "us_ids": "31127,31128",
+      "ca_ids": "",
+      "sprints": "Sprint 1,Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDeleteTests.test_delete_confirmation_with_participants_requires_checkbox",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Erro de execução",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 2.2841,
+      "us_ids": "31241",
+      "ca_ids": "31199",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDeleteTests.test_delete_confirmation_without_participants_has_enabled_submit",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5139,
+      "us_ids": "31241",
+      "ca_ids": "31198,31199",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDeleteTests.test_non_organizer_cannot_delete_event",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.51,
+      "us_ids": "32227",
+      "ca_ids": "31197",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDeleteTests.test_organizer_can_delete_event_from_confirmation",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha de asserção",
+      "detalhes": [
+        "AssertionError: 302 != 200 : Couldn't retrieve redirection page '/': response code was 302 (expected 200)"
+      ],
+      "duracao_s": 1.5216,
+      "us_ids": "31241",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_event_details_allows_organization_to_edit_and_delete",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4843,
+      "us_ids": "31247,31241",
+      "ca_ids": "31245,31240",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_event_details_allows_return_to_event_list",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4893,
+      "us_ids": "31124",
+      "ca_ids": "31608",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_event_details_displays_complete_information_and_availability",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4978,
+      "us_ids": "31124",
+      "ca_ids": "31604,31606",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_event_not_found_returns_404",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4882,
+      "us_ids": "31124",
+      "ca_ids": "31607",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_finished_event_is_identified_as_closed",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4821,
+      "us_ids": "31124",
+      "ca_ids": "31606",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventDetailsTests.test_participant_cannot_be_added_twice_to_same_event",
+      "tipo": "Unitário",
+      "status": "Bloqueado",
+      "categoria": "Erro de preparação",
+      "detalhes": [
+        "AttributeError: 'Event' object has no attribute 'participants'"
+      ],
+      "duracao_s": 1.4825,
+      "us_ids": "31127",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventFormTests.test_duration_field_informs_hours",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0008,
+      "us_ids": "32113,31135",
+      "ca_ids": "32139,31210",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventFormTests.test_event_date_uses_visual_datetime_picker",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0006,
+      "us_ids": "32113,31135",
+      "ca_ids": "32138,31208",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventFormTests.test_event_form_contains_expected_fields_and_hidden_continue_editing",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha de asserção",
+      "detalhes": [
+        "AssertionError: Lists differ: ['tit[71 chars]zers', 'continue_editing', 'create_more', 'check_in_activated'] != ['tit[71 chars]zers', 'continue_editing']\n\nFirst list contains 2 additional elements.\nFirst extra element 8:\n'create_more'\n\n  ['title',\n   'description',\n   'local',\n   'spots',\n   'event_date',\n   'duration',\n   'organizers',\n-  'continue_editing',\n?                    ^\n\n+  'continue_editing']\n?                    ^\n\n-  'create_more',\n-  'check_in_activated']"
+      ],
+      "duracao_s": 0.002,
+      "us_ids": "32113,31135",
+      "ca_ids": "32128,31201",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventFormTests.test_past_event_date_is_invalid",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.7377,
+      "us_ids": "32113",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_empty_my_events_informs_user_and_offers_create_action",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 2.2678,
+      "us_ids": "31133",
+      "ca_ids": "32219",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_event_list_allows_access_to_details",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5044,
+      "us_ids": "31125",
+      "ca_ids": "31565",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_event_list_displays_active_events_with_basic_information",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha de asserção",
+      "detalhes": [
+        "AssertionError: 6 != 0 :'Evento encerrado' unexpectedly found in the following response\nb'\\n<!DOCTYPE html>\\n<html lang=\"pt-br\">\\n<head>\\n    <meta charset=\"UTF-8\">\\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\\n    <title>Eventos | Voluntree</title>\\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/core/favicon.svg\">\\n    <script src=\"https://cdn.tailwindcss.com\"></script>\\n    <style>\\n        .btn {\\n            align-items: center;\\n            border-radius: .5rem;\\n            display: inline-flex;\\n            font-size: .875rem;\\n            font-weight: 600;\\n            height: 2.75rem;\\n            justify-content: center;\\n            line-height: 1.25rem;\\n            padding: 0 1.25rem;\\n            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;\\n        }\\n\\n        .btn:focus-visible,\\n        .form-field-control :is(input, textarea, select):focus-visible {\\n            outline: 2px solid #047857;\\n            outline-offset: 2px;\\n        }\\n\\n        .btn-filled {\\n            background: #047857;\\n            color: #fff;\\n        }\\n\\n        .btn-filled:hover {\\n            background: #065f46;\\n        }\\n\\n        .btn-tonal {\\n            background: #ecfdf5;\\n            color: #065f46;\\n        }\\n\\n        .btn-tonal:hover {\\n            background: #d1fae5;\\n        }\\n\\n        .form-alert {\\n            align-items: flex-start;\\n            background: #fef2f2;\\n    "
+      ],
+      "duracao_s": 1.5126,
+      "us_ids": "31125",
+      "ca_ids": "31563,31564",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_event_list_does_not_show_management_actions",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5183,
+      "us_ids": "31125,32209",
+      "ca_ids": "32207",
+      "sprints": "Sprint 1,Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_event_list_requires_login",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.4911,
+      "us_ids": "32208",
+      "ca_ids": "32202,32206",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_my_events_lists_only_events_from_authenticated_organization",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5158,
+      "us_ids": "31133",
+      "ca_ids": "32216",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventListTests.test_my_events_shows_create_edit_and_delete_actions",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.516,
+      "us_ids": "31133,31243,31241",
+      "ca_ids": "31244,31239",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_create_event_save_and_continue_redirects_to_create_screen",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha de asserção",
+      "detalhes": [
+        "AssertionError: '/event/mutirao-que-continua/edit/' != '/event/create/'\n- /event/mutirao-que-continua/edit/\n+ /event/create/\n : Response redirected to '/event/mutirao-que-continua/edit/', expected '/event/create/': Expected '/event/mutirao-que-continua/edit/' to equal '/event/create/'."
+      ],
+      "duracao_s": 0.8033,
+      "us_ids": "32210",
+      "ca_ids": "32129",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_create_event_save_and_exit_redirects_to_my_events",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Falha de asserção",
+      "detalhes": [
+        "AssertionError: '/event/mutirao-solidario/details/' != '/event/list/my'\n- /event/mutirao-solidario/details/\n+ /event/list/my\n : Response redirected to '/event/mutirao-solidario/details/', expected '/event/list/my': Expected '/event/mutirao-solidario/details/' to equal '/event/list/my'."
+      ],
+      "duracao_s": 0.7853,
+      "us_ids": "32113",
+      "ca_ids": "32130",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_create_event_screen_uses_expected_template_and_fields",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.7713,
+      "us_ids": "32113",
+      "ca_ids": "32128,32138",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_edit_event_save_and_continue_redirects_to_edit_screen",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.7884,
+      "us_ids": "31135",
+      "ca_ids": "31205",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_edit_event_save_and_exit_redirects_to_details",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.8195,
+      "us_ids": "31135",
+      "ca_ids": "31204",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.EventSaveTests.test_edit_event_screen_uses_expected_template_and_fields",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.8114,
+      "us_ids": "31135",
+      "ca_ids": "31201,31208,31210",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.organization.tests.ProjectConfigurationTests.test_uv_configuration_files_exist",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0003,
+      "us_ids": "32151",
+      "ca_ids": "32146,32149,32150",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_author_can_delete_own_post",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.6472,
+      "us_ids": "31108",
+      "ca_ids": "32400,32403,32405",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_blank_post_is_rejected",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5963,
+      "us_ids": "31102",
+      "ca_ids": "32125",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_create_post_sets_logged_user_as_author",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5516,
+      "us_ids": "31102",
+      "ca_ids": "32123,32124",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_delete_requires_post_method",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.5352,
+      "us_ids": "31108",
+      "ca_ids": "32402",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_feed_lists_posts_with_author_type",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.6779,
+      "us_ids": "31103",
+      "ca_ids": "32131",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_feed_requires_login",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.6765,
+      "us_ids": "32208",
+      "ca_ids": "32202,32206",
+      "sprints": "Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_post_without_title_is_rejected",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.6821,
+      "us_ids": "31102",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.social.tests.FeedTests.test_user_cannot_delete_someone_elses_post",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 1.6816,
+      "us_ids": "31108",
+      "ca_ids": "32404",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_confirmation_preserves_select_across_and_filters",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0667,
+      "us_ids": "31101",
+      "ca_ids": "32194",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_create_profiles_and_hash_password",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 4.7837,
+      "us_ids": "31140,31141",
+      "ca_ids": "",
+      "sprints": "Sprint 1,Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_creation_requires_document_and_rejects_duplicate_email",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0601,
+      "us_ids": "31140,31141",
+      "ca_ids": "",
+      "sprints": "Sprint 1,Sprint 2",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_deactivate_requires_confirmation_and_reactivate_restores_login",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 2.4613,
+      "us_ids": "31101",
+      "ca_ids": "32192,32194,32195,32196",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_deactivation_invalidates_existing_admin_access",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.054,
+      "us_ids": "31101",
+      "ca_ids": "32195",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_duplicate_email_rejected_on_edit",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0877,
+      "us_ids": "31100",
+      "ca_ids": "32186",
+      "sprints": "Sprint 1,Sprint 3",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_edit_profile_and_ignore_type_and_status_tampering",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.1051,
+      "us_ids": "31100",
+      "ca_ids": "32188,32185,32187",
+      "sprints": "Sprint 1,Sprint 3",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_list_search_and_filters",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.2163,
+      "us_ids": "31092",
+      "ca_ids": "32179,32180,32181",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_password_is_not_exposed",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.064,
+      "us_ids": "31092",
+      "ca_ids": "32182",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_physical_deletion_blocked",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0512,
+      "us_ids": "31101",
+      "ca_ids": "32192,32193",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.user.tests.UserAdminTests.test_view_only_staff_cannot_deactivate",
+      "tipo": "Unitário",
+      "status": "Passou",
+      "categoria": "Sucesso",
+      "detalhes": [],
+      "duracao_s": 0.0612,
+      "us_ids": "31101",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    },
+    {
+      "teste_id": "apps.volunteer.tests.unit.subscriptionTestCase.SubscriptionTestCase.test_volunteer_subscribe_event",
+      "tipo": "Unitário",
+      "status": "Falhou",
+      "categoria": "Erro de execução",
+      "detalhes": [
+        "IntegrityError: NOT NULL constraint failed: organization_event.event_date"
+      ],
+      "duracao_s": 0.0113,
+      "us_ids": "31127",
+      "ca_ids": "",
+      "sprints": "Sprint 1",
+      "evidencia": "execucao.log"
+    }
+  ]
+}

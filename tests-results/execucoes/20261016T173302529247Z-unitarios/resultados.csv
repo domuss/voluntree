@@ -1,0 +1,83 @@
+teste_id,tipo,sprints,us_ids,ca_ids,status,categoria,duracao_s,detalhes,evidencia
+apps.core.tests.ProfileNavigationTests.test_details_actions_match_profile,Unitário,Sprint 2,32209,32207,Passou,Sucesso,0.118,,execucao.log
+apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages,Unitário,Sprint 2,32209,32207,Falhou,Falha/erro em subteste,0.1394,"test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='ong', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)
+test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='volunteer', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)
+test_navigation_matches_profile_on_shared_pages (apps.core.tests.ProfileNavigationTests.test_navigation_matches_profile_on_shared_pages) (user='user', route='core:home'): AssertionError: 302 != 200 : Couldn't retrieve content: Response code was 302 (expected 200)",execucao.log
+apps.core.tests.ProfileNavigationTests.test_non_organization_cannot_see_create_action_on_empty_my_events,Unitário,Sprint 2,32209,32207,Passou,Sucesso,0.0384,,execucao.log
+apps.core.tests.ProfileNavigationTests.test_organization_sees_management_actions_on_my_events,Unitário,Sprint 1,"31133,31243,31241","31244,31239",Passou,Sucesso,0.0274,,execucao.log
+apps.core.tests.ProfileNavigationTests.test_subscribed_volunteer_sees_cancellation_action,Unitário,"Sprint 1,Sprint 2","31127,31128",,Passou,Sucesso,0.0269,,execucao.log
+apps.organization.tests.EventDeleteTests.test_delete_confirmation_with_participants_requires_checkbox,Unitário,Sprint 1,31241,31199,Falhou,Erro de execução,2.2841,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDeleteTests.test_delete_confirmation_without_participants_has_enabled_submit,Unitário,Sprint 1,31241,"31198,31199",Passou,Sucesso,1.5139,,execucao.log
+apps.organization.tests.EventDeleteTests.test_non_organizer_cannot_delete_event,Unitário,Sprint 2,32227,31197,Passou,Sucesso,1.51,,execucao.log
+apps.organization.tests.EventDeleteTests.test_organizer_can_delete_event_from_confirmation,Unitário,Sprint 1,31241,,Falhou,Falha de asserção,1.5216,AssertionError: 302 != 200 : Couldn't retrieve redirection page '/': response code was 302 (expected 200),execucao.log
+apps.organization.tests.EventDetailsTests.test_event_details_allows_organization_to_edit_and_delete,Unitário,Sprint 1,"31247,31241","31245,31240",Bloqueado,Erro de preparação,1.4843,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDetailsTests.test_event_details_allows_return_to_event_list,Unitário,Sprint 1,31124,31608,Bloqueado,Erro de preparação,1.4893,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDetailsTests.test_event_details_displays_complete_information_and_availability,Unitário,Sprint 1,31124,"31604,31606",Bloqueado,Erro de preparação,1.4978,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDetailsTests.test_event_not_found_returns_404,Unitário,Sprint 1,31124,31607,Bloqueado,Erro de preparação,1.4882,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDetailsTests.test_finished_event_is_identified_as_closed,Unitário,Sprint 1,31124,31606,Bloqueado,Erro de preparação,1.4821,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventDetailsTests.test_participant_cannot_be_added_twice_to_same_event,Unitário,Sprint 1,31127,,Bloqueado,Erro de preparação,1.4825,AttributeError: 'Event' object has no attribute 'participants',execucao.log
+apps.organization.tests.EventFormTests.test_duration_field_informs_hours,Unitário,Sprint 1,"32113,31135","32139,31210",Passou,Sucesso,0.0008,,execucao.log
+apps.organization.tests.EventFormTests.test_event_date_uses_visual_datetime_picker,Unitário,Sprint 1,"32113,31135","32138,31208",Passou,Sucesso,0.0006,,execucao.log
+apps.organization.tests.EventFormTests.test_event_form_contains_expected_fields_and_hidden_continue_editing,Unitário,Sprint 1,"32113,31135","32128,31201",Falhou,Falha de asserção,0.002,"AssertionError: Lists differ: ['tit[71 chars]zers', 'continue_editing', 'create_more', 'check_in_activated'] != ['tit[71 chars]zers', 'continue_editing']
+
+First list contains 2 additional elements.
+First extra element 8:
+'create_more'
+
+  ['title',
+   'description',
+   'local',
+   'spots',
+   'event_date',
+   'duration',
+   'organizers',
+-  'continue_editing',
+?                    ^
+
++  'continue_editing']
+?                    ^
+
+-  'create_more',
+-  'check_in_activated']",execucao.log
+apps.organization.tests.EventFormTests.test_past_event_date_is_invalid,Unitário,Sprint 1,32113,,Passou,Sucesso,0.7377,,execucao.log
+apps.organization.tests.EventListTests.test_empty_my_events_informs_user_and_offers_create_action,Unitário,Sprint 1,31133,32219,Passou,Sucesso,2.2678,,execucao.log
+apps.organization.tests.EventListTests.test_event_list_allows_access_to_details,Unitário,Sprint 1,31125,31565,Passou,Sucesso,1.5044,,execucao.log
+apps.organization.tests.EventListTests.test_event_list_displays_active_events_with_basic_information,Unitário,Sprint 1,31125,"31563,31564",Falhou,Falha de asserção,1.5126,"AssertionError: 6 != 0 :'Evento encerrado' unexpectedly found in the following response
+b'\n<!DOCTYPE html>\n<html lang=""pt-br"">\n<head>\n    <meta charset=""UTF-8"">\n    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">\n    <title>Eventos | Voluntree</title>\n    <link rel=""icon"" type=""image/svg+xml"" href=""/static/core/favicon.svg"">\n    <script src=""https://cdn.tailwindcss.com""></script>\n    <style>\n        .btn {\n            align-items: center;\n            border-radius: .5rem;\n            display: inline-flex;\n            font-size: .875rem;\n            font-weight: 600;\n            height: 2.75rem;\n            justify-content: center;\n            line-height: 1.25rem;\n            padding: 0 1.25rem;\n            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;\n        }\n\n        .btn:focus-visible,\n        .form-field-control :is(input, textarea, select):focus-visible {\n            outline: 2px solid #047857;\n            outline-offset: 2px;\n        }\n\n        .btn-filled {\n            background: #047857;\n            color: #fff;\n        }\n\n        .btn-filled:hover {\n            background: #065f46;\n        }\n\n        .btn-tonal {\n            background: #ecfdf5;\n            color: #065f46;\n        }\n\n        .btn-tonal:hover {\n            background: #d1fae5;\n        }\n\n        .form-alert {\n            align-items: flex-start;\n            background: #fef2f2;\n    ",execucao.log
+apps.organization.tests.EventListTests.test_event_list_does_not_show_management_actions,Unitário,"Sprint 1,Sprint 2","31125,32209",32207,Passou,Sucesso,1.5183,,execucao.log
+apps.organization.tests.EventListTests.test_event_list_requires_login,Unitário,Sprint 2,32208,"32202,32206",Passou,Sucesso,1.4911,,execucao.log
+apps.organization.tests.EventListTests.test_my_events_lists_only_events_from_authenticated_organization,Unitário,Sprint 1,31133,32216,Passou,Sucesso,1.5158,,execucao.log
+apps.organization.tests.EventListTests.test_my_events_shows_create_edit_and_delete_actions,Unitário,Sprint 1,"31133,31243,31241","31244,31239",Passou,Sucesso,1.516,,execucao.log
+apps.organization.tests.EventSaveTests.test_create_event_save_and_continue_redirects_to_create_screen,Unitário,Sprint 2,32210,32129,Falhou,Falha de asserção,0.8033,"AssertionError: '/event/mutirao-que-continua/edit/' != '/event/create/'
+- /event/mutirao-que-continua/edit/
++ /event/create/
+ : Response redirected to '/event/mutirao-que-continua/edit/', expected '/event/create/': Expected '/event/mutirao-que-continua/edit/' to equal '/event/create/'.",execucao.log
+apps.organization.tests.EventSaveTests.test_create_event_save_and_exit_redirects_to_my_events,Unitário,Sprint 1,32113,32130,Falhou,Falha de asserção,0.7853,"AssertionError: '/event/mutirao-solidario/details/' != '/event/list/my'
+- /event/mutirao-solidario/details/
++ /event/list/my
+ : Response redirected to '/event/mutirao-solidario/details/', expected '/event/list/my': Expected '/event/mutirao-solidario/details/' to equal '/event/list/my'.",execucao.log
+apps.organization.tests.EventSaveTests.test_create_event_screen_uses_expected_template_and_fields,Unitário,Sprint 1,32113,"32128,32138",Passou,Sucesso,0.7713,,execucao.log
+apps.organization.tests.EventSaveTests.test_edit_event_save_and_continue_redirects_to_edit_screen,Unitário,Sprint 1,31135,31205,Passou,Sucesso,0.7884,,execucao.log
+apps.organization.tests.EventSaveTests.test_edit_event_save_and_exit_redirects_to_details,Unitário,Sprint 1,31135,31204,Passou,Sucesso,0.8195,,execucao.log
+apps.organization.tests.EventSaveTests.test_edit_event_screen_uses_expected_template_and_fields,Unitário,Sprint 1,31135,"31201,31208,31210",Passou,Sucesso,0.8114,,execucao.log
+apps.organization.tests.ProjectConfigurationTests.test_uv_configuration_files_exist,Unitário,Sprint 1,32151,"32146,32149,32150",Passou,Sucesso,0.0003,,execucao.log
+apps.social.tests.FeedTests.test_author_can_delete_own_post,Unitário,Sprint 1,31108,"32400,32403,32405",Passou,Sucesso,1.6472,,execucao.log
+apps.social.tests.FeedTests.test_blank_post_is_rejected,Unitário,Sprint 1,31102,32125,Passou,Sucesso,1.5963,,execucao.log
+apps.social.tests.FeedTests.test_create_post_sets_logged_user_as_author,Unitário,Sprint 1,31102,"32123,32124",Passou,Sucesso,1.5516,,execucao.log
+apps.social.tests.FeedTests.test_delete_requires_post_method,Unitário,Sprint 1,31108,32402,Passou,Sucesso,1.5352,,execucao.log
+apps.social.tests.FeedTests.test_feed_lists_posts_with_author_type,Unitário,Sprint 1,31103,32131,Passou,Sucesso,1.6779,,execucao.log
+apps.social.tests.FeedTests.test_feed_requires_login,Unitário,Sprint 2,32208,"32202,32206",Passou,Sucesso,1.6765,,execucao.log
+apps.social.tests.FeedTests.test_post_without_title_is_rejected,Unitário,Sprint 1,31102,,Passou,Sucesso,1.6821,,execucao.log
+apps.social.tests.FeedTests.test_user_cannot_delete_someone_elses_post,Unitário,Sprint 1,31108,32404,Passou,Sucesso,1.6816,,execucao.log
+apps.user.tests.UserAdminTests.test_confirmation_preserves_select_across_and_filters,Unitário,Sprint 1,31101,32194,Passou,Sucesso,0.0667,,execucao.log
+apps.user.tests.UserAdminTests.test_create_profiles_and_hash_password,Unitário,"Sprint 1,Sprint 2","31140,31141",,Passou,Sucesso,4.7837,,execucao.log
+apps.user.tests.UserAdminTests.test_creation_requires_document_and_rejects_duplicate_email,Unitário,"Sprint 1,Sprint 2","31140,31141",,Passou,Sucesso,0.0601,,execucao.log
+apps.user.tests.UserAdminTests.test_deactivate_requires_confirmation_and_reactivate_restores_login,Unitário,Sprint 1,31101,"32192,32194,32195,32196",Passou,Sucesso,2.4613,,execucao.log
+apps.user.tests.UserAdminTests.test_deactivation_invalidates_existing_admin_access,Unitário,Sprint 1,31101,32195,Passou,Sucesso,0.054,,execucao.log
+apps.user.tests.UserAdminTests.test_duplicate_email_rejected_on_edit,Unitário,"Sprint 1,Sprint 3",31100,32186,Passou,Sucesso,0.0877,,execucao.log
+apps.user.tests.UserAdminTests.test_edit_profile_and_ignore_type_and_status_tampering,Unitário,"Sprint 1,Sprint 3",31100,"32188,32185,32187",Passou,Sucesso,0.1051,,execucao.log
+apps.user.tests.UserAdminTests.test_list_search_and_filters,Unitário,Sprint 1,31092,"32179,32180,32181",Passou,Sucesso,0.2163,,execucao.log
+apps.user.tests.UserAdminTests.test_password_is_not_exposed,Unitário,Sprint 1,31092,32182,Passou,Sucesso,0.064,,execucao.log
+apps.user.tests.UserAdminTests.test_physical_deletion_blocked,Unitário,Sprint 1,31101,"32192,32193",Passou,Sucesso,0.0512,,execucao.log
+apps.user.tests.UserAdminTests.test_view_only_staff_cannot_deactivate,Unitário,Sprint 1,31101,,Passou,Sucesso,0.0612,,execucao.log
+apps.volunteer.tests.unit.subscriptionTestCase.SubscriptionTestCase.test_volunteer_subscribe_event,Unitário,Sprint 1,31127,,Falhou,Erro de execução,0.0113,IntegrityError: NOT NULL constraint failed: organization_event.event_date,execucao.log
