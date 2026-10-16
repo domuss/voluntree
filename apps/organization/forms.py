@@ -2,6 +2,7 @@ from django import forms
 from django.utils import timezone
 
 from apps.organization.models.event import Event
+from apps.volunteer.models.subscription import Subscription
 
 
 class EventForm(forms.ModelForm):
@@ -65,3 +66,9 @@ class EventForm(forms.ModelForm):
             raise forms.ValidationError("Data do evento deve ser no futuro")
 
         return event_date
+
+
+class CheckInForm(forms.ModelForm):
+    class Meta:
+        model = Subscription
+        fields = []

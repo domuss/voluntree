@@ -1,24 +1,27 @@
 from datetime import date, timedelta
 
+from django.db import models
 from django.db.models import F, Q, ExpressionWrapper
 from django.db.models.functions import Cast
 from django.db.models import DurationField, IntegerField
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views import View
 from django.views.generic.detail import DetailView
-from django.views.generic.edit import DeleteView
+from django.views.generic.edit import DeleteView, UpdateView
 from django.views.generic.list import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from apps.organization.forms import EventForm
+from apps.organization.forms import CheckInForm, EventForm
 from apps.organization.mixins import OrganizationRequiredMixin
+from apps.organization.models import organization
 from apps.organization.models.event import Event
 from apps.organization.models.organization import Organization
 from apps.volunteer.models.subscription import Subscription
+from apps.volunteer.models.volunteer import Volunteer
 
 EVENT_FORM_TEMPLATE = "organization/event/form.html"
 
@@ -235,3 +238,48 @@ class EventList(LoginRequiredMixin, ListView):
             return {"duration__lte": int(duration_lte)}
 
         return {}
+
+
+class EventCheckInList(OrganizationRequiredMixin, ListView):
+    model = Subscription
+    template_name = "organization/event/checkin_list.html"
+    paginate_by = 8
+
+    def get_queryset(self):
+        event_slug = self.kwargs["event_slug"]
+        event = get_object_or_404(
+            Event,
+            slug=event_slug,
+            organizers__user=self.request.user,
+            check_in_activated=True,
+        )
+
+        return Subscription.objects.filter(event=event).order_by(
+            "volunteer__user__name", "-showed_up_at"
+        )
+
+
+class EventCheckIn(OrganizationRequiredMixin, UpdateView):
+    form_class = CheckInForm
+    template_name = "organization/event/checkin.html"
+
+    def get_success_url(self) -> str:
+        return reverse("event:checked_in", args=[self.kwargs["event_slug"]])
+
+    def form_valid(self, form):
+        form.instance.showed_up_at = timezone.now()
+        return super().form_valid(form)
+
+    def get_object(self, queryset=...):
+        event = get_object_or_404(
+            Event,
+            slug=self.kwargs["event_slug"],
+            organizers__user=self.request.user,
+            check_in_activated=True,
+        )
+        volunteer = get_object_or_404(Volunteer, pk=self.kwargs["volunteer_pk"])
+
+        return Subscription.objects.get(event=event, volunteer=volunteer)
+
+    def get_queryset(self):
+        return Subscription.objects.filter(organizers__user=self.request.user)
