@@ -1,28 +1,29 @@
 from django.db import models
 
+
 class Subscription(models.Model):
     volunteer = models.ForeignKey(
-        "volunteer.Volunteer", 
-        on_delete=models.PROTECT, 
-        related_name="subscriptions", 
-        verbose_name="Voluntário"
+        "volunteer.Volunteer",
+        on_delete=models.PROTECT,
+        related_name="subscriptions",
+        verbose_name="Voluntário",
     )
 
     event = models.ForeignKey(
-        "organization.Event", 
-        on_delete=models.PROTECT, 
-        related_name="subscriptions", 
-        verbose_name="Evento"
+        "organization.Event",
+        on_delete=models.PROTECT,
+        related_name="subscriptions",
+        verbose_name="Evento",
     )
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Inscrito em")
 
     showed_up_at = models.DateTimeField(
-        verbose_name="Hora de comparecimento", 
-        help_text="Regsitrado no momento do credenciamento", 
-        null = True, 
-        blank = True
-    ) 
+        verbose_name="Hora de comparecimento",
+        help_text="Registrado no momento do credenciamento",
+        null=True,
+        blank=True,
+    )
 
     @property
     def showed_up(self) -> bool:
@@ -30,7 +31,6 @@ class Subscription(models.Model):
 
     def __str__(self):
         return f"{self.event} - {self.volunteer}"
-
 
     class Meta:
         ordering = ["created_at"]

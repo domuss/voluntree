@@ -1,24 +1,29 @@
 from datetime import date, timedelta
+from typing import Any
 
-from django.db.models import F, ExpressionWrapper
+from django.contrib import messages
+from django.db import models
+from django.db.models import F, Q, ExpressionWrapper
 from django.db.models.functions import Cast
 from django.db.models import DurationField, IntegerField
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views import View
 from django.views.generic.detail import DetailView
-from django.views.generic.edit import DeleteView
+from django.views.generic.edit import DeleteView, UpdateView
 from django.views.generic.list import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from apps.organization.forms import EventForm
+from apps.organization.forms import CheckInForm, EventForm
 from apps.organization.mixins import OrganizationRequiredMixin
+from apps.organization.models import organization
 from apps.organization.models.event import Event
 from apps.organization.models.organization import Organization
 from apps.volunteer.models.subscription import Subscription
+from apps.volunteer.models.volunteer import Volunteer
 
 EVENT_FORM_TEMPLATE = "organization/event/form.html"
 
@@ -128,7 +133,7 @@ class EventDetails(DetailView):
         return context
 
 
-class EventList(LoginRequiredMixin, ListView):
+class EventList(ListView):
     model = Event
     template_name = "organization/event/list.html"
     paginate_by = 4
@@ -142,13 +147,14 @@ class EventList(LoginRequiredMixin, ListView):
     def get_queryset(self):
         filters = self.__get_filters()
         ordering = self.__get_ordering()
+        search = self.__get_search()
 
         if "/my" in self.request.path:
             return Event.objects.filter(
-                organizers__user=self.request.user, **filters
+                search, organizers__user=self.request.user, **filters
             ).order_by(ordering)
 
-        return Event.objects.filter(**filters).order_by(ordering)
+        return Event.objects.filter(search, **filters).order_by(ordering)
 
     def __get_ordering(self):
         params = self.request.GET
@@ -172,7 +178,6 @@ class EventList(LoginRequiredMixin, ListView):
         filters.update(self.__get_duration_filter())
         filters.update(self.__get_date_filter())
         filters.update(self.__get_open_filter())
-        filters.update(self.__get_search())
 
         return filters
 
@@ -181,9 +186,9 @@ class EventList(LoginRequiredMixin, ListView):
         search = params.get("q")
 
         if search is None:
-            return {}
+            return Q()
 
-        return {"title__icontains": search}
+        return Q(title__icontains=search) | Q(description__icontains=search)
 
     def __get_open_filter(self):
         params = self.request.GET
@@ -235,3 +240,61 @@ class EventList(LoginRequiredMixin, ListView):
             return {"duration__lte": int(duration_lte)}
 
         return {}
+
+
+class EventCheckInList(OrganizationRequiredMixin, ListView):
+    model = Subscription
+    template_name = "organization/event/checkin_list.html"
+    paginate_by = 8
+
+    def get_queryset(self):
+        event_slug = self.kwargs["event_slug"]
+        event = get_object_or_404(
+            Event,
+            slug=event_slug,
+            organizers__user=self.request.user,
+            check_in_activated=True,
+        )
+
+        return Subscription.objects.filter(event=event).order_by(
+            "volunteer__user__name", "-showed_up_at"
+        )
+
+
+class EventCheckIn(OrganizationRequiredMixin, UpdateView):
+    form_class = CheckInForm
+    template_name = "organization/event/checkin.html"
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.object = self.get_object()
+
+        if self.object.showed_up_at != None:
+            messages.info(self.request, "Usuário já credenciado!")
+            return redirect("event:checked_in", event_slug=self.kwargs["event_slug"])
+
+        return super().get(request, *args, **kwargs)
+
+    def get_success_url(self) -> str:
+        messages.info(self.request, "Usuário credenciado!")
+        return reverse("event:checked_in", args=[self.kwargs["event_slug"]])
+
+    def form_valid(self, form):
+        form.instance.showed_up_at = timezone.now()
+        return super().form_valid(form)
+
+    def get_object(self, queryset=...):
+        if hasattr(self, "object") and self.object is not None:
+            return self.object
+
+        event = get_object_or_404(
+            Event,
+            slug=self.kwargs["event_slug"],
+            organizers__user=self.request.user,
+            check_in_activated=True,
+        )
+        volunteer = get_object_or_404(Volunteer, pk=self.kwargs["volunteer_pk"])
+
+        return Subscription.objects.get(event=event, volunteer=volunteer)
+
+    def get_queryset(self):
+        return Subscription.objects.filter(organizers__user=self.request.user)

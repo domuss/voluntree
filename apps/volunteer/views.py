@@ -1,10 +1,11 @@
+from django.urls import reverse
 from django.views import View
 from django.views.generic.list import ListView
 from django.http import HttpRequest
 from django.http.response import Http404
 from django.db import transaction
 from django.contrib import messages
-from django.shortcuts import redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404, render
 from django.contrib.auth.mixins import UserPassesTestMixin
 
 from apps.organization.views import _get_event
@@ -19,12 +20,16 @@ class Subscribe(VolunteerRequiredMixin, View):
         volunteer = request.user.volunteer
 
         with transaction.atomic():
-            event: Event | Http404 = get_object_or_404(Event.objects.select_for_update().filter(slug=slug))
-            
-            is_subscribe: bool = Subscription.objects.filter(volunteer=volunteer, event=event).exists()
+            event: Event | Http404 = get_object_or_404(
+                Event.objects.select_for_update().filter(slug=slug)
+            )
+
+            is_subscribe: bool = Subscription.objects.filter(
+                volunteer=volunteer, event=event
+            ).exists()
 
             spots: int = Subscription.objects.filter(event=event).count()
-        
+
             if is_subscribe:
                 messages.info(request, "Você já está escrito nesse evento!")
             elif spots >= event.spots:
@@ -44,7 +49,9 @@ class Unsubscribe(VolunteerRequiredMixin, View):
         with transaction.atomic():
             event = _get_event(slug=slug)
 
-            unsub:tuple[int, dict] = Subscription.objects.filter(volunteer=volunteer, event=event).delete()
+            unsub: tuple[int, dict] = Subscription.objects.filter(
+                volunteer=volunteer, event=event
+            ).delete()
 
             if unsub[0] == 0:
                 messages.error(request, "Você não está escrito(a) nesse evento !")
@@ -55,11 +62,30 @@ class Unsubscribe(VolunteerRequiredMixin, View):
 
 
 class MySubscriptions(VolunteerRequiredMixin, ListView):
-   model = Subscription
-   paginate_by = 10
-   context_object_name = "MySubscriptions"
-   template_name = "volunteer/mySubscriptions.html"
+    model = Subscription
+    paginate_by = 10
+    context_object_name = "MySubscriptions"
+    template_name = "volunteer/mySubscriptions.html"
+
+    def get_queryset(self):
+        return Subscription.objects.filter(volunteer=self.request.user.volunteer)
 
 
-   def get_queryset(self):
-       return Subscription.objects.filter(volunteer = self.request.user.volunteer)
+class GenerateQRCode(VolunteerRequiredMixin, View):
+    def get(self, request, event_slug: str | None = None):
+        event: Event = get_object_or_404(
+            Event,
+            slug=event_slug,
+            subscriptions__volunteer__user=request.user,
+            check_in_activated=True,
+        )
+
+        return render(
+            request,
+            "volunteer/qrcode.html",
+            {
+                "link": reverse(
+                    "event:check_in", args=[event.slug, request.user.volunteer.pk]
+                )
+            },
+        )

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Check-in | Voluntree{% endblock %}
+{% block page_title %}Check-in{% endblock %}
+
+{% block content %}
+{% firstof event.slug view.kwargs.event_slug view.kwargs.slug as event_slug %}
+<div class="flex min-h-0 flex-1 flex-col">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <div class="min-w-0">
+            <p class="text-sm font-medium text-slate-500">
+                {{ paginator.count }} inscrito{{ paginator.count|pluralize }}
+            </p>
+            <h2 class="mt-1 text-2xl font-semibold text-slate-950">Lista de check-in</h2>
+            {% if event %}
+            <p class="mt-1 break-words text-sm text-slate-500">{{ event.title }}</p>
+            {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            {% if event_slug %}
+            <a href="{% url 'event:event_details' event_slug %}" class="btn btn-tonal">Voltar ao evento</a>
+            {% endif %}
+            <button type="button" id="open-checkin-scanner" class="btn btn-filled gap-2" aria-haspopup="dialog" aria-controls="checkin-scanner">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6"></path>
+                </svg>
+                Credenciar
+            </button>
+        </div>
+    </header>
+
+    {% if object_list %}
+    <style>
+        .checkin-list { container-type: inline-size; }
+        .checkin-row { grid-template-columns: minmax(0, 1fr); }
+        @container (min-width: 40rem) {
+            .checkin-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+        }
+    </style>
+    <ul class="checkin-list min-h-0 flex-1 divide-y divide-slate-200" aria-label="Inscritos no evento">
+        {% for subscription in object_list %}
+        <li class="checkin-row grid min-w-0 gap-4 border-l-4 px-3 py-4 {% if subscription.showed_up %}border-transparent{% else %}border-red-400 bg-red-50/60{% endif %}">
+            <div class="flex min-w-0 items-center gap-3">
+                {% include "social/partials/avatar.html" with user=subscription.volunteer.user %}
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold {% if subscription.showed_up %}text-slate-900{% else %}text-red-900{% endif %}" title="{{ subscription.volunteer.user.name|default:subscription.volunteer.user.username }}">
+                        {{ subscription.volunteer.user.name|default:subscription.volunteer.user.username|default:"Voluntário sem nome" }}
+                    </p>
+                    <p class="mt-0.5 truncate text-sm text-slate-500" title="{{ subscription.volunteer.user.email }}">
+                        {{ subscription.volunteer.user.email|default:"E-mail não informado" }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Inscrição</p>
+                <p class="mt-1 text-sm text-slate-700">{{ subscription.created_at|date:"d/m/Y H:i" }}</p>
+            </div>
+
+            <div class="min-w-0">
+                {% if subscription.showed_up %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+                    Credenciado
+                </span>
+                <p class="mt-1 text-xs text-slate-500">Em {{ subscription.showed_up_at|date:"d/m/Y H:i" }}</p>
+                {% else %}
+                <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800">Não credenciado</span>
+                <p class="mt-1 text-xs font-medium text-red-700">Aguardando check-in</p>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if is_paginated %}
+    <style>
+        .event-pagination { container-type: inline-size; }
+        .pagination-pages, .pagination-edge { display: none; }
+        .pagination-compact { display: inline-flex; }
+        @container (min-width: 40rem) {
+            .pagination-edge { display: inline-flex; }
+        }
+        @container (min-width: 60rem) {
+            .pagination-pages { display: inline-flex; }
+            .pagination-compact { display: none; }
+        }
+    </style>
+    <nav class="event-pagination mt-auto min-w-0 border-t border-slate-200 pt-4" aria-label="Paginação">
+        <div class="flex min-w-0 flex-nowrap items-center justify-between gap-3 overflow-x-auto whitespace-nowrap py-1">
+        <p class="shrink-0 text-sm text-slate-500">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </p>
+
+        <div class="flex shrink-0 flex-nowrap items-center gap-1">
+            {% if page_obj.has_previous %}
+            <a href="{% querystring page=1 %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a primeira página" title="Primeira página"><span aria-hidden="true">&laquo;</span></a>
+            <a href="{% querystring page=page_obj.previous_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a página anterior" title="Página anterior"><span aria-hidden="true">&lsaquo;</span></a>
+            {% endif %}
+
+            <span class="pagination-compact h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 text-sm font-semibold text-slate-700" aria-current="page" aria-label="Página {{ page_obj.number }}, atual">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            <div class="pagination-pages shrink-0 items-center gap-1">
+            {% with last_start=paginator.num_pages|add:"-3" current_start=page_obj.number|add:"-1" current_end=page_obj.number|add:"1" next_gap=page_obj.number|add:"2" %}
+            {% for number in paginator.page_range %}
+                {% if number <= 3 or number > last_start or number >= current_start and number <= current_end %}
+                    {% if number == page_obj.number %}
+                    <span class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white" aria-current="page" aria-label="Página {{ number }}, atual">{{ number }}</span>
+                    {% else %}
+                    <a href="{% querystring page=number %}" class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" aria-label="Ir para a página {{ number }}">{{ number }}</a>
+                    {% endif %}
+                {% elif number == 4 or number == next_gap %}
+                <span class="px-1 text-slate-400" aria-hidden="true">&hellip;</span>
+                {% endif %}
+            {% endfor %}
+            {% endwith %}
+            </div>
+
+            {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a próxima página" title="Próxima página"><span aria-hidden="true">&rsaquo;</span></a>
+            <a href="{% querystring page=paginator.num_pages %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a última página" title="Última página"><span aria-hidden="true">&raquo;</span></a>
+            {% endif %}
+        </div>
+
+        <form method="get" class="flex shrink-0 flex-nowrap items-center gap-2">
+            {% for key, values in request.GET.lists %}
+                {% if key != 'page' %}
+                    {% for value in values %}
+                    <input type="hidden" name="{{ key }}" value="{{ value }}">
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+            <label for="jump-page" class="whitespace-nowrap text-sm font-medium text-slate-600">Ir para</label>
+            <div class="form-field-control">
+                <select id="jump-page" name="page">
+                    {% for number in paginator.page_range %}
+                    <option value="{{ number }}" {% if number == page_obj.number %}selected{% endif %}>{{ number }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">Ir</button>
+        </form>
+        </div>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="flex flex-1 flex-col items-center justify-center py-12 text-center">
+        <h3 class="text-xl font-semibold text-slate-950">Nenhum inscrito neste evento</h3>
+        <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">Os participantes aparecerão aqui quando se inscreverem.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+{% include "organization/event/partials/checkin_scanner.html" %}
+{% include "organization/event/partials/checkin_scanner_script.html" %}
+{% endblock %}

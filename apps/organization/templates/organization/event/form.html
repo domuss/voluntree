@@ -189,6 +189,26 @@
         </div>
 
         <aside class="border-t border-slate-200 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+            <div class="mb-5{% if form.check_in_activated.errors %} is-invalid{% endif %}">
+                <label for="{{ form.check_in_activated.id_for_label }}"
+                       class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <span class="mt-0.5 shrink-0 accent-emerald-700 [&_input]:h-4 [&_input]:w-4">
+                        {{ form.check_in_activated }}
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block text-sm font-semibold text-slate-900">Habilitar credenciamento</span>
+                        <span class="mt-1 block text-xs leading-5 text-slate-500">O evento terá confirmação de presença dos voluntários por check-in.</span>
+                    </span>
+                </label>
+                {% if form.check_in_activated.errors %}
+                <div class="mt-2 space-y-1" role="alert">
+                    {% for error in form.check_in_activated.errors %}
+                    <p class="form-field-message">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
             <div class="form-field{% if form.organizers.errors %} is-invalid{% endif %}">
                 <label class="form-field-label" for="{{ form.organizers.id_for_label }}">
                     {{ form.organizers.label }}

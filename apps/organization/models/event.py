@@ -16,6 +16,7 @@ class Event(models.Model):
     spots = models.PositiveIntegerField(verbose_name="Vagas")
     duration = models.PositiveIntegerField(verbose_name="Duração")
     slug = models.SlugField(max_length=100, blank=True, unique=True)
+    check_in_activated = models.BooleanField(default=False)
 
     organizers = models.ManyToManyField(
         Organization, related_name="events", verbose_name="Organizadores", blank=True
