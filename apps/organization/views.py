@@ -131,7 +131,7 @@ class EventDetails(DetailView):
         return context
 
 
-class EventList(LoginRequiredMixin, ListView):
+class EventList(ListView):
     model = Event
     template_name = "organization/event/list.html"
     paginate_by = 4
