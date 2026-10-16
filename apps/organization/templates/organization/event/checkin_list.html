@@ -21,7 +21,12 @@
             {% if event_slug %}
             <a href="{% url 'event:event_details' event_slug %}" class="btn btn-tonal">Voltar ao evento</a>
             {% endif %}
-            <button type="button" class="btn cursor-not-allowed bg-slate-100 text-slate-400" disabled>Credenciar</button>
+            <button type="button" id="open-checkin-scanner" class="btn btn-filled gap-2" aria-haspopup="dialog" aria-controls="checkin-scanner">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6"></path>
+                </svg>
+                Credenciar
+            </button>
         </div>
     </header>
 
@@ -145,4 +150,9 @@
     </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block page_scripts %}
+{% include "organization/event/partials/checkin_scanner.html" %}
+{% include "organization/event/partials/checkin_scanner_script.html" %}
 {% endblock %}

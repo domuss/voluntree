@@ -1,0 +1,170 @@
+<script>
+(() => {
+    const dialog = document.getElementById('checkin-scanner');
+    const video = document.getElementById('checkin-scanner-video');
+    const canvas = document.getElementById('checkin-scanner-canvas');
+    const status = document.getElementById('checkin-scanner-status');
+    const retry = document.getElementById('retry-checkin-scanner');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    let stream = null;
+    let timer = null;
+    let generation = 0;
+    let decoderPromise = null;
+    let redirecting = false;
+
+    const setStatus = (message, isError = false) => {
+        status.textContent = message;
+        status.classList.toggle('text-red-700', isError);
+        status.classList.toggle('text-slate-600', !isError);
+    };
+
+    const stopCamera = () => {
+        generation += 1;
+        clearTimeout(timer);
+        timer = null;
+        video.pause();
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        stream = null;
+        video.srcObject = null;
+    };
+
+    const loadDecoder = () => {
+        if (window.jsQR) return Promise.resolve(window.jsQR);
+        if (decoderPromise) return decoderPromise;
+        decoderPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            const fail = () => {
+                clearTimeout(timeout);
+                script.onload = script.onerror = null;
+                script.remove();
+                reject(new Error('Não foi possível carregar o leitor. Confira sua conexão e tente novamente.'));
+            };
+            const timeout = setTimeout(fail, 15000);
+            script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+            script.async = true;
+            script.onerror = fail;
+            script.onload = () => {
+                if (typeof window.jsQR !== 'function') return fail();
+                clearTimeout(timeout);
+                resolve(window.jsQR);
+            };
+            document.head.appendChild(script);
+        }).catch(error => {
+            decoderPromise = null;
+            throw error;
+        });
+        return decoderPromise;
+    };
+
+    const getDestination = (value) => {
+        const text = value.trim();
+        // QR codes must contain a URL, rather than a volunteer ID or free text.
+        if (!/^https?:\/\//i.test(text) && !text.startsWith('/')) return null;
+        try {
+            const url = new URL(text, window.location.origin);
+            if (!['http:', 'https:'].includes(url.protocol)
+                || url.origin !== window.location.origin
+                || url.username || url.password
+                || url.pathname === window.location.pathname) return null;
+            return url.href;
+        } catch {
+            return null;
+        }
+    };
+
+    const scanFrame = (decode, session) => {
+        if (!dialog.open || session !== generation || redirecting) return;
+        try {
+            if (video.readyState >= 2 && video.videoWidth && video.videoHeight) {
+                const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+                canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+                canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+                const result = decode(frame.data, frame.width, frame.height);
+                if (result) {
+                    const destination = getDestination(result.data);
+                    if (destination) {
+                        redirecting = true;
+                        setStatus('QR code lido. Abrindo a confirmação do check-in...');
+                        stopCamera();
+                        window.location.assign(destination);
+                        return;
+                    }
+                    setStatus('Este QR code não contém uma URL válida deste site. Aponte para o QR code de check-in do voluntário.', true);
+                }
+            }
+            timer = setTimeout(() => scanFrame(decode, session), 200);
+        } catch {
+            stopCamera();
+            setStatus('Não foi possível ler a câmera. Tente novamente.', true);
+            retry.disabled = false;
+        }
+    };
+
+    const startCamera = async () => {
+        stopCamera();
+        const session = generation;
+        redirecting = false;
+        retry.disabled = true;
+        setStatus('Preparando a câmera...');
+        try {
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                throw new Error('Para usar a câmera, abra o site por HTTPS ou localhost em um navegador compatível.');
+            }
+            if (!context) throw new Error('Este navegador não oferece suporte ao leitor de QR code.');
+            const decode = await loadDecoder();
+            if (!dialog.open || session !== generation) return;
+            setStatus('Permita o acesso à câmera para continuar.');
+            const camera = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false,
+            });
+            if (!dialog.open || session !== generation) {
+                camera.getTracks().forEach(track => track.stop());
+                return;
+            }
+            stream = camera;
+            video.srcObject = camera;
+            await video.play();
+            if (!dialog.open || session !== generation) return;
+            setStatus('Posicione o QR code dentro do quadro. A leitura é automática.');
+            scanFrame(decode, session);
+        } catch (error) {
+            if (!dialog.open || session !== generation) return;
+            stopCamera();
+            const messages = {
+                NotAllowedError: 'Acesso à câmera negado. Permita o acesso nas configurações do navegador e tente novamente.',
+                NotFoundError: 'Nenhuma câmera foi encontrada neste dispositivo.',
+                NotReadableError: 'Não foi possível acessar a câmera. Feche outros aplicativos que possam estar usando ela e tente novamente.',
+                OverconstrainedError: 'A câmera disponível não é compatível com a leitura. Tente em outro dispositivo.',
+            };
+            setStatus(messages[error.name] || error.message || 'Não foi possível abrir a câmera. Tente novamente.', true);
+            retry.disabled = false;
+        }
+    };
+
+    document.getElementById('open-checkin-scanner').addEventListener('click', () => {
+        if (dialog.open) return;
+        dialog.showModal();
+        startCamera();
+    });
+    document.getElementById('close-checkin-scanner').addEventListener('click', () => dialog.close());
+    document.getElementById('cancel-checkin-scanner').addEventListener('click', () => dialog.close());
+    retry.addEventListener('click', startCamera);
+    dialog.addEventListener('close', stopCamera);
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right
+            || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && dialog.open) dialog.close();
+    });
+    window.addEventListener('pagehide', () => {
+        if (dialog.open) dialog.close();
+        else stopCamera();
+    });
+})();
+</script>
