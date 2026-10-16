@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from django.db.models import F, ExpressionWrapper
+from django.db.models import F, Q, ExpressionWrapper
 from django.db.models.functions import Cast
 from django.db.models import DurationField, IntegerField
 from django.http import HttpRequest
@@ -142,13 +142,14 @@ class EventList(LoginRequiredMixin, ListView):
     def get_queryset(self):
         filters = self.__get_filters()
         ordering = self.__get_ordering()
+        search = self.__get_search()
 
         if "/my" in self.request.path:
             return Event.objects.filter(
-                organizers__user=self.request.user, **filters
+                search, organizers__user=self.request.user, **filters
             ).order_by(ordering)
 
-        return Event.objects.filter(**filters).order_by(ordering)
+        return Event.objects.filter(search, **filters).order_by(ordering)
 
     def __get_ordering(self):
         params = self.request.GET
@@ -172,7 +173,6 @@ class EventList(LoginRequiredMixin, ListView):
         filters.update(self.__get_duration_filter())
         filters.update(self.__get_date_filter())
         filters.update(self.__get_open_filter())
-        filters.update(self.__get_search())
 
         return filters
 
@@ -181,9 +181,9 @@ class EventList(LoginRequiredMixin, ListView):
         search = params.get("q")
 
         if search is None:
-            return {}
+            return Q()
 
-        return {"title__icontains": search}
+        return Q(title__icontains=search) | Q(description__icontains=search)
 
     def __get_open_filter(self):
         params = self.request.GET
