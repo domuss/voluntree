@@ -1,0 +1,32 @@
+<script>
+document.querySelectorAll('[data-like-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('[data-like-button]');
+        if (button.disabled) return;
+        const card = form.closest('article');
+        const error = card.querySelector('[data-like-error]');
+        button.disabled = true;
+        error.hidden = true;
+        try {
+            const response = await fetch(form.getAttribute('action'), {
+                method: 'POST', body: new FormData(form),
+                headers: {Accept: 'application/json'},
+            });
+            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error();
+            const state = await response.json();
+            button.setAttribute('aria-pressed', String(state.liked));
+            button.classList.toggle('bg-rose-50', state.liked);
+            button.classList.toggle('text-rose-600', state.liked);
+            button.classList.toggle('text-slate-500', !state.liked);
+            button.querySelector('svg').setAttribute('fill', state.liked ? 'currentColor' : 'none');
+            button.querySelector('[data-like-label]').textContent = state.liked ? 'Descurtir' : 'Curtir';
+            card.querySelector('[data-like-count]').textContent = `${state.count} ${state.count === 1 ? 'curtida' : 'curtidas'}`;
+            form.elements.action.value = state.liked ? 'unlike' : 'like';
+        } catch {
+            error.textContent = 'Não foi possível atualizar a curtida. Tente novamente ou atualize a página para entrar na sua conta.';
+            error.hidden = false;
+        } finally { button.disabled = false; }
+    });
+});
+</script>
