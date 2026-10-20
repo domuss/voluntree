@@ -106,6 +106,7 @@
             {% endif %}
 
             {% if is_organizer %}
+            <a href="{% url 'event:event_volunteers' object.slug %}" class="btn btn-tonal">Ver voluntários</a>
             {% if object.check_in_activated %}
             <a href="{% url 'event:checked_in' object.slug %}" class="btn btn-tonal gap-2">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -188,14 +189,14 @@
                         </span>
                         <span>
                             {% if organizer.user %}
-                                {{ organizer.user.name|default:organizer.user.username }}
+                                <a href="{% url 'user:profile' organizer.user_id %}" class="hover:underline">{{ organizer.user.name|default:organizer.user.username }}</a>
                             {% else %}
                                 Organização #{{ organizer.id }}
                             {% endif %}
                         </span>
                     </li>
                     {% empty %}
-                    <li>Nenhum organizador informado.</li>
+                    <li>Nenhuma organização vinculada a este evento.</li>
                     {% endfor %}
                 </ul>
             </div>
