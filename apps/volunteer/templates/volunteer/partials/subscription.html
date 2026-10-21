@@ -1,0 +1,26 @@
+<li class="flex min-w-0 items-start gap-3 py-4 sm:items-center">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700" aria-hidden="true">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2v4M16 2v4M4 10h16"></path>
+            <rect x="4" y="4" width="16" height="17" rx="2"></rect>
+        </svg>
+    </span>
+    <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div class="min-w-0 flex-1">
+            <a href="{{ subscription.event.get_absolute_url }}" class="break-words text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
+                {{ subscription.event.title }}
+            </a>
+            <p class="mt-0.5 break-words text-xs text-slate-500">{{ subscription.event.local }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+            <time datetime="{{ subscription.event.event_date|date:'c' }}" class="shrink-0 text-xs text-slate-500">
+                {{ subscription.event.event_date|date:'d/m/Y' }} <span class="text-slate-300">·</span> {{ subscription.event.event_date|date:'H:i' }}
+            </time>
+            <form method="post" action="{% url 'volunteer:unsubscribe' subscription.event.slug %}"
+                  onsubmit="return confirm('Cancelar sua inscrição neste evento?');">
+                {% csrf_token %}
+                <button type="submit" class="rounded-lg border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:border-red-200 hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700">Cancelar inscrição</button>
+            </form>
+        </div>
+    </div>
+</li>

@@ -54,11 +54,11 @@ class Unsubscribe(VolunteerRequiredMixin, View):
             ).delete()
 
             if unsub[0] == 0:
-                messages.error(request, "Você não está escrito(a) nesse evento !")
+                messages.error(request, "Você não está inscrito neste evento.")
             else:
-                messages.success(request, "Desinscrição realizada com succeso !")
+                messages.success(request, "Desinscrição realizada com sucesso!")
 
-        return redirect("event:event_details", slug=slug)
+        return redirect("volunteer:mySubscriptions")
 
 
 class MySubscriptions(VolunteerRequiredMixin, ListView):
@@ -68,7 +68,9 @@ class MySubscriptions(VolunteerRequiredMixin, ListView):
     template_name = "volunteer/mySubscriptions.html"
 
     def get_queryset(self):
-        return Subscription.objects.filter(volunteer=self.request.user.volunteer)
+        return Subscription.objects.filter(
+            volunteer=self.request.user.volunteer
+        ).select_related("event")
 
 
 class GenerateQRCode(VolunteerRequiredMixin, View):
