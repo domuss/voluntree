@@ -1,0 +1,37 @@
+{% load static %}
+<style>dialog::backdrop { background: rgb(15 23 42 / .55); } dialog[open] { margin: auto; }</style>
+<p id="social-status" role="status" hidden class="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg bg-white p-4 text-sm text-emerald-700 shadow-lg"></p>
+<dialog id="edit-post-dialog" aria-labelledby="edit-post-title" class="w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+    <h2 id="edit-post-title" class="text-lg font-semibold">Editar publicação</h2>
+    <p data-edit-loading role="status" class="my-3 text-sm text-slate-500" hidden>Carregando publicação...</p>
+    <p data-edit-error role="alert" class="my-3 whitespace-pre-line text-sm text-red-600" hidden></p>
+    <form id="edit-post-form" class="mt-4 space-y-4">
+        {% csrf_token %}
+        <label class="block text-sm font-semibold">Título
+            <input name="title" required maxlength="150" class="mt-1 w-full rounded-lg border border-slate-300 p-3 font-normal">
+        </label>
+        <label class="block text-sm font-semibold">Texto
+            <textarea name="content" required maxlength="1000" rows="6" class="mt-1 w-full rounded-lg border border-slate-300 p-3 font-normal"></textarea>
+        </label>
+        <div class="flex justify-end gap-3">
+            <button type="button" data-close-dialog class="rounded-lg px-4 py-2 text-sm">Cancelar</button>
+            <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Salvar alterações</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="social-confirm-dialog" aria-labelledby="social-confirm-title" class="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+    <h2 id="social-confirm-title" class="text-lg font-semibold">Confirmar ação</h2>
+    <p id="social-confirm-message" class="my-4 text-sm text-slate-600"></p>
+    <form method="dialog" class="flex justify-end gap-3">
+        <button value="cancel" autofocus class="rounded-lg px-4 py-2 text-sm">Cancelar</button>
+        <button value="confirm" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Confirmar</button>
+    </form>
+</dialog>
+<dialog id="post-likes-dialog" aria-labelledby="post-likes-title" class="max-h-[80vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+    <div class="flex items-center justify-between gap-3">
+        <h2 id="post-likes-title" class="text-lg font-semibold">Curtidas</h2>
+        <button type="button" data-close-dialog class="rounded-lg px-3 py-2 text-sm" aria-label="Fechar curtidas">Fechar</button>
+    </div>
+    <div data-likes-content aria-live="polite"></div>
+</dialog>
+<script src="{% static 'social/interactions.js' %}" defer></script>

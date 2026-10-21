@@ -248,13 +248,15 @@
             cnpj: '00.000.000/0000-00',
         };
 
-        const applyMask = (value, pattern) => {
-            const digits = value.replace(/\D/g, '');
+        const applyMask = (value, pattern, alphanumeric = false) => {
+            const characters = alphanumeric
+                ? value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                : value.replace(/\D/g, '');
             let result = '';
             let index = 0;
             for (const char of pattern) {
-                if (index >= digits.length) break;
-                result += char === '0' ? digits[index++] : char;
+                if (index >= characters.length) break;
+                result += char === '0' ? characters[index++] : char;
             }
             return result;
         };
@@ -294,12 +296,13 @@
             const syncFilled = () => field.classList.toggle('is-filled', input.value !== '');
 
             if (autocomplete) input.autocomplete = autocomplete;
-            if (mask) input.inputMode = 'numeric';
+            if (mask) input.inputMode = mask === 'cnpj' ? 'text' : 'numeric';
+            if (mask === 'cnpj') input.autocapitalize = 'characters';
             input.setAttribute('aria-describedby', field.querySelector('.field-support').id);
             if (field.classList.contains('is-invalid')) input.setAttribute('aria-invalid', 'true');
 
             input.addEventListener('input', () => {
-                if (mask) input.value = applyMask(input.value, masks[mask]);
+                if (mask) input.value = applyMask(input.value, masks[mask], mask === 'cnpj');
                 syncFilled();
                 // Depois do primeiro erro, revalida enquanto a pessoa corrige.
                 if (field.classList.contains('is-invalid')) setFieldError(field, fieldError(field));

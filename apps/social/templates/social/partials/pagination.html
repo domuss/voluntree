@@ -1,0 +1,7 @@
+{% if page_obj.has_other_pages %}
+<nav class="flex items-center justify-center gap-4 py-5 text-sm" aria-label="Paginação">
+    {% if page_obj.has_previous %}<a class="text-emerald-700 hover:underline" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    <span class="text-slate-500">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="text-emerald-700 hover:underline" href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
