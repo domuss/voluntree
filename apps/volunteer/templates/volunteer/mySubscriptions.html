@@ -14,22 +14,7 @@
 
     <ul class="divide-y divide-slate-100" aria-label="Eventos inscritos">
     {% for subscription in MySubscriptions %}
-        <li class="flex min-w-0 items-start gap-3 py-4 sm:items-center">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700" aria-hidden="true">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 2v4M16 2v4M4 10h16"></path>
-                    <rect x="4" y="4" width="16" height="17" rx="2"></rect>
-                </svg>
-            </span>
-            <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <a href="{{ subscription.event.get_absolute_url }}" class="min-w-0 break-words text-sm font-semibold text-slate-900 hover:text-emerald-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
-                    {{ subscription.event.title }}
-                </a>
-                <time datetime="{{ subscription.event.event_date|date:'c' }}" class="shrink-0 text-xs text-slate-500">
-                    {{ subscription.event.event_date|date:'d/m/Y' }} <span class="text-slate-300">·</span> {{ subscription.event.event_date|date:'H:i' }}
-                </time>
-            </div>
-        </li>
+        {% include 'volunteer/partials/subscription.html' %}
     {% empty %}
         <li class="flex flex-col items-center gap-3 py-12 text-center">
             <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">

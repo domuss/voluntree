@@ -4,6 +4,7 @@ from apps.volunteer.models.volunteer import Volunteer
 from apps.organization.models import Organization
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from stdnum.br import cnpj as cnpj_document
 from localflavor.br.forms import (
     BRCPFField,
     BRCNPJField,
@@ -44,8 +45,10 @@ class OrganizationSignUpForm(BaseSignUpForm):
     cnpj = BRCNPJField(label="CNPJ")
 
     def clean_cnpj(self):
-        cnpj = self.cleaned_data["cnpj"]
-        if Organization.objects.filter(cnpj=cnpj).exists():
+        cnpj = cnpj_document.format(self.cleaned_data["cnpj"])
+        if Organization.objects.filter(
+            cnpj__in=[cnpj, cnpj_document.compact(cnpj)]
+        ).exists():
             raise forms.ValidationError("Este CNPJ já está cadastrado.")
         return cnpj
 
