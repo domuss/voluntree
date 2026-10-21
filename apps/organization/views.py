@@ -109,7 +109,14 @@ class EventDetails(DetailView):
 
     # o que carregar, evita de deixar lazy e fazer várias queries
     def get_queryset(self):
-        return super().get_queryset().prefetch_related("organizers__user")
+        return super().get_queryset().prefetch_related(
+            models.Prefetch(
+                "organizers",
+                queryset=Organization.objects.select_related("user").order_by(
+                    "user__name", "pk"
+                ),
+            )
+        )
 
     # colocar variáveis no template
     def get_context_data(self, **kwargs):
@@ -130,6 +137,24 @@ class EventDetails(DetailView):
             and self.request.user.organization in self.object.organizers.all()
         )
 
+        return context
+
+
+class EventVolunteerList(OrganizationRequiredMixin, ListView):
+    template_name = "organization/event/volunteer_list.html"
+    context_object_name = "volunteers"
+
+    def get_queryset(self):
+        self.event = _get_event_from_org(
+            self.request.user.organization, self.kwargs["slug"]
+        )
+        return Volunteer.objects.filter(
+            subscriptions__event=self.event
+        ).select_related("user").order_by("user__name", "pk")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["event"] = self.event
         return context
 
 

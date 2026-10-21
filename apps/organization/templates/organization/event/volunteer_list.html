@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Voluntários de {{ event.title }} | Voluntree{% endblock %}
+{% block page_title %}Voluntários do evento{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl">
+    <a href="{% url 'event:event_details' event.slug %}" class="text-sm font-medium text-emerald-700 hover:underline">Voltar ao evento</a>
+    <h2 class="mt-4 break-words text-2xl font-semibold text-slate-900">{{ event.title }}</h2>
+    <p class="mt-2 text-sm text-slate-500">Voluntários inscritos neste evento.</p>
+    <ul class="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {% for volunteer in volunteers %}
+        <li class="p-4">
+            {% if volunteer.user %}
+            <a href="{% url 'user:profile' volunteer.user_id %}" class="break-words font-medium text-emerald-700 hover:underline">{{ volunteer.user.name|default:volunteer.user.username }}</a>
+            {% else %}
+            <span class="text-slate-600">Voluntário #{{ volunteer.pk }} (conta não vinculada)</span>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="p-6 text-center text-slate-500">Não existem voluntários vinculados a este evento.</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
