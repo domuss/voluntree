@@ -5,7 +5,7 @@
 
                     <div class="min-w-0 flex-1 leading-tight">
                         <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                            <a href="{% url 'social:user_posts' post.author_id %}" class="break-words text-sm font-semibold text-slate-900 hover:underline">{{ post.author.name|default:post.author.username }}</a>
+                            <a href="{% url 'user:profile' post.author_id %}" class="break-words text-sm font-semibold text-slate-900 hover:underline">{{ post.author.name|default:post.author.username }}</a>
                             {% if post.author.is_organization %}
                             <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">ONG</span>
                             {% elif post.author.volunteer %}

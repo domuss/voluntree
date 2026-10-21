@@ -478,6 +478,8 @@ class SocialInteractionTests(TestCase):
 
     def test_feed_loads_shared_interactions_and_owner_actions_remain_private(self):
         response = self.client.get(reverse("social:feed"))
+        self.assertContains(response, reverse("user:profile", args=[self.owner.pk]))
+        self.assertContains(self.client.get(reverse("user:profile", args=[self.owner.pk])), self.url("user_posts", self.owner.pk))
         self.assertContains(response, 'src="/static/social/interactions.js"')
         self.assertContains(response, 'data-edit-post')
         self.assertContains(response, 'id="post-likes-dialog"')
