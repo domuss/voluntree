@@ -50,6 +50,7 @@
     }
 </style>
 
+<p data-posts-loading role="status" class="mb-3 text-sm text-slate-500" hidden>Carregando publicações...</p>
 <nav class="mb-6 flex flex-wrap gap-2 text-sm" aria-label="Publicações">
     <a href="{% url 'social:feed' %}" class="rounded-full px-4 py-2 {% if scope == 'all' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">Comunidade</a>
     <a href="{% url 'social:my_posts' %}" class="rounded-full px-4 py-2 {% if scope == 'mine' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">Minhas publicações</a>
@@ -57,6 +58,15 @@
 </nav>
 <div class="mx-auto flex max-w-5xl justify-center gap-8">
     <div class="w-full min-w-0 max-w-xl">
+        {% if is_profile_view %}
+        <section aria-label="Perfil do usuário" class="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+            {% include 'social/partials/avatar.html' with user=profile_user size='h-14 w-14 text-lg' %}
+            <div>
+                <h2 class="font-semibold text-slate-900">{{ profile_user.name|default:profile_user.username }}</h2>
+                <p class="text-sm text-slate-500">@{{ profile_user.username }} · {{ post_count }} publicaç{{ post_count|pluralize:'ão,ões' }}</p>
+            </div>
+        </section>
+        {% endif %}
         {# Unico ponto de criacao de post: clicar no campo abre o modal #}
         <div class="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
             {% include "social/partials/avatar.html" with user=request.user size="h-10 w-10 text-sm" %}
@@ -65,7 +75,7 @@
                 No que você está pensando, {{ request.user.name|default:request.user.username }}?
             </button>        </div>
 
-        <div class="space-y-6">
+        <div class="space-y-6" data-post-list>
             {% for post in posts %}
             {% include "social/partials/post_card.html" %}
             {% empty %}
@@ -87,10 +97,10 @@
         <div class="sticky top-5 space-y-4">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="flex items-center gap-3">
-                    {% include "social/partials/avatar.html" with user=request.user size="h-14 w-14 text-lg" %}
+                    {% include "social/partials/avatar.html" with user=profile_user size="h-14 w-14 text-lg" %}
                     <div class="min-w-0">
-                        <p class="truncate font-semibold text-slate-900">{{ request.user.name|default:request.user.username }}</p>
-                        <p class="truncate text-sm text-slate-500">@{{ request.user.username }}</p>
+                        <p class="truncate font-semibold text-slate-900">{{ profile_user.name|default:profile_user.username }}</p>
+                        <p class="truncate text-sm text-slate-500">@{{ profile_user.username }}</p>
                     </div>
                 </div>
 
@@ -285,3 +295,4 @@
 })();
 </script>
 {% endblock %}
+{% block page_scripts %}{% include 'social/partials/interactions.html' %}{% endblock %}

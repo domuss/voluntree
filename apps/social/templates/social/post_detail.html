@@ -5,55 +5,35 @@
 <div class="mx-auto max-w-xl">
     <a href="{% url 'social:feed' %}" class="mb-5 inline-block text-sm text-emerald-700 hover:underline">← Voltar ao feed</a>
     {% include 'social/partials/post_card.html' with expanded=True %}
-    <section id="comments" class="mt-7" aria-labelledby="comments-title">
-        <h2 id="comments-title" class="text-lg font-semibold">Comentários <span class="text-sm font-normal text-slate-400">{{ post.comment_count }}</span></h2>
-        <p class="mt-1 text-xs text-slate-500">Uma conversa para transformar boas intenções em ação.</p>
-        <div class="my-5 space-y-4">
-        {% for comment in comments %}
-            <article id="comment-{{ comment.pk }}" style="margin-left: {{ comment.indent }}px" class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                {% if comment.deleted_at %}
-                    <p class="text-sm italic text-slate-400">Comentário excluído</p>
-                {% else %}
-                    <header class="flex flex-wrap items-center gap-2 text-sm">
-                        <a class="font-semibold hover:underline" href="{% url 'social:user_posts' comment.author_id %}">{{ comment.author.name|default:comment.author.username }}</a>
-                        <time class="text-xs text-slate-400" datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'d/m/Y H:i' }}</time>
-                    </header>
-                    {% if comment.parent_id %}<p class="mt-1 text-xs text-slate-400">Em resposta a um comentário</p>{% endif %}
-                    <p class="mt-2 whitespace-pre-line break-words text-sm text-slate-700">{{ comment.content }}</p>
-                    {% if not post.archived_at %}
-                    <div class="mt-3 flex items-center gap-4 text-xs">
-                        <a href="?reply_to={{ comment.pk }}#comment-form" class="font-medium text-emerald-700 hover:underline">Responder</a>
-                        {% if comment.author_id == request.user.pk %}
-                        <form method="post" action="{% url 'social:delete_comment' comment.pk %}" onsubmit="return confirm('Excluir seu comentário? As respostas serão mantidas.');">
-                            {% csrf_token %}<button class="text-red-600 hover:underline">Excluir comentário</button>
-                        </form>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                {% endif %}
-            </article>
-        {% empty %}
-            <p class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">Ainda não há comentários. Comece a conversa!</p>
-        {% endfor %}
+    <section id="comments" data-comments-url="{% url 'social:add_comment' post.pk %}" data-post-id="{{ post.pk }}" class="mt-7" aria-labelledby="comments-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="comments-title" class="text-lg font-semibold">Comentários <span data-comment-count class="text-sm font-normal text-slate-400">{{ post.comment_count }}</span></h2>
+            <button type="button" data-toggle-comments aria-expanded="true" aria-controls="comments-body" class="text-sm text-emerald-700">Ocultar comentários</button>
         </div>
+        <p class="mt-1 text-xs text-slate-500">Uma conversa para transformar boas intenções em ação.</p>
+        <p data-comments-loading role="status" class="my-3 text-sm text-slate-500" hidden>Carregando comentários...</p>
+        <p data-comments-error role="alert" class="my-3 text-sm text-red-600" hidden></p>
+        <div id="comments-body">
+        <div data-comments-list>{% include 'social/partials/comments.html' %}</div>
         {% if not post.archived_at %}
         <form id="comment-form" method="post" action="{% url 'social:add_comment' post.pk %}" class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
             {% csrf_token %}
-            {% if reply_to %}
-                <input type="hidden" name="parent" value="{{ reply_to.pk }}">
-                <p class="mb-2 text-sm text-emerald-800">Respondendo a {{ reply_to.author.name|default:reply_to.author.username }} <a href="{% url 'social:post_detail' post.pk %}#comment-form" class="ml-2 underline">Cancelar</a></p>
-                <blockquote class="mb-3 border-l-2 border-emerald-300 pl-3 text-xs text-slate-500">{{ reply_to.content|truncatechars:140 }}</blockquote>
-            {% endif %}
+            <input type="hidden" name="parent_id" value="{{ reply_to.pk|default:'' }}">
+            <div data-reply-context {% if not reply_to %}hidden{% endif %}>
+                <p class="mb-2 text-sm text-emerald-800">Respondendo a <span data-reply-name>{% if reply_to %}{{ reply_to.author.name|default:reply_to.author.username }}{% endif %}</span> <a href="{% url 'social:post_detail' post.pk %}#comment-form" data-cancel-reply class="ml-2 underline">Cancelar</a></p>
+                <blockquote data-reply-preview class="mb-3 border-l-2 border-emerald-300 pl-3 text-xs text-slate-500">{{ reply_to.content|truncatechars:140 }}</blockquote>
+            </div>
             <label for="{{ comment_form.content.id_for_label }}" class="mb-2 block text-sm font-semibold">{% if reply_to %}Sua resposta{% else %}Seu comentário{% endif %}</label>
             {{ comment_form.content }}
             {% for error in comment_form.content.errors %}<p role="alert" class="mt-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
-            <div class="mt-3 flex items-center justify-between gap-3">
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <span class="text-xs text-slate-400">Até 1.000 caracteres</span>
                 <button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">{% if reply_to %}Enviar resposta{% else %}Comentar{% endif %}</button>
             </div>
         </form>
         {% endif %}
+        </div>
     </section>
 </div>
 {% endblock %}
-{% block page_scripts %}{% include 'social/partials/like_script.html' %}{% endblock %}
+{% block page_scripts %}{% include 'social/partials/interactions.html' %}{% endblock %}
