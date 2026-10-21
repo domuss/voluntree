@@ -22,7 +22,7 @@ class CommentForm(forms.ModelForm):
         fields = ["content"]
         widgets = {
             "content": forms.Textarea(attrs={
-                "rows": 3, "placeholder": "Escreva um comentário...",
-                "class": "w-full rounded-xl border border-slate-300 p-3 text-sm",
+                "rows": 2, "placeholder": "Escreva um comentário...",
+                "class": "block w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm leading-5 focus:border-emerald-500 focus:outline-none",
             })
         }
