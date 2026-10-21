@@ -35,4 +35,5 @@
             <dd class="mt-1">{{ request.user.date_joined|date:"d/m/Y" }}</dd>
         </div>
     </dl>
+    <a href="{% url 'social:user_posts' request.user.pk %}" class="mt-4 block text-sm font-semibold text-emerald-700 hover:underline">Ver minhas publicações</a>
 </div>

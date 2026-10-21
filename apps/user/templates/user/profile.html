@@ -18,6 +18,7 @@
         </form>
         {% endif %}
     {% endif %}
-    <a href="{% url 'social:feed' %}" class="mt-6 block text-sm font-medium text-emerald-700 hover:underline">Ir para o feed</a>
+    <a href="{% url 'social:user_posts' account.pk %}" class="mt-6 block text-sm font-medium text-emerald-700 hover:underline">Ver publicações</a>
+    <a href="{% url 'social:feed' %}" class="mt-3 block text-sm font-medium text-emerald-700 hover:underline">Ir para o feed</a>
 </section>
 {% endblock %}
