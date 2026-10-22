@@ -3,6 +3,7 @@
 from pathlib import Path
 import subprocess
 import tomllib
+from urllib.parse import urlsplit
 
 from django.test import SimpleTestCase, tag
 from apps.core.tests import case
@@ -20,7 +21,12 @@ class ConfiguracaoTests(SimpleTestCase):
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
         self.assertEqual(git("rev-parse", "--is-inside-work-tree"), "true")
-        self.assertIn(git("remote", "get-url", "origin").removesuffix(".git"), (
+        origin = git("remote", "get-url", "origin").removesuffix(".git")
+        url = urlsplit(origin)
+        if url.scheme in ("http", "https"):
+            # A conta informada no remote (https://conta@github.com/...) não muda o repositório.
+            origin = f"{url.scheme}://{url.hostname}{url.path}"
+        self.assertIn(origin, (
             "https://github.com/domuss/voluntree", "git@github.com:domuss/voluntree",
             "ssh://git@github.com/domuss/voluntree",
         ))
