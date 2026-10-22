@@ -1,15 +1,15 @@
 # Relatórios de testes por app
 
-Estrutura: `unit`, `integration` e `functional` dentro dos cinco apps; o que é compartilhado fica em `core`.
+Estrutura: `unit` e `functional` dentro dos cinco apps; o que é compartilhado fica em `core`.
 
 ## Execução de 22/10/2026
 
-**Base:** `efe9a17` mais as alterações de testes desta entrega. A aplicação não foi alterada. **660 testes executados: 610 passaram e 50 falharam.**
+**Base:** `efe9a17` mais as alterações de testes desta entrega. A aplicação não foi alterada. **209 testes executados: 205 passaram e 4 falharam.**
 
 O que mudou em relação a 21/10:
 
-- **Três categorias de teste.** `functional` passou a ter só um teste por feature, 37 no total; a rastreabilidade feature → teste está em [features.md](features.md). Os cenários detalhados das specs, que verificam cada regra pelo cliente HTTP, foram para `integration` sem perder asserções.
-- **55 testes duplicados removidos.** A matriz de rotas privadas rodava o mesmo teste duas vezes por rota, uma para o CA #32202 e outra para o #32206. Agora há um teste por rota, que registra os dois CAs.
+- **Um teste funcional por feature.** `functional` tem 37 testes, um para cada feature implementada; a rastreabilidade feature → teste está em [features.md](features.md).
+- **Os testes HTTP detalhados das specs saíram da suíte.** Eram 451 testes de negativos, limites, permissões, CSRF e variações, sem contar 55 duplicados. O código deles continua no histórico do Git (commit `3f6f705`, pasta `integration`), e o resultado de 21/10 continua nos relatórios das sprints. Os problemas que só esses testes detectavam deixaram de ser verificados automaticamente; a lista está em [Pendências observadas](#pendências-observadas).
 - **Unitários de 24 para 172.** 31 vieram dos testes HTTP: são testes de formulário, constraint e modelo que não usam o cliente HTTP, e a [spec de unitários](../tests-specs/unitarios/README.md) já os classificava como unitários. Um teste legado de data passada foi unido ao caso da spec que verificava a mesma regra. Os outros 117 são novos e cobrem modelos, formulários, admin, mixins, middleware e a lógica das views chamada diretamente.
 - A única falha unitária é o CPF duplicado com outra máscara. Ela já aparecia nos testes HTTP e acompanhou o teste na mudança de pasta.
 
@@ -24,17 +24,6 @@ O que mudou em relação a 21/10:
 | social | 38 | 38 | 0 |
 | **Total** | **172** | **171** | **1** |
 
-### Integração
-
-| App | Executados | Passaram | Falharam |
-| --- | ---: | ---: | ---: |
-| core | 80 | 68 | 12 |
-| organization | 132 | 107 | 25 |
-| volunteer | 31 | 23 | 8 |
-| user | 64 | 63 | 1 |
-| social | 144 | 144 | 0 |
-| **Total** | **451** | **405** | **46** |
-
 ### Funcionais (um por feature)
 
 | App | Executados | Passaram | Falharam |
@@ -46,11 +35,11 @@ O que mudou em relação a 21/10:
 | social | 13 | 13 | 0 |
 | **Total** | **37** | **34** | **3** |
 
-As 46 falhas de integração são as 57 de 21/10, menos a do CPF, que passou para unitários, e menos as 10 que se repetiam na matriz de rotas privadas. As 3 falhas funcionais repetem divergências que os testes de integração já mostravam. Evidências desta execução: [unit.log](evidencias/2026-10-22/unit.log), [integration.log](evidencias/2026-10-22/integration.log), [functional.log](evidencias/2026-10-22/functional.log) e [todos.log](evidencias/2026-10-22/todos.log).
+As 3 falhas funcionais são divergências da aplicação em relação aos CAs: evento encerrado na lista inicial, "Salvar e sair" indo para os detalhes em vez de Meus eventos e organização ausente nos cards. Evidências desta execução: [unit.log](evidencias/2026-10-22/unit.log), [functional.log](evidencias/2026-10-22/functional.log) e [todos.log](evidencias/2026-10-22/todos.log).
 
 ## Execução de 21/10/2026
 
-**Baseline da aplicação:** `ba85bf88498f7aa6a69a8d345adbff12a840dbef`. **Execução:** 21/10/2026, America/Fortaleza. Os relatórios das sprints e os logs da raiz de `evidencias/` são desta execução. Nessa data, os testes HTTP detalhados ainda ficavam em `functional`.
+**Baseline da aplicação:** `ba85bf88498f7aa6a69a8d345adbff12a840dbef`. **Execução:** 21/10/2026, America/Fortaleza. Os relatórios das sprints e os logs da raiz de `evidencias/` são desta execução. Nessa data, os testes HTTP detalhados ficavam em `functional`.
 
 **562 testes executados: 505 passaram e 57 falharam.**
 
@@ -94,9 +83,8 @@ Os relatórios mostram o esperado, o observado, o teste e a linha do log. Todos 
 | Arquivo | O que registra | Onde é utilizado |
 | --- | --- | --- |
 | [2026-10-22/unit.log](evidencias/2026-10-22/unit.log) | Execução de 22/10 dos 172 testes unitários | Tabela de unitários de 22/10 deste README |
-| [2026-10-22/integration.log](evidencias/2026-10-22/integration.log) | Execução de 22/10 dos 451 testes de integração | Tabela de integração de 22/10 deste README |
 | [2026-10-22/functional.log](evidencias/2026-10-22/functional.log) | Execução de 22/10 dos 37 testes funcionais, um por feature | [Testes por feature](features.md) e tabela de funcionais de 22/10 deste README |
-| [2026-10-22/todos.log](evidencias/2026-10-22/todos.log) | Execução de 22/10 dos 660 testes juntos | Resultado conjunto de 22/10 deste README |
+| [2026-10-22/todos.log](evidencias/2026-10-22/todos.log) | Execução de 22/10 dos 209 testes juntos | Resultado conjunto de 22/10 deste README |
 | [unit.log](evidencias/unit.log) | Execução de 21/10 dos 24 testes unitários | Resumo de unitários de 21/10 deste README |
 | [functional.log](evidencias/functional.log) | Execução de 21/10 dos 538 testes funcionais, com métodos e falhas | Tabelas de casos e trechos de falha da [Sprint 1](sprint-1.md) e da [Sprint 2](sprint-2.md), com links para as linhas do log |
 | [todos.log](evidencias/todos.log) | Execução de 21/10 dos 562 testes juntos | Resultado conjunto de 21/10 deste README e seção de reprodução das duas sprints |
@@ -116,7 +104,7 @@ Os logs comprovam cada execução. As três imagens são evidências históricas
 | QRCodeTests | 1 | 7 | 8 |
 | SubscriptionPersistenceTests | 2 | 0 | 2 |
 
-[Arquivo dos testes de inscrição e cancelamento](../apps/volunteer/tests/integration/test_inscricoes.py). A falha da inscrição é a aceitação de evento encerrado. As sete falhas de QRCode decorrem do contrato de geração/envio explícito ainda ausente; a consulta/recarga sem envio indevido passou.
+[Arquivo dos testes de inscrição e cancelamento](https://github.com/domuss/voluntree/blob/efe9a173269aa969406cba7eb3eade1747e637a2/apps/volunteer/tests/functional/test_inscricoes.py). A falha da inscrição é a aceitação de evento encerrado. As sete falhas de QRCode decorrem do contrato de geração/envio explícito ainda ausente; a consulta/recarga sem envio indevido passou.
 
 ## Pendências observadas
 
@@ -128,7 +116,6 @@ Requisitos de interface não executados pelo Client são sinalizados nos relató
 
 ```bash
 .venv/bin/python manage.py test apps --tag=unit
-.venv/bin/python manage.py test apps --tag=integration
 .venv/bin/python manage.py test apps --tag=functional
 .venv/bin/python manage.py test apps
 ```

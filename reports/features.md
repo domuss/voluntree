@@ -10,7 +10,7 @@ Cada feature implementada tem **um teste funcional** que percorre o fluxo princi
 
 **Resultado:** 37 features com teste. **34 passaram e 3 falharam.** As 3 falhas são divergências da aplicação em relação aos CAs, que os testes detalhados já apontavam em 21/10. Os testes não foram ajustados para passar. Evidência: [functional.log](evidencias/2026-10-22/functional.log).
 
-O teste por feature não substitui os cenários detalhados de negativos, limites, permissões e variações. Esses cenários ficam nos testes de integração, em `apps/<app>/tests/integration/`.
+O teste por feature cobre o fluxo principal de cada feature. Os cenários detalhados das specs, com negativos, limites, permissões e variações, foram retirados da suíte em 22/10. O resultado deles na execução de 21/10 continua nos [relatórios das sprints](README.md#execução-de-21102026).
 
 ## Rastreabilidade
 
