@@ -2,7 +2,7 @@
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
 que ficou gravado, conforme os CAs da feature no OpenProject. Negativos, limites
-e variações continuam em test_eventos.py.
+e variações continuam em integration/test_eventos.py.
 """
 import re
 from datetime import timedelta
@@ -16,7 +16,7 @@ from apps.organization.models import Event
 from apps.volunteer.models import Subscription
 
 
-@tag("functional", "feature")
+@tag("functional")
 class FeatureEventosTests(ScenarioMixin, TestCase):
     def create_event(self, title, days=7, organizer=None, **values):
         event = Event.objects.create(

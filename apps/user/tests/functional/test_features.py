@@ -1,7 +1,7 @@
 """Um teste funcional por feature de contas, sessão, perfil e seguimento.
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
-que ficou gravado. Negativos, limites e variações continuam em test_contas.py.
+que ficou gravado. Negativos, limites e variações continuam em integration/test_contas.py.
 """
 from django.contrib.auth import SESSION_KEY
 from django.test import Client, TestCase, tag
@@ -14,7 +14,7 @@ from apps.user.models import Follow, User
 from apps.volunteer.models import Volunteer
 
 
-@tag("functional", "feature")
+@tag("functional")
 class FeatureContasTests(ScenarioMixin, TestCase):
     def changelist_action(self, action, **extra):
         data = {"action": action, "_selected_action": [str(self.clara.pk)], "select_across": "0", **extra}

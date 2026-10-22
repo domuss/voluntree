@@ -1,4 +1,4 @@
-"""Testes funcionais HTTP de inscrições e QRCode, Sprints 1 e 2."""
+"""Testes de integração HTTP de inscrições e QRCode, Sprints 1 e 2."""
 from datetime import timedelta
 
 from django.core import mail
@@ -11,8 +11,8 @@ from apps.organization.models import Event
 from apps.volunteer.models import Subscription
 
 
-@tag("functional")
-class VolunteerFunctionalTestCase(ScenarioMixin, TestCase):
+@tag("integration")
+class VolunteerIntegrationTestCase(ScenarioMixin, TestCase):
     def setUp(self):
         super().setUp()
         self.client = Client(raise_request_exception=False)
@@ -195,7 +195,7 @@ def csrf_and_methods(self, route):
     self.assertEqual(client.post(url, {}, **headers).status_code, 302)
 
 
-class InscricaoTests(VolunteerFunctionalTestCase):
+class InscricaoTests(VolunteerIntegrationTestCase):
     @case('SPEC-S1-US31127-evento-indisponivel', variation='V01')
     def test_recusar_inscricao_em_evento_encerrado(self):
         subscribe_unavailable(self, True)
@@ -248,7 +248,7 @@ class InscricaoTests(VolunteerFunctionalTestCase):
 
 
 
-class QRCodeTests(VolunteerFunctionalTestCase):
+class QRCodeTests(VolunteerIntegrationTestCase):
     def test_consulta_e_recarga_mostram_destino_proprio_sem_enviar_email(self):
         self.mutate_event(check_in_activated=True)
         self.subscribe()
@@ -291,7 +291,7 @@ class QRCodeTests(VolunteerFunctionalTestCase):
 
 
 
-class CancelamentoTests(VolunteerFunctionalTestCase):
+class CancelamentoTests(VolunteerIntegrationTestCase):
     @case('TC-S2-SEG-cancelamento-csrf-metodo', variation='unica')
     def test_exigir_post_e_csrf_com_controle_positivo(self):
         csrf_and_methods(self, 'volunteer:unsubscribe')
@@ -373,7 +373,7 @@ class CancelamentoTests(VolunteerFunctionalTestCase):
 
 
 
-class ListagemInscricoesTests(VolunteerFunctionalTestCase):
+class ListagemInscricoesTests(VolunteerIntegrationTestCase):
     @case('TC-S2-US31129-lista-vazia', variation='unica')
     def test_informar_ausencia_de_inscricoes(self):
         subscription_list(self, True)

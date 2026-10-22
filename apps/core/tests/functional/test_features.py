@@ -1,7 +1,7 @@
 """Um teste funcional por feature do OpenProject, percorrendo o fluxo principal.
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
-que ficou gravado. Negativos, limites e variações continuam em test_geral.py.
+que ficou gravado. Negativos, limites e variações continuam em integration/test_geral.py.
 """
 from django.contrib.auth import SESSION_KEY
 from django.core.management import call_command
@@ -11,7 +11,7 @@ from django.urls import reverse
 from apps.core.tests import PASSWORD, ScenarioMixin
 
 
-@tag("functional", "feature")
+@tag("functional")
 class FeatureGeralTests(ScenarioMixin, TestCase):
     def test_feature_31144_criacao_de_projeto_django(self):
         """Feature #31144 — Criação de projeto Django (CA #31212: o projeto deve rodar)."""

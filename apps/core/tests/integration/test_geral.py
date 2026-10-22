@@ -1,4 +1,4 @@
-"""Testes funcionais gerais: inicialização, autenticação e proteção de rotas.
+"""Testes de integração gerais: inicialização, autenticação e proteção de rotas.
 
 O inventário explicita as combinações rota/método cobertas pelas Sprints 1 e 2.
 """
@@ -61,7 +61,7 @@ def route_args(owner, kind):
             "user": [owner.casa.pk], "admin_user": [owner.clara.pk]}[kind]
 
 
-@tag("functional")
+@tag("integration")
 class GeneralHTTPTests(ScenarioMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -100,13 +100,13 @@ def anonymous_route_factory(route, method, kind):
     return test
 
 
-for identifier in ("SPEC-S2-US32208-CA32202", "SPEC-S2-US32208-CA32206"):
-    for group, route, methods, kind in PRIVATE_ROUTES:
-        for method in methods:
-            key = route.replace(":", "_") + "_" + method.lower()
-            add_test("test_" + identifier.split("-")[-1].lower() + "_" + key, identifier,
-                     group + ":" + route + ":" + method,
-                     anonymous_route_factory(route, method, kind))
+# As mesmas asserções verificam os dois CAs: sem acesso anônimo (#32202) e ida ao login (#32206).
+for group, route, methods, kind in PRIVATE_ROUTES:
+    for method in methods:
+        key = route.replace(":", "_") + "_" + method.lower()
+        add_test("test_ca32202_" + key, "SPEC-S2-US32208-CA32202/CA32206",
+                 group + ":" + route + ":" + method,
+                 anonymous_route_factory(route, method, kind))
 
 
 ROLE_ROUTES = [
@@ -219,7 +219,7 @@ from apps.user.models import User
 from apps.volunteer.models import Subscription, Volunteer
 
 
-@tag("functional")
+@tag("integration")
 class ProfileNavigationTests(TestCase):
     @classmethod
     def setUpTestData(cls):

@@ -2,7 +2,7 @@
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
 que ficou gravado, conforme os CAs da feature no OpenProject. Negativos, limites
-e variações continuam em test_inscricoes.py.
+e variações continuam em integration/test_inscricoes.py.
 """
 from django.test import TestCase, tag
 from django.urls import reverse
@@ -12,7 +12,7 @@ from apps.organization.models import Event
 from apps.volunteer.models import Subscription
 
 
-@tag("functional", "feature")
+@tag("functional")
 class FeatureInscricoesTests(ScenarioMixin, TestCase):
     def test_feature_30541_inscricao_em_um_evento(self):
         """Feature #30541 — Inscrição em um evento a partir da listagem e dos detalhes."""

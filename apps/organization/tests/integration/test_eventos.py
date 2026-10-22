@@ -1,4 +1,4 @@
-"""Testes funcionais HTTP de eventos e credenciamento, Sprints 1 e 2."""
+"""Testes de integração HTTP de eventos e credenciamento, Sprints 1 e 2."""
 from datetime import timedelta
 import re
 from urllib.parse import parse_qs, urlsplit
@@ -15,8 +15,8 @@ from apps.user.models import User
 from apps.volunteer.models import Subscription, Volunteer
 
 
-@tag("functional")
-class EventFunctionalTestCase(ScenarioMixin, TestCase):
+@tag("integration")
+class EventIntegrationTestCase(ScenarioMixin, TestCase):
     def setUp(self):
         super().setUp()
         self.client = Client(raise_request_exception=False)
@@ -522,7 +522,7 @@ def checkin_authorization(self, index):
         self.assertEqual(self.client.get(reverse('event:checked_in', args=[self.event.slug])).status_code, expected)
 
 
-class ConsultaEventoTests(EventFunctionalTestCase):
+class ConsultaEventoTests(EventIntegrationTestCase):
     @case('SPEC-S1-US31124-CA31606', variation='V01')
     def test_mostrar_disponibilidade_com_vagas(self):
         details_availability(self, 1)
@@ -549,7 +549,7 @@ class ConsultaEventoTests(EventFunctionalTestCase):
 
 
 
-class ExclusaoEventoTests(EventFunctionalTestCase):
+class ExclusaoEventoTests(EventIntegrationTestCase):
     @case('SPEC-S1-US31241-CA31199', variation='V01')
     def test_informar_total_de_inscritos_sem_inscritos(self):
         delete_counts(self, False)
@@ -584,7 +584,7 @@ class ExclusaoEventoTests(EventFunctionalTestCase):
 
 
 
-class EdicaoEventoTests(EventFunctionalTestCase):
+class EdicaoEventoTests(EventIntegrationTestCase):
     @case('SPEC-S2-BUG33362-edicao-alheia', variation='V01')
     def test_recusar_edicao_de_evento_alheio_get(self):
         foreign_edit(self, False)
@@ -635,7 +635,7 @@ class EdicaoEventoTests(EventFunctionalTestCase):
 
 
 
-class CredenciamentoTests(EventFunctionalTestCase):
+class CredenciamentoTests(EventIntegrationTestCase):
     @case('SPEC-S2-BUG33378-presenca-nos-detalhes', variation='V01')
     def test_mostrar_presenca_do_proprio_voluntario_nos_detalhes_sem_presenca(self):
         own_presence(self, 0)
@@ -698,7 +698,7 @@ class CredenciamentoTests(EventFunctionalTestCase):
 
 
 
-class ListagemEventosTests(EventFunctionalTestCase):
+class ListagemEventosTests(EventIntegrationTestCase):
     @case('SPEC-S2-MEL33367-paginacao', variation='V01')
     def test_paginar_preservando_busca_filtros_e_ordenacao_proxima(self):
         pagination(self, 0)
@@ -829,7 +829,7 @@ class ListagemEventosTests(EventFunctionalTestCase):
 
 
 
-class CadastroEventoTests(EventFunctionalTestCase):
+class CadastroEventoTests(EventIntegrationTestCase):
     @case('SPEC-S2-MEL33376-organizacao-na-selecao', variation='V01')
     def test_omitir_organizacao_atual_e_preservar_vinculo_na_criacao(self):
         org_selection(self, False)
@@ -864,7 +864,7 @@ class CadastroEventoTests(EventFunctionalTestCase):
 
 
 
-class MeusEventosTests(EventFunctionalTestCase):
+class MeusEventosTests(EventIntegrationTestCase):
     @case('SPEC-S2-US32155-CA32220', variation='V01')
     def test_ordenar_titulo_crescente(self):
         sort_events(self, True, 0)
@@ -939,7 +939,7 @@ class MeusEventosTests(EventFunctionalTestCase):
 
 
 
-class BuscaEventosTests(EventFunctionalTestCase):
+class BuscaEventosTests(EventIntegrationTestCase):
     @case('SPEC-S2-US32225-CA32673', variation='V01')
     def test_buscar_no_titulo_ou_na_descricao_titulo(self):
         search(self, 0)
@@ -962,7 +962,7 @@ class BuscaEventosTests(EventFunctionalTestCase):
 
 
 
-class VoluntariosEventoTests(EventFunctionalTestCase):
+class VoluntariosEventoTests(EventIntegrationTestCase):
     @case('TC-S2-US31094-CA32487', variation='unica')
     def test_identificar_inscrito_pelo_nome(self):
         volunteers(self, 'name')
@@ -977,7 +977,7 @@ class VoluntariosEventoTests(EventFunctionalTestCase):
 
 
 
-class OrganizadorasEventoTests(EventFunctionalTestCase):
+class OrganizadorasEventoTests(EventIntegrationTestCase):
     @case('TC-S2-US31098-CA32494', variation='unica')
     def test_identificar_organizacao_pelo_nome(self):
         organizers(self, 'name')
@@ -994,7 +994,7 @@ class OrganizadorasEventoTests(EventFunctionalTestCase):
 
 # Testes anteriores preservados e atualizados para o contrato das specs.
 
-@tag('functional')
+@tag("integration")
 @override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class EventTestCase(TestCase):
 

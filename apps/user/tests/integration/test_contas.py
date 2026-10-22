@@ -1,4 +1,4 @@
-"""Testes funcionais de cadastro, sessão, perfis, seguimento e administração.
+"""Testes de integração de cadastro, sessão, perfis, seguimento e administração.
 
 Cenários das Sprints 1 e 2 identificados pelo ID da especificação e variação.
 Cada método criado por uma matriz é executado de maneira independente.
@@ -17,7 +17,7 @@ from apps.user.models import Follow, User
 from apps.volunteer.models import Volunteer
 
 
-@tag("functional")
+@tag("integration")
 class AccountsHTTPTests(ScenarioMixin, TestCase):
     def admin_login(self):
         self.client.force_login(self.admin)
@@ -421,7 +421,7 @@ for variation in ("V01", "V02", "V03", "V04", "V05"):
 
 
 # Testes administrativos existentes, preservados na organização por app.
-@tag("functional")
+@tag("integration")
 class UserAdminTests(TestCase):
     @classmethod
     def setUpTestData(cls):

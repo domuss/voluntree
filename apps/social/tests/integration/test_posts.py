@@ -1,4 +1,4 @@
-"""Functional HTTP oracles for social specifications; every variation has fresh data."""
+"""Integration HTTP oracles for social specifications; every variation has fresh data."""
 import json
 from datetime import timedelta
 from urllib.parse import urlencode
@@ -11,7 +11,7 @@ from apps.user.models import User
 from apps.core.tests import ScenarioMixin, case
 
 
-@tag("functional")
+@tag("integration")
 class SocialHTTP(ScenarioMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -727,7 +727,7 @@ from apps.volunteer.models import Volunteer
 from apps.social.models import Post
 
 
-@tag("functional")
+@tag("integration")
 class FeedTests(TestCase):
     def setUp(self):
         self.volunteer = User.objects.create_user(
@@ -819,7 +819,7 @@ class FeedTests(TestCase):
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())
 
 
-@tag("functional")
+@tag("integration")
 class SocialInteractionTests(TestCase):
     @classmethod
     def setUpTestData(cls):

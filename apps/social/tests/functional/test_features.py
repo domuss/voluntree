@@ -3,7 +3,7 @@
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
 que ficou gravado, conforme os CAs da feature no OpenProject. As páginas usadas
 são as alternativas sem JavaScript; negativos, limites, JSON e variações
-continuam em test_posts.py.
+continuam em integration/test_posts.py.
 """
 import re
 from datetime import timedelta
@@ -17,7 +17,7 @@ from apps.social.models import Comment, Post, PostLike
 from apps.user.models import User
 
 
-@tag("functional", "feature")
+@tag("functional")
 class FeatureSocialTests(ScenarioMixin, TestCase):
     @property
     def feed_url(self):
