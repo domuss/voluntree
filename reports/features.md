@@ -2,15 +2,15 @@
 
 **Execução:** 22/10/2026, America/Fortaleza, sobre `efe9a17` mais as alterações de testes desta entrega. **Fonte das features:** export "Todos abertos" do OpenProject de 22/10/2026, somado às features já fechadas das Sprints 1 e 2 descritas em [`tests-specs`](../tests-specs/README.md).
 
-Cada feature implementada tem **um teste funcional** que percorre o fluxo principal como o usuário faria: abre as páginas, executa a ação e confere o que aparece na tela e o que ficou gravado, de acordo com os CAs da feature. Os testes ficam em `apps/<app>/tests/functional/test_features.py` e têm a tag `feature`:
+Cada feature implementada tem **um teste funcional** que percorre o fluxo principal como o usuário faria: abre as páginas, executa a ação e confere o que aparece na tela e o que ficou gravado, de acordo com os CAs da feature. Esses são os únicos testes da categoria `functional`. Eles ficam em `apps/<app>/tests/functional/test_features.py`:
 
 ```bash
-.venv/bin/python manage.py test apps --tag=feature --verbosity 2
+.venv/bin/python manage.py test apps --tag=functional --verbosity 2
 ```
 
-**Resultado:** 37 features com teste. **34 passaram e 3 falharam.** As 3 falhas são divergências da aplicação em relação aos CAs, que os testes detalhados já apontavam em 21/10. Os testes não foram ajustados para passar. Evidência: [feature.log](evidencias/2026-10-22/feature.log).
+**Resultado:** 37 features com teste. **34 passaram e 3 falharam.** As 3 falhas são divergências da aplicação em relação aos CAs, que os testes detalhados já apontavam em 21/10. Os testes não foram ajustados para passar. Evidência: [functional.log](evidencias/2026-10-22/functional.log).
 
-O teste por feature não substitui os cenários detalhados de negativos, limites, permissões e variações. Esses cenários continuam nos demais arquivos de `functional`.
+O teste por feature não substitui os cenários detalhados de negativos, limites, permissões e variações. Esses cenários ficam nos testes de integração, em `apps/<app>/tests/integration/`.
 
 ## Rastreabilidade
 
