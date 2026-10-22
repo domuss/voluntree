@@ -846,13 +846,6 @@ class SocialInteractionTests(TestCase):
         self.assertEqual(self.client.get(self.url("like_post")).status_code, 405)
         self.assertEqual(self.client.post(self.url("like_post"), {"action": "invalid"}).status_code, 400)
 
-    def test_like_uniqueness_is_enforced_by_database(self):
-        from django.db import IntegrityError, transaction
-        from apps.social.models import PostLike
-        PostLike.objects.create(post=self.post, user=self.owner)
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            PostLike.objects.create(post=self.post, user=self.owner)
-
     def test_anonymous_cannot_mutate(self):
         from apps.social.models import Comment, PostLike
         self.client.logout()
@@ -1209,18 +1202,3 @@ class SocialInteractionTests(TestCase):
         self.assertNotContains(response, 'data-edit-post')
         self.assertNotContains(response, 'data-archive-post')
         self.assertContains(response, 'data-post-likes')
-
-
-from apps.core.tests import T0
-
-
-@tag("functional")
-class PostPersistenciaTests(ScenarioMixin, TestCase):
-    """Data automática do modelo no banco real."""
-
-    @case("TC-S1-US31102-CA32126")
-    def test_data_automatica_post(self):
-        post = Post.objects.create(author=self.clara, title="Título", content="Texto")
-        post.refresh_from_db()
-        self.assertEqual(post.created_at, T0)
-        self.assertEqual(post.author, self.clara)

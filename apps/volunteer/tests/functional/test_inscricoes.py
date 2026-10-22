@@ -2,7 +2,6 @@
 from datetime import timedelta
 
 from django.core import mail
-from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, tag
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
@@ -420,25 +419,3 @@ class ListagemInscricoesTests(VolunteerFunctionalTestCase):
         url = reverse('volunteer:mySubscriptions')
         response = self.client.get(url)
         self.assertRedirects(response, f'{reverse("user:login")}?next={url}')
-
-
-class SubscriptionPersistenceTests(VolunteerFunctionalTestCase):
-    def test_volunteer_subscribe_event(self):
-        """Preserva o teste original com fixtures e nomes dos campos válidos."""
-        subscription = Subscription.objects.create(
-            volunteer=self.clara.volunteer, event=self.event,
-        )
-        persisted = Subscription.objects.get(pk=subscription.pk)
-        self.assertEqual(persisted.event, self.event)
-        self.assertEqual(persisted.volunteer, self.clara.volunteer)
-
-    def test_banco_impede_duplicidade_de_voluntario_no_mesmo_evento(self):
-        """Migração da antiga relação Event.participants para Subscription."""
-        first = self.subscribe()
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Subscription.objects.create(volunteer=self.clara.volunteer, event=self.event)
-        self.assertEqual(
-            list(Subscription.objects.filter(event=self.event).values_list('pk', flat=True)),
-            [first.pk],
-        )

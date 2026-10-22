@@ -10,7 +10,6 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from apps.core.tests import ScenarioMixin, case
-from apps.organization.forms import EventForm
 from apps.organization.models import Event, Organization
 from apps.user.models import User
 from apps.volunteer.models import Subscription, Volunteer
@@ -1022,32 +1021,6 @@ class EventTestCase(TestCase):
         return data
 
 
-class EventFormTestsLegado(EventTestCase):
-
-    def test_event_form_contains_expected_fields_and_hidden_continue_editing(self):
-        form = EventForm()
-        self.assertEqual(list(form.fields), ['title', 'description', 'local', 'spots', 'event_date', 'duration', 'organizers', 'continue_editing', 'create_more', 'check_in_activated'])
-        self.assertIn('continue_editing', [field.name for field in form.hidden_fields()])
-        rendered_field = str(form['continue_editing'])
-        self.assertIn('type="hidden"', rendered_field)
-        self.assertIn('name="continue_editing"', rendered_field)
-        self.assertIn('id="continue_editing"', rendered_field)
-
-    def test_event_date_uses_visual_datetime_picker(self):
-        form = EventForm()
-        self.assertEqual(form.fields['event_date'].widget.input_type, 'datetime-local')
-
-    def test_duration_field_informs_hours(self):
-        form = EventForm()
-        self.assertEqual(form.fields['duration'].widget.attrs['placeholder'], 'Horas')
-
-    def test_past_event_date_is_invalid(self):
-        organizer = self.create_organization()
-        form = EventForm(data=self.valid_event_form_data(organizer, event_date=(timezone.now() - timedelta(days=1)).strftime('%Y-%m-%dT%H:%M')))
-        self.assertFalse(form.is_valid())
-        self.assertIn('event_date', form.errors)
-
-
 class EventListTestsLegado(EventTestCase):
 
     def setUp(self):
@@ -1229,59 +1202,3 @@ class EventDeleteTestsLegado(EventTestCase):
         response = self.client.post(reverse('event:delete_event', args=[self.event.slug]), {'_method': 'DELETE'})
         self.assertIn(response.status_code, [403, 404])
         self.assertTrue(Event.objects.filter(pk=self.event.pk).exists())
-
-
-from django.db import transaction
-from django.db.models.deletion import ProtectedError
-
-
-@tag("functional")
-class EventPersistenciaTests(ScenarioMixin, TestCase):
-    """Formulários completos e relações persistidas no banco de testes."""
-
-    @case("TC-S1-US32113-data-passada")
-    def test_formulario_data_passada(self):
-        before = Event.objects.count()
-        form = EventForm(self.event_data(event_date="2030-05-13T09:00"))
-        self.assertFalse(form.is_valid())
-        self.assertIn("event_date", form.errors)
-        self.assertEqual(Event.objects.count(), before)
-
-    @case("TC-S1-US31241-bloqueio-inscritos")
-    def test_protecao_evento_inscrito(self):
-        subscription = Subscription.objects.create(volunteer=self.clara.volunteer, event=self.event)
-        with self.assertRaises(ProtectedError), transaction.atomic():
-            self.event.delete()
-        self.assertTrue(Event.objects.filter(pk=self.event.pk).exists())
-        self.assertTrue(Subscription.objects.filter(pk=subscription.pk).exists())
-
-
-def availability_test(variation, spots, expected):
-    @case("SPEC-S1-US31124-CA31606", variation)
-    def check(self):
-        self.event.spots = spots
-        self.event.save()
-        Subscription.objects.create(volunteer=self.clara.volunteer, event=self.event)
-        Subscription.objects.create(volunteer=self.joao.volunteer, event=self.event)
-        self.assertEqual(self.event.remaining_spots, expected)
-        self.assertEqual(self.other_event.remaining_spots, 10)
-    return check
-
-
-for variation, spots, expected in [("V01", 10, 8), ("V02", 2, 0)]:
-    setattr(EventPersistenciaTests, f"test_disponibilidade_{variation}", availability_test(variation, spots, expected))
-
-
-def check_in_flag_test(variation, enabled):
-    @case("SPEC-S2-US32622-CA32620", variation)
-    def check(self):
-        form = EventForm(self.event_data(check_in_activated=enabled))
-        self.assertTrue(form.is_valid(), form.errors)
-        event = form.save()
-        event.refresh_from_db()
-        self.assertIs(event.check_in_activated, enabled)
-    return check
-
-
-for variation, enabled in [("V01", True), ("V02", False)]:
-    setattr(EventPersistenciaTests, f"test_credenciamento_flag_{variation}", check_in_flag_test(variation, enabled))

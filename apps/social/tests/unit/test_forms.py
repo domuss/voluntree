@@ -3,7 +3,7 @@
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, tag
 
-from apps.social.forms import PostForm
+from apps.social.forms import CommentForm, PostForm
 from apps.social.models import Comment
 
 
@@ -57,3 +57,23 @@ class SocialUnitTests(SimpleTestCase):
         parent = Comment(pk=20, post_id=1)
         reply = Comment(post_id=1, parent=parent, content="Resposta")
         self.assertIsNone(reply.clean())
+
+    def test_comentario_vazio_ou_so_com_espacos_e_recusado(self):
+        for content in ("", "   "):
+            with self.subTest(content=content):
+                form = CommentForm({"content": content})
+                self.assertFalse(form.is_valid())
+                self.assertIn("content", form.errors)
+
+    def test_comentario_com_1000_caracteres_e_aceito(self):
+        form = CommentForm({"content": "C" * 1000})
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_comentario_com_1001_caracteres_e_recusado(self):
+        form = CommentForm({"content": "C" * 1001})
+        self.assertFalse(form.is_valid())
+        self.assertIn("content", form.errors)
+
+    def test_comentario_so_recebe_o_texto_do_usuario(self):
+        self.assertEqual(list(CommentForm().fields), ["content"])
+        self.assertEqual(list(PostForm().fields), ["title", "content"])
