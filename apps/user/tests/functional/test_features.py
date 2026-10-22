@@ -1,7 +1,7 @@
 """Um teste funcional por feature de contas, sessão, perfil e seguimento.
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
-que ficou gravado. Negativos, limites e variações continuam em integration/test_contas.py.
+que ficou gravado.
 """
 from django.contrib.auth import SESSION_KEY
 from django.test import Client, TestCase, tag

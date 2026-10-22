@@ -2,8 +2,8 @@
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
 que ficou gravado, conforme os CAs da feature no OpenProject. As páginas usadas
-são as alternativas sem JavaScript; negativos, limites, JSON e variações
-continuam em integration/test_posts.py.
+são as alternativas sem JavaScript; as regras isoladas de modelos, formulários
+e views ficam nos testes unitários do app.
 """
 import re
 from datetime import timedelta

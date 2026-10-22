@@ -1,8 +1,8 @@
 """Um teste funcional por feature de eventos, organizadoras e credenciamento.
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
-que ficou gravado, conforme os CAs da feature no OpenProject. Negativos, limites
-e variações continuam em integration/test_eventos.py.
+que ficou gravado, conforme os CAs da feature no OpenProject. As regras isoladas
+de modelos, formulários e views ficam nos testes unitários do app.
 """
 import re
 from datetime import timedelta

@@ -1,7 +1,7 @@
 """Um teste funcional por feature do OpenProject, percorrendo o fluxo principal.
 
 Cada método segue os passos do usuário pelas páginas e confere o que ele vê e o
-que ficou gravado. Negativos, limites e variações continuam em integration/test_geral.py.
+que ficou gravado.
 """
 from django.contrib.auth import SESSION_KEY
 from django.core.management import call_command
