@@ -56,6 +56,28 @@
     <a href="{% url 'social:my_posts' %}" class="rounded-full px-4 py-2 {% if scope == 'mine' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">Minhas publicações</a>
     <a href="{% url 'social:archived_posts' %}" class="rounded-full px-4 py-2 {% if scope == 'archived' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">Arquivadas</a>
 </nav>
+<form method="get" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Filtros do feed">
+    <div class="sm:col-span-2">
+        <label for="feed-query" class="mb-1 block text-sm font-medium">Buscar publicações</label>
+        <input id="feed-query" type="search" name="q" maxlength="150" value="{{ filter_form.q.value|default:'' }}" placeholder="Título ou texto da publicação" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+    </div>
+    <div>
+        <label for="feed-order" class="mb-1 block text-sm font-medium">Ordenar por</label>
+        <select id="feed-order" name="order" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+            {% for value, label in filter_form.fields.order.choices %}<option value="{{ value }}" {% if filter_form.order.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="grid grid-cols-2 gap-2 lg:col-span-1">
+        <label class="text-sm font-medium" for="feed-from">De<input id="feed-from" type="date" name="date_from" value="{{ filter_form.date_from.value|default:'' }}" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"></label>
+        <label class="text-sm font-medium" for="feed-to">Até<input id="feed-to" type="date" name="date_to" value="{{ filter_form.date_to.value|default:'' }}" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm"></label>
+    </div>
+    {% if filter_form.errors %}<div role="alert" class="text-sm text-red-700 sm:col-span-2 lg:col-span-4">{{ filter_form.errors }}</div>{% endif %}
+    <div class="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
+        <button class="btn btn-filled" type="submit">Aplicar</button>
+        <a href="{{ request.path }}" class="btn btn-tonal">Limpar filtros</a>
+        <span data-feed-total class="text-sm text-slate-500" role="status">{{ page_obj.paginator.count }} publicaç{{ page_obj.paginator.count|pluralize:'ão,ões' }}</span>
+    </div>
+</form>
 <div class="mx-auto flex max-w-5xl justify-center gap-8">
     <div class="w-full min-w-0 max-w-xl">
         {% if is_profile_view %}
@@ -85,8 +107,8 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
                 </div>
-                <h2 class="mt-4 text-lg font-semibold text-slate-900">Nenhum post ainda</h2>
-                <p class="mt-1 text-sm text-slate-500">As publicações desta lista aparecerão aqui.</p>
+                <h2 class="mt-4 text-lg font-semibold text-slate-900">{% if request.GET %}Nenhuma publicação encontrada{% else %}Nenhum post ainda{% endif %}</h2>
+                <p class="mt-1 text-sm text-slate-500">Tente outros filtros ou compartilhe uma publicação com a comunidade.</p>
             </div>
             {% endfor %}
             {% include "social/partials/pagination.html" %}
@@ -105,7 +127,7 @@
                 </div>
 
                 <div class="mt-4 rounded-xl bg-slate-50 py-3 text-center">
-                    <p class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</p>
+                    <p data-author-post-count class="text-xl font-semibold tabular-nums text-slate-900">{{ post_count }}</p>
                     <p class="text-xs text-slate-500">Publicações</p>
                 </div>            </div>        </div>
     </aside>
