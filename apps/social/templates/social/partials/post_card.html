@@ -37,19 +37,7 @@
                                 <input type="hidden" name="action" value="{% if post.archived_at %}restore{% else %}archive{% endif %}">
                                 <button class="w-full px-3 py-2 text-left text-sm hover:bg-slate-50">{% if post.archived_at %}Restaurar publicação{% else %}Arquivar publicação{% endif %}</button>
                             </form>
-                            <form method="post" action="{% url 'social:delete_post' post.pk %}"
-                                  onsubmit="return confirm('Apagar este post? Essa ação não pode ser desfeita.');">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M3 6h18"></path>
-                                        <path d="M8 6V4h8v2"></path>
-                                        <path d="M19 6l-1 14H6L5 6"></path>
-                                    </svg>
-                                    Apagar post
-                                </button>
-                            </form>
+
                         </div>
                     </details>
                     {% endif %}

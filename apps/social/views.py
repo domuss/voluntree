@@ -120,9 +120,7 @@ def feed(request, scope="all", author_pk=None):
 @login_required
 @require_POST
 def delete_post(request, pk):
-    post = get_object_or_404(Post, pk=pk, author=request.user)
-    post.delete()
-    return redirect("social:feed")
+    return set_post_archived(request, pk, "archive")
 
 
 @login_required
@@ -160,20 +158,24 @@ def edit_post(request, pk):
 @login_required
 @require_POST
 def archive_post(request, pk):
-    post = get_object_or_404(Post, pk=pk)
-    if post.author_id != request.user.pk:
-        return permission_error(request, "Você não tem permissão para arquivar esta publicação.")
-    action = request.POST.get("action")
-    if action not in {"archive", "restore"}:
-        return HttpResponseBadRequest("Ação inválida.")
-    Post.objects.filter(pk=post.pk).update(
-        archived_at=timezone.now() if action == "archive" else None
-    )
+    return set_post_archived(request, pk, request.POST.get("action"))
+
+
+def set_post_archived(request, pk, action):
+    with transaction.atomic():
+        post = get_object_or_404(Post.objects.select_for_update(), pk=pk)
+        if post.author_id != request.user.pk:
+            return permission_error(request, "Você não tem permissão para arquivar esta publicação.")
+        if action not in {"archive", "restore"}:
+            return HttpResponseBadRequest("Ação inválida.")
+        archived_at = (post.archived_at or timezone.now()) if action == "archive" else None
+        Post.objects.filter(pk=post.pk).update(archived_at=archived_at)
     message = "Publicação arquivada." if action == "archive" else "Publicação restaurada."
+    destination = reverse("social:archived_posts" if action == "archive" else "social:my_posts")
     if wants_json(request):
-        return JsonResponse({"id": post.pk, "archived": action == "archive", "message": message})
+        return JsonResponse({"id": post.pk, "archived": action == "archive", "message": message, "redirect_url": destination})
     messages.success(request, message)
-    return redirect("social:archived_posts" if action == "archive" else "social:my_posts")
+    return redirect(destination)
 
 
 def detail_context(request, post, form=None, reply_to=None):
