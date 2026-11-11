@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -77,8 +79,9 @@ class FeedTests(TestCase):
 
         response = self.client.post(reverse("social:delete_post", args=[post.pk]))
 
-        self.assertRedirects(response, reverse("social:feed"))
-        self.assertFalse(Post.objects.exists())
+        self.assertRedirects(response, reverse("social:archived_posts"))
+        post.refresh_from_db()
+        self.assertIsNotNone(post.archived_at)
 
     def test_user_cannot_delete_someone_elses_post(self):
         post = Post.objects.create(author=self.organization, content="Post da ONG")
@@ -86,7 +89,7 @@ class FeedTests(TestCase):
 
         response = self.client.post(reverse("social:delete_post", args=[post.pk]))
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
         self.assertTrue(Post.objects.filter(pk=post.pk).exists())
 
     def test_delete_requires_post_method(self):
@@ -488,3 +491,98 @@ class SocialInteractionTests(TestCase):
         self.assertNotContains(response, 'data-edit-post')
         self.assertNotContains(response, 'data-archive-post')
         self.assertContains(response, 'data-post-likes')
+
+
+class SprintThreeSocialTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        from django.utils import timezone
+        from datetime import timedelta
+        cls.owner = User.objects.create_user(username='s3owner', email='s3owner@example.com', name='Autora')
+        cls.other = User.objects.create_user(username='s3other', email='s3other@example.com', name='Leitora')
+        cls.first = Post.objects.create(author=cls.owner, title='Praia', content='Cuidar da natureza')
+        cls.second = Post.objects.create(author=cls.other, title='Mutirão', content='Encontro na praia')
+        cls.hidden = Post.objects.create(author=cls.other, title='Praia privada', content='Oculto', archived_at=timezone.now())
+        cls.old_date = timezone.now() - timedelta(days=3)
+        Post.objects.filter(pk=cls.first.pk).update(created_at=cls.old_date)
+
+    def setUp(self):
+        self.client.force_login(self.owner)
+
+    def feed(self, **params):
+        return self.client.get(reverse('social:feed'), params)
+
+    def test_search_matches_title_and_text_excludes_archived_and_cleans(self):
+        response = self.feed(q='praia')
+        self.assertEqual([p.pk for p in response.context['posts']], [self.second.pk, self.first.pk])
+        self.assertNotContains(response, 'Praia privada')
+        self.assertContains(response, 'Limpar filtros')
+        self.assertContains(self.feed(q='inexistente'), 'Nenhuma publicação encontrada')
+        self.assertEqual(self.feed().context['page_obj'].paginator.count, 2)
+
+    def test_sort_is_deterministic_and_relevance_prioritizes_title(self):
+        self.assertEqual([p.pk for p in self.feed(order='oldest').context['posts']], [self.first.pk, self.second.pk])
+        self.assertEqual([p.pk for p in self.feed(q='praia', order='relevance').context['posts']], [self.first.pk, self.second.pk])
+
+    def test_inclusive_date_range_and_invalid_filters(self):
+        date = self.old_date.astimezone(ZoneInfo('America/Fortaleza')).date().isoformat()
+        self.assertEqual([p.pk for p in self.feed(date_from=date, date_to=date).context['posts']], [self.first.pk])
+        for params in [{'date_from':'invalid'}, {'date_from':'2026-12-01','date_to':'2026-01-01'}, {'order':'DROP'}, {'q':'x'*151}]:
+            response = self.feed(**params)
+            self.assertTrue(response.context['filter_form'].errors)
+            self.assertEqual(response.context['page_obj'].paginator.count, 0)
+
+    def test_pagination_preserves_search_dates_and_order(self):
+        from django.utils import timezone
+        Post.objects.bulk_create([Post(author=self.owner, title=f'Praia {i}', content='Texto') for i in range(22)])
+        response = self.feed(q='Praia', order='oldest', date_to=timezone.localdate().isoformat())
+        self.assertContains(response, 'q=Praia&amp;order=oldest')
+        second = self.feed(q='Praia', order='oldest', page=2)
+        self.assertEqual(len(second.context['posts']), 4)
+        mine = self.client.get(reverse('social:my_posts'), {'q':'praia'})
+        self.assertNotIn(self.second.pk, [p.pk for p in mine.context['posts']])
+
+    def test_soft_delete_and_reset_preserve_every_relationship_and_first_timestamp(self):
+        from .models import Comment, PostLike
+        comment = Comment.objects.create(post=self.first, author=self.other, content='Preservar')
+        PostLike.objects.create(post=self.first, user=self.other)
+        before = Post.objects.get(pk=self.first.pk)
+        endpoint = reverse('social:delete_post', args=[self.first.pk])
+        response = self.client.post(endpoint, HTTP_ACCEPT='application/json')
+        self.assertTrue(response.json()['archived'])
+        self.first.refresh_from_db()
+        timestamp = self.first.archived_at
+        self.client.post(endpoint)
+        self.first.refresh_from_db()
+        self.assertEqual(self.first.archived_at, timestamp)
+        self.assertEqual(self.client.get(endpoint).status_code, 405)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(reverse('social:post_detail', args=[self.first.pk])).status_code, 404)
+        self.assertEqual(self.client.post(endpoint).status_code, 403)
+        self.assertEqual(self.client.post(reverse('social:archive_post', args=[self.first.pk]), {'action':'restore'}).status_code, 403)
+        self.client.force_login(self.owner)
+        self.client.post(reverse('social:archive_post', args=[self.first.pk]), {'action':'restore'})
+        self.first.refresh_from_db()
+        self.assertIsNone(self.first.archived_at)
+        self.assertEqual((self.first.title,self.first.content,self.first.created_at), (before.title,before.content,before.created_at))
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
+        self.assertEqual(self.first.likes.count(), 1)
+
+    def test_nested_comments_paginate_with_parent_context_and_isolate_posts(self):
+        from .models import Comment
+        parent = Comment.objects.create(post=self.first, author=self.owner, content='Pai')
+        Comment.objects.bulk_create([Comment(post=self.first, author=self.owner, content=f'Raiz {i}') for i in range(19)])
+        reply = Comment.objects.create(post=self.first, author=self.other, content='Resposta', parent=parent)
+        child = Comment.objects.create(post=self.first, author=self.owner, content='Neta', parent=reply)
+        Comment.objects.create(post=self.second, author=self.other, content='Outro post')
+        endpoint = reverse('social:add_comment', args=[self.first.pk])
+        response = self.client.get(endpoint, {'page':2}, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.json()['count'], 22)
+        self.assertEqual([c['id'] for c in response.json()['results']], [reply.pk, child.pk])
+        self.assertContains(response, 'Pai')
+        self.assertNotContains(response, 'Outro post')
+        self.assertIn('margin-left: 32px', response.json()['html'])
+        self.client.post(reverse('social:delete_comment', args=[parent.pk]))
+        response = self.client.get(endpoint, {'page':2}, HTTP_ACCEPT='application/json')
+        self.assertIn('Comentário excluído',response.json()['html'])
+        self.assertEqual(response.json()['count'],21)
