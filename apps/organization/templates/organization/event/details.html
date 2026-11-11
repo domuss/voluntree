@@ -57,6 +57,13 @@
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-2 self-start" aria-label="Ações do evento">
+            {% if request.user.is_authenticated and request.user.volunteer %}
+            <form method="post" action="{% url 'volunteer:set_interest' object.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="{% if is_interested %}remove{% else %}mark{% endif %}">
+                <button type="submit" aria-pressed="{{ is_interested|yesno:'true,false' }}" class="btn btn-tonal">{% if is_interested %}Interesse marcado{% else %}Tenho interesse{% endif %}</button>
+            </form>
+            {% endif %}
             {% if request.user.is_authenticated and request.user.volunteer and is_subscribe and object.check_in_activated %}
             <a href="{% url 'volunteer:qrcode' object.slug %}" class="btn btn-tonal gap-2">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
