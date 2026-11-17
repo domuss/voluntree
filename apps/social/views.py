@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, Value, When
 from django.http import HttpResponseBadRequest, HttpResponseForbidden, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 
 from apps.user.models import User
-from .forms import CommentForm, PostForm
+from .forms import CommentForm, FeedFilterForm, PostForm
 from .models import Comment, Post, PostLike
 
 
@@ -88,9 +88,30 @@ def feed(request, scope="all", author_pk=None):
             author = get_object_or_404(User, pk=author_pk, is_active=True)
             posts = posts.filter(author=author)
             page_title = f"Publicações de {author.name or author.username}"
-    page = Paginator(posts.order_by("-created_at", "-pk"), 20).get_page(request.GET.get("page"))
+    filters = FeedFilterForm(request.GET)
+    ordering = ["-created_at", "-pk"]
+    if filters.is_valid():
+        query = filters.cleaned_data.get("q", "")
+        if query:
+            posts = posts.filter(Q(title__icontains=query) | Q(content__icontains=query))
+        if filters.cleaned_data.get("date_from"):
+            posts = posts.filter(created_at__date__gte=filters.cleaned_data["date_from"])
+        if filters.cleaned_data.get("date_to"):
+            posts = posts.filter(created_at__date__lte=filters.cleaned_data["date_to"])
+        if filters.cleaned_data.get("order") == "oldest":
+            ordering = ["created_at", "pk"]
+        elif filters.cleaned_data.get("order") == "relevance" and query:
+            posts = posts.annotate(relevance=Case(
+                When(title__iexact=query, then=Value(3)),
+                When(title__icontains=query, then=Value(2)),
+                default=Value(1), output_field=IntegerField(),
+            ))
+            ordering = ["-relevance", "-created_at", "-pk"]
+    else:
+        posts = posts.none()
+    page = Paginator(posts.order_by(*ordering), 20).get_page(request.GET.get("page"))
     return render(request, "social/feed.html", {
-        "posts": page, "page_obj": page, "form": form, "scope": scope,
+        "posts": page, "page_obj": page, "form": form, "scope": scope, "filter_form": filters,
         "page_title": page_title, "profile_user": author, "is_profile_view": author_pk is not None,
         "post_count": author.posts.filter(archived_at__isnull=True).count(),
     })
@@ -99,9 +120,7 @@ def feed(request, scope="all", author_pk=None):
 @login_required
 @require_POST
 def delete_post(request, pk):
-    post = get_object_or_404(Post, pk=pk, author=request.user)
-    post.delete()
-    return redirect("social:feed")
+    return set_post_archived(request, pk, "archive")
 
 
 @login_required
@@ -139,20 +158,24 @@ def edit_post(request, pk):
 @login_required
 @require_POST
 def archive_post(request, pk):
-    post = get_object_or_404(Post, pk=pk)
-    if post.author_id != request.user.pk:
-        return permission_error(request, "Você não tem permissão para arquivar esta publicação.")
-    action = request.POST.get("action")
-    if action not in {"archive", "restore"}:
-        return HttpResponseBadRequest("Ação inválida.")
-    Post.objects.filter(pk=post.pk).update(
-        archived_at=timezone.now() if action == "archive" else None
-    )
+    return set_post_archived(request, pk, request.POST.get("action"))
+
+
+def set_post_archived(request, pk, action):
+    with transaction.atomic():
+        post = get_object_or_404(Post.objects.select_for_update(), pk=pk)
+        if post.author_id != request.user.pk:
+            return permission_error(request, "Você não tem permissão para arquivar esta publicação.")
+        if action not in {"archive", "restore"}:
+            return HttpResponseBadRequest("Ação inválida.")
+        archived_at = (post.archived_at or timezone.now()) if action == "archive" else None
+        Post.objects.filter(pk=post.pk).update(archived_at=archived_at)
     message = "Publicação arquivada." if action == "archive" else "Publicação restaurada."
+    destination = reverse("social:archived_posts" if action == "archive" else "social:my_posts")
     if wants_json(request):
-        return JsonResponse({"id": post.pk, "archived": action == "archive", "message": message})
+        return JsonResponse({"id": post.pk, "archived": action == "archive", "message": message, "redirect_url": destination})
     messages.success(request, message)
-    return redirect("social:archived_posts" if action == "archive" else "social:my_posts")
+    return redirect(destination)
 
 
 def detail_context(request, post, form=None, reply_to=None):

@@ -16,6 +16,22 @@ class PostForm(forms.ModelForm):
         }
 
 
+class FeedFilterForm(forms.Form):
+    q = forms.CharField(required=False, max_length=150, label="Buscar publicações")
+    order = forms.ChoiceField(required=False, label="Ordenar por", choices=[
+        ("newest", "Mais recentes"), ("oldest", "Mais antigas"),
+        ("relevance", "Relevância da busca"),
+    ])
+    date_from = forms.DateField(required=False, label="De", widget=forms.DateInput(attrs={"type": "date"}))
+    date_to = forms.DateField(required=False, label="Até", widget=forms.DateInput(attrs={"type": "date"}))
+
+    def clean(self):
+        data = super().clean()
+        if data.get("date_from") and data.get("date_to") and data["date_from"] > data["date_to"]:
+            raise forms.ValidationError("A data inicial deve ser anterior ou igual à data final.")
+        return data
+
+
 class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment

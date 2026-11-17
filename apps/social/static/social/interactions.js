@@ -219,14 +219,21 @@
                 form.elements.action.value = state.liked ? 'unlike' : 'like';
             } else if (form.matches('[data-archive-post]')) {
                 const data = await api(form.getAttribute('action'), {method: 'POST', body: new FormData(form)});
-                form.closest('article').remove();
-                if (comments) comments.hidden = true;
                 const list = document.querySelector('[data-post-list]');
-                if (list && !list.querySelector('article')) {
-                    const empty = document.createElement('p');
-                    empty.className = 'py-10 text-center text-sm text-slate-500';
-                    empty.textContent = 'Nenhum post ainda. As publicações desta lista aparecerão aqui.';
-                    list.prepend(empty);
+                if (!list) {
+                    window.location.assign(data.redirect_url);
+                    return;
+                }
+                const response = await fetch(window.location.href, {headers: {Accept: 'text/html'}});
+                if (!response.ok) throw new Error('Atualize a página para consultar suas publicações.');
+                const updated = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const updatedList = updated.querySelector('[data-post-list]');
+                if (!updatedList) throw new Error('Atualize a página para consultar suas publicações.');
+                list.replaceChildren(...updatedList.childNodes);
+                for (const selector of ['[data-feed-total]', '[data-author-post-count]']) {
+                    const current = document.querySelector(selector);
+                    const next = updated.querySelector(selector);
+                    if (current && next) current.textContent = next.textContent;
                 }
                 notify(data.message);
             } else if (form.matches('[data-delete-comment]')) {

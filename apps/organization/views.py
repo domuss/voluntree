@@ -130,6 +130,7 @@ class EventDetails(DetailView):
                 event=self.object, volunteer=volunteer
             ).exists()
         )
+        context["is_interested"] = volunteer is not None and self.object.interests.filter(volunteer=volunteer).exists()
         context["available_spots"] = self.object.remaining_spots
         context["event_has_finished"] = self.object.event_date < context["now"]
         context["is_organizer"] = (
