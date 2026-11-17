@@ -4,3 +4,7 @@ __pycache__/
 db.sqlite3
 .env
 .coverage
+
+fonts/
+model/
+aula-prof/

@@ -1,0 +1,284 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Including test tag(s): unit.
+Found 172 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: localflavor, messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, organization, sessions, social, user, volunteer
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying volunteer.0001_initial... OK
+  Applying organization.0001_initial... OK
+  Applying organization.0002_event... OK
+  Applying organization.0003_alter_event_options... OK
+  Applying organization.0004_alter_event_options... OK
+  Applying organization.0005_alter_organization_options_remove_organization_email_and_more... OK
+  Applying organization.0006_organization_user... OK
+  Applying organization.0007_event_slug... OK
+  Applying organization.0008_alter_event_slug... OK
+  Applying organization.0009_alter_event_slug_alter_event_title... OK
+  Applying organization.0010_alter_event_slug... OK
+  Applying organization.0011_remove_event_participants... OK
+  Applying organization.0012_alter_event_organizers... OK
+  Applying organization.0013_event_check_in_activated... OK
+  Applying sessions.0001_initial... OK
+  Applying social.0001_initial... OK
+  Applying social.0002_post_title... OK
+  Applying social.0003_post_archived_at_post_updated_at_comment_postlike... OK
+  Applying user.0002_user_name... OK
+  Applying user.0003_alter_user_name... OK
+  Applying user.0004_follow... OK
+  Applying volunteer.0002_alter_volunteer_options_remove_volunteer_email_and_more... OK
+  Applying volunteer.0003_subscription... OK
+  Applying volunteer.0004_alter_subscription_showed_up_at...test_campos_obrigatorios (apps.organization.tests.unit.test_forms.EventFormTests.test_campos_obrigatorios) ... ok
+test_credenciamento_flag_V01 (apps.organization.tests.unit.test_forms.EventFormTests.test_credenciamento_flag_V01)
+SPEC-S2-US32622-CA32620 / V01 ... ok
+test_credenciamento_flag_V02 (apps.organization.tests.unit.test_forms.EventFormTests.test_credenciamento_flag_V02)
+SPEC-S2-US32622-CA32620 / V02 ... ok
+test_dados_validos_sao_aceitos_sem_flags_de_navegacao (apps.organization.tests.unit.test_forms.EventFormTests.test_dados_validos_sao_aceitos_sem_flags_de_navegacao) ... ok
+test_data_fora_do_formato_do_campo_e_recusada (apps.organization.tests.unit.test_forms.EventFormTests.test_data_fora_do_formato_do_campo_e_recusada) ... ok
+test_data_usa_seletor_visual_de_data_e_hora (apps.organization.tests.unit.test_forms.EventFormTests.test_data_usa_seletor_visual_de_data_e_hora) ... ok
+test_duracao_informa_que_e_em_horas (apps.organization.tests.unit.test_forms.EventFormTests.test_duracao_informa_que_e_em_horas) ... ok
+test_formulario_data_passada (apps.organization.tests.unit.test_forms.EventFormTests.test_formulario_data_passada)
+TC-S1-US32113-data-passada / unica ... ok
+test_formulario_de_check_in_nao_tem_campos_editaveis (apps.organization.tests.unit.test_forms.EventFormTests.test_formulario_de_check_in_nao_tem_campos_editaveis) ... ok
+test_formulario_tem_os_campos_esperados_e_continue_editing_oculto (apps.organization.tests.unit.test_forms.EventFormTests.test_formulario_tem_os_campos_esperados_e_continue_editing_oculto) ... ok
+test_titulo_repetido_e_recusado (apps.organization.tests.unit.test_forms.EventFormTests.test_titulo_repetido_e_recusado) ... ok
+test_vagas_e_duracao_nao_aceitam_negativos (apps.organization.tests.unit.test_forms.EventFormTests.test_vagas_e_duracao_nao_aceitam_negativos) ... ok
+test_disponibilidade_V01 (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_disponibilidade_V01)
+SPEC-S1-US31124-CA31606 / V01 ... ok
+test_disponibilidade_V02 (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_disponibilidade_V02)
+SPEC-S1-US31124-CA31606 / V02 ... ok
+test_evento_sem_inscricoes_pode_ser_excluido (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_evento_sem_inscricoes_pode_ser_excluido) ... ok
+test_organizacao_acessa_os_proprios_eventos (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_organizacao_acessa_os_proprios_eventos) ... ok
+test_protecao_evento_inscrito (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_protecao_evento_inscrito)
+TC-S1-US31241-bloqueio-inscritos / unica ... ok
+test_vagas_restantes_nao_ficam_negativas_por_inscricao_de_outro_evento (apps.organization.tests.unit.test_models.EventPersistenciaTests.test_vagas_restantes_nao_ficam_negativas_por_inscricao_de_outro_evento) ... ok
+test_credenciamento_vem_desativado (apps.organization.tests.unit.test_models.EventSlugTests.test_credenciamento_vem_desativado) ... ok
+test_eventos_sao_ordenados_pelo_titulo (apps.organization.tests.unit.test_models.EventSlugTests.test_eventos_sao_ordenados_pelo_titulo) ... ok
+test_slug_acompanha_a_alteracao_do_titulo (apps.organization.tests.unit.test_models.EventSlugTests.test_slug_acompanha_a_alteracao_do_titulo) ... ok
+test_slug_e_gerado_a_partir_do_titulo (apps.organization.tests.unit.test_models.EventSlugTests.test_slug_e_gerado_a_partir_do_titulo) ... ok
+test_slug_informado_e_substituido_pelo_do_titulo (apps.organization.tests.unit.test_models.EventSlugTests.test_slug_informado_e_substituido_pelo_do_titulo) ... ok
+test_evento_futuro_nao_esta_encerrado_e_passado_esta (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_evento_futuro_nao_esta_encerrado_e_passado_esta) ... ok
+test_inscricao_de_outra_pessoa_nao_marca_o_voluntario (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_inscricao_de_outra_pessoa_nao_marca_o_voluntario) ... ok
+test_organizadora_do_evento_e_identificada (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_organizadora_do_evento_e_identificada) ... ok
+test_organizadoras_vem_ordenadas_pelo_nome (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_organizadoras_vem_ordenadas_pelo_nome) ... ok
+test_voluntario_inscrito_ve_a_propria_inscricao_e_as_vagas (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_voluntario_inscrito_ve_a_propria_inscricao_e_as_vagas) ... ok
+test_busca_no_titulo_ou_na_descricao_sem_diferenciar_maiusculas (apps.organization.tests.unit.test_views.EventListQueryTests.test_busca_no_titulo_ou_na_descricao_sem_diferenciar_maiusculas) ... ok
+test_campo_de_ordenacao_desconhecido_usa_titulo (apps.organization.tests.unit.test_views.EventListQueryTests.test_campo_de_ordenacao_desconhecido_usa_titulo) ... ok
+test_contexto_indica_se_a_lista_e_de_meus_eventos (apps.organization.tests.unit.test_views.EventListQueryTests.test_contexto_indica_se_a_lista_e_de_meus_eventos) ... ok
+test_evento_em_andamento_continua_aberto_ate_o_termino (apps.organization.tests.unit.test_views.EventListQueryTests.test_evento_em_andamento_continua_aberto_ate_o_termino) ... ok
+test_filtro_de_data_exata_a_partir_de_e_ate (apps.organization.tests.unit.test_views.EventListQueryTests.test_filtro_de_data_exata_a_partir_de_e_ate) ... ok
+test_filtro_de_duracao_inclui_o_limite (apps.organization.tests.unit.test_views.EventListQueryTests.test_filtro_de_duracao_inclui_o_limite) ... ok
+test_filtro_de_eventos_abertos_e_encerrados (apps.organization.tests.unit.test_views.EventListQueryTests.test_filtro_de_eventos_abertos_e_encerrados) ... ok
+test_filtros_de_atributos_diferentes_se_combinam (apps.organization.tests.unit.test_views.EventListQueryTests.test_filtros_de_atributos_diferentes_se_combinam) ... ok
+test_meus_eventos_mostra_somente_a_organizacao_autenticada (apps.organization.tests.unit.test_views.EventListQueryTests.test_meus_eventos_mostra_somente_a_organizacao_autenticada) ... ok
+test_ordenacao_padrao_e_pelo_titulo (apps.organization.tests.unit.test_views.EventListQueryTests.test_ordenacao_padrao_e_pelo_titulo) ... ok
+test_ordenacao_por_data_crescente_e_decrescente (apps.organization.tests.unit.test_views.EventListQueryTests.test_ordenacao_por_data_crescente_e_decrescente) ... ok
+test_ordenacao_por_vagas_e_duracao (apps.organization.tests.unit.test_views.EventListQueryTests.test_ordenacao_por_vagas_e_duracao) ... ok
+test_evento_de_outra_organizacao_gera_404 (apps.organization.tests.unit.test_views.EventLookupTests.test_evento_de_outra_organizacao_gera_404) ... ok
+test_sem_slug_nao_ha_evento (apps.organization.tests.unit.test_views.EventLookupTests.test_sem_slug_nao_ha_evento) ... ok
+test_slug_existente_retorna_o_evento (apps.organization.tests.unit.test_views.EventLookupTests.test_slug_existente_retorna_o_evento) ... ok
+test_slug_inexistente_gera_404 (apps.organization.tests.unit.test_views.EventLookupTests.test_slug_inexistente_gera_404) ... ok
+test_voluntarios_do_evento_em_ordem_de_nome (apps.organization.tests.unit.test_views.EventLookupTests.test_voluntarios_do_evento_em_ordem_de_nome) ... ok
+test_comentarios_sao_ordenados_por_criacao_e_pk (apps.social.tests.unit.test_models.SocialPersistenceTests.test_comentarios_sao_ordenados_por_criacao_e_pk) ... ok
+test_curtida_repetida_e_impedida_pelo_banco (apps.social.tests.unit.test_models.SocialPersistenceTests.test_curtida_repetida_e_impedida_pelo_banco)
+TC-S2-US32634-CA32645 / unica ... ok
+test_data_automatica_post (apps.social.tests.unit.test_models.SocialPersistenceTests.test_data_automatica_post)
+TC-S1-US31102-CA32126 / unica ... ok
+test_data_de_atualizacao_acompanha_a_edicao (apps.social.tests.unit.test_models.SocialPersistenceTests.test_data_de_atualizacao_acompanha_a_edicao) ... ok
+test_excluir_post_remove_comentarios_e_curtidas (apps.social.tests.unit.test_models.SocialPersistenceTests.test_excluir_post_remove_comentarios_e_curtidas) ... ok
+test_mesmo_usuario_pode_curtir_posts_diferentes (apps.social.tests.unit.test_models.SocialPersistenceTests.test_mesmo_usuario_pode_curtir_posts_diferentes) ... ok
+test_post_novo_nao_esta_arquivado (apps.social.tests.unit.test_models.SocialPersistenceTests.test_post_novo_nao_esta_arquivado) ... ok
+test_posts_sao_ordenados_do_mais_recente_para_o_mais_antigo (apps.social.tests.unit.test_models.SocialPersistenceTests.test_posts_sao_ordenados_do_mais_recente_para_o_mais_antigo) ... ok
+test_resposta_de_outro_post_e_recusada_pelo_modelo (apps.social.tests.unit.test_models.SocialPersistenceTests.test_resposta_de_outro_post_e_recusada_pelo_modelo) ... ok
+test_comentarios_de_outro_post_nao_entram_no_contexto (apps.social.tests.unit.test_views.SocialQueryTests.test_comentarios_de_outro_post_nao_entram_no_contexto) ... ok
+test_contadores_nao_se_multiplicam_e_ignoram_comentarios_excluidos (apps.social.tests.unit.test_views.SocialQueryTests.test_contadores_nao_se_multiplicam_e_ignoram_comentarios_excluidos) ... ok
+test_pai_de_outra_pagina_aparece_apenas_como_contexto (apps.social.tests.unit.test_views.SocialQueryTests.test_pai_de_outra_pagina_aparece_apenas_como_contexto) ... ok
+test_pai_excluido_continua_como_contexto_da_resposta (apps.social.tests.unit.test_views.SocialQueryTests.test_pai_excluido_continua_como_contexto_da_resposta) ... ok
+test_post_arquivado_so_e_visivel_para_o_autor (apps.social.tests.unit.test_views.SocialQueryTests.test_post_arquivado_so_e_visivel_para_o_autor) ... ok
+test_post_ativo_e_visivel_para_todos (apps.social.tests.unit.test_views.SocialQueryTests.test_post_ativo_e_visivel_para_todos) ... ok
+test_respostas_ficam_abaixo_do_pai_com_recuo_limitado (apps.social.tests.unit.test_views.SocialQueryTests.test_respostas_ficam_abaixo_do_pai_com_recuo_limitado) ... ok
+test_criacao_com_perfil_grava_usuario_e_perfil (apps.user.tests.unit.test_admin.AdminUserFormTests.test_criacao_com_perfil_grava_usuario_e_perfil) ... ok
+test_criacao_sem_perfil_grava_somente_usuario (apps.user.tests.unit.test_admin.AdminUserFormTests.test_criacao_sem_perfil_grava_somente_usuario) ... ok
+test_documento_de_outro_tipo_e_recusado (apps.user.tests.unit.test_admin.AdminUserFormTests.test_documento_de_outro_tipo_e_recusado) ... ok
+test_documento_ja_cadastrado_e_recusado (apps.user.tests.unit.test_admin.AdminUserFormTests.test_documento_ja_cadastrado_e_recusado) ... ok
+test_edicao_aceita_o_proprio_email_normalizado (apps.user.tests.unit.test_admin.AdminUserFormTests.test_edicao_aceita_o_proprio_email_normalizado) ... ok
+test_edicao_recusa_email_de_outra_conta (apps.user.tests.unit.test_admin.AdminUserFormTests.test_edicao_recusa_email_de_outra_conta) ... ok
+test_email_repetido_e_recusado_sem_diferenciar_maiusculas (apps.user.tests.unit.test_admin.AdminUserFormTests.test_email_repetido_e_recusado_sem_diferenciar_maiusculas) ... ok
+test_organizacao_exige_cnpj (apps.user.tests.unit.test_admin.AdminUserFormTests.test_organizacao_exige_cnpj) ... ok
+test_voluntario_exige_cpf (apps.user.tests.unit.test_admin.AdminUserFormTests.test_voluntario_exige_cpf) ... ok
+test_filtra_contas_sem_perfil (apps.user.tests.unit.test_admin.ProfileTypeFilterTests.test_filtra_contas_sem_perfil) ... ok
+test_filtra_organizacoes (apps.user.tests.unit.test_admin.ProfileTypeFilterTests.test_filtra_organizacoes) ... ok
+test_filtra_voluntarios (apps.user.tests.unit.test_admin.ProfileTypeFilterTests.test_filtra_voluntarios) ... ok
+test_sem_filtro_retorna_todos (apps.user.tests.unit.test_admin.ProfileTypeFilterTests.test_sem_filtro_retorna_todos) ... ok
+test_cadastro_de_organizacao_grava_cnpj_formatado (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_de_organizacao_grava_cnpj_formatado) ... ok
+test_cadastro_de_voluntario_cria_usuario_com_senha_em_hash_e_perfil (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_de_voluntario_cria_usuario_com_senha_em_hash_e_perfil) ... ok
+test_cadastro_organization_V01 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V01)
+SPEC-S2-US31141-validacoes-cadastro / V01 ... ok
+test_cadastro_organization_V02 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V02)
+SPEC-S2-US31141-validacoes-cadastro / V02 ... ok
+test_cadastro_organization_V03 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V03)
+SPEC-S2-US31141-validacoes-cadastro / V03 ... ok
+test_cadastro_organization_V04 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V04)
+SPEC-S2-US31141-validacoes-cadastro / V04 ... ok
+test_cadastro_organization_V05 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V05)
+SPEC-S2-US31141-validacoes-cadastro / V05 ... ok
+test_cadastro_organization_V06 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V06)
+SPEC-S2-US31141-validacoes-cadastro / V06 ... ok
+test_cadastro_organization_V07 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V07)
+SPEC-S2-US31141-validacoes-cadastro / V07 ... ok
+test_cadastro_organization_V08 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_organization_V08)
+SPEC-S2-US31141-validacoes-cadastro / V08 ... ok
+test_cadastro_volunteer_V01 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V01)
+SPEC-S1-US31140-validacoes-cadastro / V01 ... ok
+test_cadastro_volunteer_V02 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V02)
+SPEC-S1-US31140-validacoes-cadastro / V02 ... FAIL
+test_cadastro_volunteer_V03 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V03)
+SPEC-S1-US31140-validacoes-cadastro / V03 ... ok
+test_cadastro_volunteer_V04 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V04)
+SPEC-S1-US31140-validacoes-cadastro / V04 ... ok
+test_cadastro_volunteer_V05 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V05)
+SPEC-S1-US31140-validacoes-cadastro / V05 ... ok
+test_cadastro_volunteer_V06 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V06)
+SPEC-S1-US31140-validacoes-cadastro / V06 ... ok
+test_cadastro_volunteer_V07 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V07)
+SPEC-S1-US31140-validacoes-cadastro / V07 ... ok
+test_cadastro_volunteer_V08 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V08)
+SPEC-S1-US31140-validacoes-cadastro / V08 ... ok
+test_email_e_gravado_em_minusculas (apps.user.tests.unit.test_forms.CadastroFormTests.test_email_e_gravado_em_minusculas) ... ok
+test_constraint_auto_seguimento (apps.user.tests.unit.test_models.FollowConstraintTests.test_constraint_auto_seguimento)
+TC-S2-US31116-CA32612 / unica ... ok
+test_constraint_seguimento_duplicado (apps.user.tests.unit.test_models.FollowConstraintTests.test_constraint_seguimento_duplicado)
+TC-S2-US31116-CA32613 / unica ... ok
+test_data_do_seguimento_e_automatica (apps.user.tests.unit.test_models.FollowConstraintTests.test_data_do_seguimento_e_automatica) ... ok
+test_seguimento_inverso_e_outro_vinculo_valido (apps.user.tests.unit.test_models.FollowConstraintTests.test_seguimento_inverso_e_outro_vinculo_valido) ... ok
+test_seguir_tem_direcao_e_nao_cria_relacao_inversa (apps.user.tests.unit.test_models.FollowConstraintTests.test_seguir_tem_direcao_e_nao_cria_relacao_inversa) ... ok
+test_banco_impede_duplicidade_de_voluntario_no_mesmo_evento (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_banco_impede_duplicidade_de_voluntario_no_mesmo_evento)
+TC-S1-US31127-duplicidade / unica ... ok
+test_inscricao_registra_o_momento_e_comeca_sem_presenca (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_inscricao_registra_o_momento_e_comeca_sem_presenca) ... ok
+test_inscricoes_sao_ordenadas_pela_data_de_inscricao (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_inscricoes_sao_ordenadas_pela_data_de_inscricao) ... ok
+test_minhas_inscricoes_consulta_somente_o_voluntario_da_sessao (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_minhas_inscricoes_consulta_somente_o_voluntario_da_sessao) ... ok
+test_minhas_inscricoes_exige_perfil_de_voluntario (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_minhas_inscricoes_exige_perfil_de_voluntario) ... ok
+test_voluntario_com_inscricao_nao_pode_ser_excluido (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_voluntario_com_inscricao_nao_pode_ser_excluido) ... ok
+test_volunteer_subscribe_event (apps.volunteer.tests.unit.test_models.SubscriptionPersistenceTests.test_volunteer_subscribe_event)
+Preserva o teste original com fixtures e nomes dos campos válidos. ... ok
+test_arquivos_de_configuracao_do_projeto_existem (apps.core.tests.unit.test_geral.ConfiguracaoTests.test_arquivos_de_configuracao_do_projeto_existem)
+Regressão de ProjectConfigurationTests, agora em core. ... ok
+test_pyproject (apps.core.tests.unit.test_geral.ConfiguracaoTests.test_pyproject)
+TC-S1-US32151-CA32146 / unica ... ok
+test_python_version (apps.core.tests.unit.test_geral.ConfiguracaoTests.test_python_version)
+TC-S1-US32151-CA32149 / unica ... ok
+test_repositorio (apps.core.tests.unit.test_geral.ConfiguracaoTests.test_repositorio)
+TC-S1-US31147-repositorio / unica ... ok
+test_uv_lock (apps.core.tests.unit.test_geral.ConfiguracaoTests.test_uv_lock)
+TC-S1-US32151-CA32150 / unica ... ok
+test_get_nao_e_convertido (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_get_nao_e_convertido) ... ok
+test_method_em_minusculas_e_normalizado (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_method_em_minusculas_e_normalizado) ... ok
+test_metodo_nao_permitido_mantem_post_sem_mexer_no_csrf (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_metodo_nao_permitido_mantem_post_sem_mexer_no_csrf) ... ok
+test_post_com_method_delete_vira_delete_e_repassa_o_csrf (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_post_com_method_delete_vira_delete_e_repassa_o_csrf) ... ok
+test_post_sem_method_continua_post (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_post_sem_method_continua_post) ... ok
+test_put_tambem_e_aceito (apps.core.tests.unit.test_middleware.FormMethodMiddlewareTests.test_put_tambem_e_aceito) ... ok
+test_evento_lotado_nao_tem_vagas_restantes (apps.organization.tests.unit.test_eventos.EventUnitTests.test_evento_lotado_nao_tem_vagas_restantes)
+SPEC-S1-US31124-CA31606 / V02: 2 vagas e 2 inscrições = 0. ... ok
+test_vagas_restantes_descontam_inscricoes_do_evento (apps.organization.tests.unit.test_eventos.EventUnitTests.test_vagas_restantes_descontam_inscricoes_do_evento)
+SPEC-S1-US31124-CA31606 / V01: 10 vagas e 2 inscrições = 8. ... ok
+test_validacao_da_data_aceita_futuro (apps.organization.tests.unit.test_eventos.EventUnitTests.test_validacao_da_data_aceita_futuro) ... ok
+test_validacao_da_data_recusa_passado (apps.organization.tests.unit.test_eventos.EventUnitTests.test_validacao_da_data_recusa_passado)
+TC-S1-US32113-data-passada: executar somente a regra do campo. ... ok
+test_texto_da_organizacao_e_o_nome_da_conta (apps.organization.tests.unit.test_models.EventModelTests.test_texto_da_organizacao_e_o_nome_da_conta) ... ok
+test_texto_do_evento_e_o_titulo (apps.organization.tests.unit.test_models.EventModelTests.test_texto_do_evento_e_o_titulo) ... ok
+test_url_absoluta_aponta_para_os_detalhes (apps.organization.tests.unit.test_models.EventModelTests.test_url_absoluta_aponta_para_os_detalhes) ... ok
+test_permissao_aceita_usuario_com_perfil_organizacao (apps.organization.tests.unit.test_views.OrganizationRequiredMixinTests.test_permissao_aceita_usuario_com_perfil_organizacao) ... ok
+test_permissao_recusa_usuario_sem_perfil_organizacao (apps.organization.tests.unit.test_views.OrganizationRequiredMixinTests.test_permissao_recusa_usuario_sem_perfil_organizacao) ... ok
+test_comentario_com_1000_caracteres_e_aceito (apps.social.tests.unit.test_forms.SocialUnitTests.test_comentario_com_1000_caracteres_e_aceito) ... ok
+test_comentario_com_1001_caracteres_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_comentario_com_1001_caracteres_e_recusado) ... ok
+test_comentario_so_recebe_o_texto_do_usuario (apps.social.tests.unit.test_forms.SocialUnitTests.test_comentario_so_recebe_o_texto_do_usuario) ... ok
+test_comentario_vazio_ou_so_com_espacos_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_comentario_vazio_ou_so_com_espacos_e_recusado) ... ok
+test_conteudo_com_1001_caracteres_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_conteudo_com_1001_caracteres_e_recusado)
+SPEC-S1-US31102-limites-post / V03. ... ok
+test_conteudo_so_com_espacos_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_conteudo_so_com_espacos_e_recusado)
+SPEC-S1-US31102-CA32125 / V02. ... ok
+test_conteudo_vazio_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_conteudo_vazio_e_recusado)
+SPEC-S1-US31102-CA32125 / V01. ... ok
+test_resposta_ao_mesmo_post_e_valida (apps.social.tests.unit.test_forms.SocialUnitTests.test_resposta_ao_mesmo_post_e_valida) ... ok
+test_resposta_nao_pode_apontar_para_outro_post (apps.social.tests.unit.test_forms.SocialUnitTests.test_resposta_nao_pode_apontar_para_outro_post) ... ok
+test_titulo_150_e_conteudo_1000_sao_aceitos (apps.social.tests.unit.test_forms.SocialUnitTests.test_titulo_150_e_conteudo_1000_sao_aceitos)
+SPEC-S1-US31102-limites-post / V01. ... ok
+test_titulo_com_151_caracteres_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_titulo_com_151_caracteres_e_recusado)
+SPEC-S1-US31102-limites-post / V02. ... ok
+test_titulo_so_com_espacos_e_recusado (apps.social.tests.unit.test_forms.SocialUnitTests.test_titulo_so_com_espacos_e_recusado)
+SPEC-S1-US31102-limites-post / V04. ... ok
+test_texto_do_post_junta_autor_e_titulo (apps.social.tests.unit.test_models.PostModelTests.test_texto_do_post_junta_autor_e_titulo) ... ok
+test_dados_da_pagina (apps.social.tests.unit.test_views.SocialHelperTests.test_dados_da_pagina) ... ok
+test_erro_de_permissao_em_html (apps.social.tests.unit.test_views.SocialHelperTests.test_erro_de_permissao_em_html) ... ok
+test_erro_de_permissao_em_json (apps.social.tests.unit.test_views.SocialHelperTests.test_erro_de_permissao_em_json) ... ok
+test_request_data_le_formulario_codificado_no_patch (apps.social.tests.unit.test_views.SocialHelperTests.test_request_data_le_formulario_codificado_no_patch) ... ok
+test_request_data_le_objeto_json (apps.social.tests.unit.test_views.SocialHelperTests.test_request_data_le_objeto_json) ... ok
+test_request_data_recusa_json_que_nao_e_objeto_ou_esta_malformado (apps.social.tests.unit.test_views.SocialHelperTests.test_request_data_recusa_json_que_nao_e_objeto_ou_esta_malformado) ... ok
+test_request_data_usa_o_formulario_no_post (apps.social.tests.unit.test_views.SocialHelperTests.test_request_data_usa_o_formulario_no_post) ... ok
+test_resumo_do_perfil_usa_username_quando_nao_ha_nome (apps.social.tests.unit.test_views.SocialHelperTests.test_resumo_do_perfil_usa_username_quando_nao_ha_nome) ... ok
+test_wants_json_pelo_accept_ou_pelo_corpo (apps.social.tests.unit.test_views.SocialHelperTests.test_wants_json_pelo_accept_ou_pelo_corpo) ... ok
+test_acoes_de_desativar_e_reativar_estao_registradas (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_acoes_de_desativar_e_reativar_estao_registradas) ... ok
+test_exclusao_fisica_nunca_e_permitida (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_exclusao_fisica_nunca_e_permitida) ... ok
+test_situacao_so_e_editavel_na_criacao (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_situacao_so_e_editavel_na_criacao) ... ok
+test_tipo_organizacao (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_tipo_organizacao) ... ok
+test_tipo_sem_perfil (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_tipo_sem_perfil) ... ok
+test_tipo_voluntario (apps.user.tests.unit.test_admin.UserAdminDisplayTests.test_tipo_voluntario) ... ok
+test_cnpj_consulta_formatos_numerico_e_mascarado (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_cnpj_consulta_formatos_numerico_e_mascarado) ... ok
+test_cnpj_existente_produz_erro_no_formulario (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_cnpj_existente_produz_erro_no_formulario) ... ok
+test_cpf_existente_produz_erro_no_formulario (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_cpf_existente_produz_erro_no_formulario) ... ok
+test_email_e_normalizado_antes_da_consulta (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_email_e_normalizado_antes_da_consulta) ... ok
+test_email_existente_produz_erro_no_formulario (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_email_existente_produz_erro_no_formulario) ... ok
+test_formularios_pedem_os_campos_do_cadastro (apps.user.tests.unit.test_forms.SignupFormUnitTests.test_formularios_pedem_os_campos_do_cadastro) ... ok
+test_anonimo_acessa_a_pagina (apps.user.tests.unit.test_mixins.AnonymousRequiredMixinTests.test_anonimo_acessa_a_pagina) ... ok
+test_autenticado_vai_para_o_destino_apos_login (apps.user.tests.unit.test_mixins.AnonymousRequiredMixinTests.test_autenticado_vai_para_o_destino_apos_login) ... ok
+test_destino_pode_ser_definido_pela_view (apps.user.tests.unit.test_mixins.AnonymousRequiredMixinTests.test_destino_pode_ser_definido_pela_view) ... ok
+test_login_e_feito_pelo_email (apps.user.tests.unit.test_models.UserModelTests.test_login_e_feito_pelo_email) ... ok
+test_texto_do_usuario_e_o_nome (apps.user.tests.unit.test_models.UserModelTests.test_texto_do_usuario_e_o_nome) ... ok
+test_usuario_com_perfil_de_organizacao_e_organizacao (apps.user.tests.unit.test_models.UserModelTests.test_usuario_com_perfil_de_organizacao_e_organizacao) ... ok
+test_usuario_sem_perfil_nao_e_organizacao (apps.user.tests.unit.test_models.UserModelTests.test_usuario_sem_perfil_nao_e_organizacao) ... ok
+test_voluntario_nao_e_organizacao (apps.user.tests.unit.test_models.UserModelTests.test_voluntario_nao_e_organizacao) ... ok
+test_texto_da_inscricao_junta_evento_e_voluntario (apps.volunteer.tests.unit.test_models.VolunteerModelTests.test_texto_da_inscricao_junta_evento_e_voluntario) ... ok
+test_texto_do_voluntario_e_o_nome_da_conta (apps.volunteer.tests.unit.test_models.VolunteerModelTests.test_texto_do_voluntario_e_o_nome_da_conta) ... ok
+test_permissao_aceita_usuario_com_perfil_voluntario (apps.volunteer.tests.unit.test_volunteer.VolunteerUnitTests.test_permissao_aceita_usuario_com_perfil_voluntario) ... ok
+test_permissao_recusa_usuario_sem_perfil_voluntario (apps.volunteer.tests.unit.test_volunteer.VolunteerUnitTests.test_permissao_recusa_usuario_sem_perfil_voluntario) ... ok
+test_presenca_depende_do_horario_registrado (apps.volunteer.tests.unit.test_volunteer.VolunteerUnitTests.test_presenca_depende_do_horario_registrado)
+TC-S2-US32680-CA32621: presença deriva de showed_up_at. ... ok
+
+======================================================================
+FAIL: test_cadastro_volunteer_V02 (apps.user.tests.unit.test_forms.CadastroFormTests.test_cadastro_volunteer_V02)
+SPEC-S1-US31140-validacoes-cadastro / V02
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\davi.bezerra\Documents\faculdade\voluntree\apps\user\tests\unit\test_forms.py", line 102, in check
+    self.assertFalse(form.is_valid())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 172 tests in 1.521s
+
+FAILED (failures=1)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
