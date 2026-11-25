@@ -214,7 +214,7 @@ class EventList(ListView):
         if search is None:
             return Q()
 
-        return Q(title__icontains=search) | Q(description__icontains=search)
+        return Q(title__unaccent__icontains=search) | Q(description__unaccent__icontains=search)
 
     def __get_open_filter(self):
         params = self.request.GET

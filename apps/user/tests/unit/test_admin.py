@@ -4,7 +4,7 @@ from django.contrib.admin.sites import AdminSite
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase, override_settings, tag
 
-from apps.core.tests import PASSWORD
+from apps.core.tests import PASSWORD, WithoutExampleDataMixin
 from apps.organization.models import Organization
 from apps.user.admin import ProfileTypeFilter, UserAdmin
 from apps.user.admin_forms import AdminUserChangeForm, AdminUserCreationForm
@@ -45,7 +45,7 @@ class UserAdminDisplayTests(SimpleTestCase):
 
 @tag("unit")
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class ProfileTypeFilterTests(TestCase):
+class ProfileTypeFilterTests(WithoutExampleDataMixin, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.clara = User.objects.create_user(username="clara", name="Clara", email="clara@example.com", password=PASSWORD)

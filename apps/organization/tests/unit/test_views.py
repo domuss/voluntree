@@ -8,7 +8,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.http import Http404
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings, tag
 
-from apps.core.tests import T0
+from apps.core.tests import T0, WithoutExampleDataMixin
 from apps.organization.mixins import OrganizationRequiredMixin
 from apps.organization.models import Event, Organization
 from apps.organization.views import EventDetails, EventList, EventVolunteerList, _get_event, _get_event_from_org
@@ -17,7 +17,7 @@ from apps.volunteer.models import Subscription, Volunteer
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class EventViewTestCase(TestCase):
+class EventViewTestCase(WithoutExampleDataMixin, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.casa = User.objects.create_user(username="casa", name="Casa Amiga", email="casa@example.com", password="x")

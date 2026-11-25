@@ -5,12 +5,13 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.tests import WithoutExampleDataMixin
 from apps.organization.models import Event
 from apps.user.models import User
 from apps.volunteer.models import EventInterest, Subscription, Volunteer
 
 
-class EventInterestTests(TestCase):
+class EventInterestTests(WithoutExampleDataMixin, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user(username='interesse', email='interesse@example.com', password='Senha-teste-2026', name='Mariana')
