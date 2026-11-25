@@ -1,5 +1,4 @@
 from django import forms
-from django.utils import timezone
 
 from apps.organization.models.event import Event
 from apps.volunteer.models.subscription import Subscription
@@ -62,7 +61,7 @@ class EventForm(forms.ModelForm):
     def clean_event_date(self):
         event_date = self.cleaned_data.get("event_date")
 
-        if event_date and timezone.now() > event_date:
+        if event_date and Event(event_date=event_date).has_started:
             raise forms.ValidationError("Data do evento deve ser no futuro")
 
         return event_date

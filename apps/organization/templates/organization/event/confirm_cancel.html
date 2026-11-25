@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load navigation %}
+
+{% block title %}Cancelar evento | Voluntree{% endblock %}
+{% block page_title %}Cancelamento de evento{% endblock %}
+
+{% block content %}
+<section class="mx-auto w-full max-w-2xl py-8">
+    {% if event.canceled %}
+    <h2 class="text-2xl font-semibold text-slate-950">Este evento já está cancelado</h2>
+    <p class="mt-3 break-words text-slate-600">{{ event.title }}</p>
+    <a href="{% back_url 'event:event_details' event.slug %}" data-back-link class="btn btn-tonal mt-6">Voltar</a>
+    {% else %}
+    <h2 class="break-words text-2xl font-semibold text-slate-950">Cancelar "{{ event.title }}"?</h2>
+    <p class="mt-3 text-sm leading-6 text-slate-600">O evento será marcado como cancelado e deixará de aceitar inscrições e credenciamentos. As inscrições e os credenciamentos existentes serão preservados para consulta.</p>
+    <dl class="mt-6 grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:grid-cols-2">
+        <div>
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Data</dt>
+            <dd class="mt-1 text-sm text-slate-900">{{ event.event_date|date:"d/m/Y H:i" }}</dd>
+        </div>
+        <div>
+            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Local</dt>
+            <dd class="mt-1 break-words text-sm text-slate-900">{{ event.local }}</dd>
+        </div>
+    </dl>
+    <form method="post" action="{% url 'event:cancel_event' event.slug %}" class="mt-8 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+        {% csrf_token %}
+        <a href="{% back_url 'event:event_details' event.slug %}" data-back-link class="btn btn-tonal">Voltar</a>
+        <button type="submit" class="btn bg-red-700 text-white hover:bg-red-800">Confirmar cancelamento</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

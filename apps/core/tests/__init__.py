@@ -37,6 +37,8 @@ class WithoutExampleDataMixin:
         super().setUpClass()
         # O TestCase já abriu sua transação: a limpeza é revertida ao final
         # da classe e não interfere nos testes específicos da migration.
+        extra = import_module("apps.core.migrations.0003_more_example_events")
+        extra.remove_extra_events(apps, SimpleNamespace(connection=connection))
         migration = import_module("apps.core.migrations.0002_example_data")
         migration.remove_examples(apps, SimpleNamespace(connection=connection))
 

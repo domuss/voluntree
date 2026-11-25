@@ -28,12 +28,15 @@ class Subscribe(VolunteerRequiredMixin, View):
                 volunteer=volunteer, event=event
             ).exists()
 
-            spots: int = Subscription.objects.filter(event=event).count()
-
             if is_subscribe:
                 messages.info(request, "Você já está escrito nesse evento!")
-            elif spots >= event.spots:
-                messages.error(request, "Não há mais vagas disponíveis!")
+            elif not event.is_active:
+                if event.canceled:
+                    messages.error(request, "Este evento está cancelado.")
+                elif event.has_started:
+                    messages.error(request, "As inscrições deste evento estão encerradas.")
+                else:
+                    messages.error(request, "Não há mais vagas disponíveis!")
             else:
                 Subscription.objects.create(event=event, volunteer=volunteer)
                 messages.success(request, "Inscrição realizada!")
@@ -80,6 +83,7 @@ class GenerateQRCode(VolunteerRequiredMixin, View):
             slug=event_slug,
             subscriptions__volunteer__user=request.user,
             check_in_activated=True,
+            canceled=False,
         )
 
         return render(

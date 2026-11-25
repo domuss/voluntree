@@ -86,12 +86,12 @@
                     const destination = getDestination(result.data);
                     if (destination) {
                         redirecting = true;
-                        setStatus('QR code lido. Abrindo a confirmação do check-in...');
+                        setStatus('QR code lido. Abrindo a confirmação do credenciamento...');
                         stopCamera();
                         window.location.assign(destination);
                         return;
                     }
-                    setStatus('Este QR code não contém uma URL válida deste site. Aponte para o QR code de check-in do voluntário.', true);
+                    setStatus('Este QR code não contém uma URL válida deste site. Aponte para o QR code de credenciamento do voluntário.', true);
                 }
             }
             timer = setTimeout(() => scanFrame(decode, session), 200);

@@ -193,7 +193,7 @@ class FeatureEventosTests(ScenarioMixin, TestCase):
         self.assertContains(confirmation, event.title)
         response = self.client.post(check_in_url, follow=True)
 
-        self.assertEqual(response.request["PATH_INFO"], reverse("event:checked_in", args=[event.slug]))
+        self.assertEqual(response.request["PATH_INFO"], reverse("event:event_attendance", args=[event.slug]))
         self.assertContains(response, "Usuário credenciado!")
         self.assertContains(response, "Credenciado")
         subscription = Subscription.objects.get(event=event, volunteer=self.clara.volunteer)
