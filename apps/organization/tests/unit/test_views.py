@@ -79,6 +79,8 @@ class EventAttendanceQueryTests(EventViewTestCase):
         self.assertContains(response, "data-avatar-seed=")
 
     def test_consulta_carrega_usuarios_sem_consultas_por_participante(self):
+        self.alfa.check_in_activated = True
+        self.alfa.save()
         Subscription.objects.create(volunteer=self.clara.volunteer, event=self.alfa, showed_up_at=T0)
         Subscription.objects.create(volunteer=self.joao.volunteer, event=self.alfa)
         # Carrega a organização da sessão antes de medir a consulta da listagem.
@@ -128,10 +130,11 @@ class EventListQueryTests(EventViewTestCase):
         self.assertEqual(self.titles(open="FALSE"), ["Charlie"])
         self.assertEqual(self.titles(open=""), ["Alfa", "Bravo", "Charlie"])
 
-    def test_evento_em_andamento_continua_aberto_ate_o_termino(self):
+    def test_evento_iniciado_nao_aceita_inscricoes_conforme_is_active(self):
         self.charlie.event_date = T0 - timedelta(hours=1)
         self.charlie.save()
-        self.assertEqual(self.titles(open="true"), ["Alfa", "Bravo", "Charlie"])
+        self.assertEqual(self.titles(open="true"), ["Alfa", "Bravo"])
+        self.assertEqual(self.titles(open="false"), ["Charlie"])
 
     def test_filtro_de_duracao_inclui_o_limite(self):
         self.assertEqual(self.titles(duration_gte=4), ["Alfa", "Bravo"])
@@ -159,6 +162,16 @@ class EventListQueryTests(EventViewTestCase):
 
 @tag("unit")
 class EventDetailsContextTests(EventViewTestCase):
+    def test_inscricao_e_credenciamento_sao_carregados_em_uma_unica_consulta(self):
+        Subscription.objects.create(event=self.alfa, volunteer=self.clara.volunteer, showed_up_at=T0)
+        self.clara.volunteer
+        getattr(self.clara, "organization", None)
+        # Evento e organizadores, inscrição atual e interesse: quatro consultas.
+        with self.assertNumQueries(4):
+            context = self.context(self.clara)
+            self.assertTrue(context["volunteer_subscription"].showed_up)
+            self.assertEqual(context["volunteer_subscription"].showed_up_at, T0)
+
     def context(self, user, event=None):
         view = EventDetails()
         view.setup(self.request(user=user), slug=(event or self.alfa).slug)
@@ -183,6 +196,8 @@ class EventDetailsContextTests(EventViewTestCase):
     def test_evento_futuro_nao_esta_encerrado_e_passado_esta(self):
         self.assertFalse(self.context(self.clara)["event_has_finished"])
         self.assertTrue(self.context(self.clara, self.charlie)["event_has_finished"])
+        self.assertTrue(self.context(self.clara)["event_is_active"])
+        self.assertFalse(self.context(self.clara, self.charlie)["event_is_active"])
 
     def test_organizadoras_vem_ordenadas_pelo_nome(self):
         self.alfa.organizers.add(self.other_org)

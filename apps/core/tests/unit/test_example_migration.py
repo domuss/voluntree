@@ -12,6 +12,7 @@ from localflavor.br.forms import BRCNPJField, BRCPFField
 
 
 migration = import_module("apps.core.migrations.0002_example_data")
+extra = import_module("apps.core.migrations.0003_more_example_events")
 
 
 @tag("unit")
@@ -22,6 +23,7 @@ class ExampleDataMigrationTests(TestCase):
             [("core", "0002_example_data")]
         ).apps
         self.editor = SimpleNamespace(connection=connection)
+        extra.remove_extra_events(self.apps, self.editor)
         migration.remove_examples(self.apps, self.editor)
 
     def model(self, app, name):

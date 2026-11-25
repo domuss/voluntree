@@ -49,6 +49,8 @@ class AttendanceHTML(HTMLParser):
 class EventAttendanceTests(ScenarioMixin, TestCase):
     def setUp(self):
         super().setUp()
+        self.event.check_in_activated = True
+        self.event.save()
         self.url = reverse("event:event_attendance", args=[self.event.slug])
         self.checked = Subscription.objects.create(
             event=self.event, volunteer=self.clara.volunteer, showed_up_at=T0
@@ -91,8 +93,7 @@ class EventAttendanceTests(ScenarioMixin, TestCase):
         self.assertNotContains(response, self.clara.volunteer.cpf)
         self.assertEqual(list(response.context["subscriptions"]), [self.checked, self.pending])
         self.assert_totals(response)
-        # A consulta não depende de estar habilitada a operação de check-in.
-        self.assertFalse(self.event.check_in_activated)
+        self.assertTrue(self.event.check_in_activated)
 
     def test_outra_organizacao_nao_acessa_url_direta_nem_alterando_evento(self):
         self.client.force_login(self.vizinha)
@@ -213,7 +214,7 @@ class EventAttendanceTests(ScenarioMixin, TestCase):
         self.assertNotContains(response, "Nenhum inscrito neste evento")
         self.assertEqual(response.context["paginator"].count, 0)
         self.assert_totals(response, 2, 2, 0)
-        empty = Event.objects.create(title="Evento sem inscritos", event_date=T0, local="Praça", description="Teste", spots=10, duration=1)
+        empty = Event.objects.create(title="Evento sem inscritos", event_date=T0, local="Praça", description="Teste", spots=10, duration=1, check_in_activated=True)
         empty.organizers.add(self.org)
         empty_url = reverse("event:event_attendance", args=[empty.slug])
         for attendance in ("all", "checked_in", "not_checked_in"):
@@ -310,3 +311,61 @@ class EventAttendanceTests(ScenarioMixin, TestCase):
             self.assertEqual(self.client.get(legacy_url).status_code, 403)
         self.client.logout()
         self.assertEqual(self.client.get(legacy_url).status_code, 302)
+
+    def test_sem_credenciamento_mostra_aviso_inscritos_e_linhas_neutras(self):
+        self.event.check_in_activated = False
+        self.event.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Participantes do evento")
+        self.assertContains(response, "Credenciamento não habilitado")
+        self.assertContains(response, "Inscritos")
+        self.assertContains(response, self.clara.name)
+        self.assertContains(response, self.joao.name)
+        self.assertContains(response, "Inscrição")
+        for markup in (
+            'name="attendance"', 'aria-label="Filtro de credenciamento"',
+            "Credenciados", "Não credenciado", "Aguardando credenciamento",
+            "border-red-400", "bg-red-50/60", "text-red-900",
+            'id="open-checkin-scanner"', '<dialog id="checkin-scanner"', "getUserMedia",
+        ):
+            self.assertNotContains(response, markup)
+        self.assertContains(response, "Exportar CSV")
+        self.assertContains(response, "Exportar Excel")
+        self.assertEqual(list(response.context["subscriptions"]), [self.checked, self.pending])
+
+    def test_sem_credenciamento_ignora_filtro_antigo_e_remove_da_paginacao(self):
+        self.event.check_in_activated = False
+        self.event.save()
+        self.add_participants(10, checked_in=False)
+        response = self.client.get(self.url, {
+            "attendance": "checked_in", "page": 2, "source": ["details", "management"],
+        })
+        self.assertEqual(response.context["attendance"], "all")
+        self.assertEqual(response.context["paginator"].count, 12)
+        self.assertEqual(len(response.context["subscriptions"]), 4)
+        html = AttendanceHTML(response)
+        pagination_links = [link for link in html.links if "page=" in link]
+        self.assertTrue(pagination_links)
+        for link in pagination_links:
+            query = parse_qs(urlsplit(link).query)
+            self.assertNotIn("attendance", query)
+            self.assertEqual(query["source"], ["details", "management"])
+        self.assertFalse(any(i.get("name") == "attendance" for i in html.inputs))
+        self.event.check_in_activated = True
+        self.event.save()
+        response = self.client.get(self.url, {"attendance": "checked_in"})
+        self.assertContains(response, 'name="attendance"')
+        self.assertEqual(list(response.context["subscriptions"]), [self.checked])
+
+    def test_sem_credenciamento_e_sem_inscritos_mantem_aviso_e_exportacoes(self):
+        self.event.check_in_activated = False
+        self.event.save()
+        self.event.subscriptions.all().delete()
+        response = self.client.get(self.url, {"attendance": "checked_in"})
+        self.assertContains(response, "Credenciamento não habilitado")
+        self.assertContains(response, "Nenhum inscrito neste evento")
+        self.assertContains(response, "conterão apenas o cabeçalho")
+        self.assertContains(response, "Exportar CSV")
+        self.assertContains(response, "Exportar Excel")
+        self.assertNotContains(response, "Nenhum participante para este filtro")
+        self.assertNotContains(response, 'name="attendance"')

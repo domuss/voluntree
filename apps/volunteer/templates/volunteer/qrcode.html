@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load navigation %}
 
 {% block title %}Meu QR code | Voluntree{% endblock %}
 {% block page_title %}Meu QR code{% endblock %}
@@ -23,7 +24,7 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
-        <a href="{% url 'volunteer:mySubscriptions' %}" class="btn btn-tonal">Voltar para minhas inscrições</a>
+        <a href="{% back_url 'volunteer:mySubscriptions' %}" data-back-link class="btn btn-tonal">Voltar</a>
         <button type="button" id="generate-qrcode" class="btn btn-filled disabled:cursor-wait disabled:opacity-50" disabled>Gerar novamente</button>
     </div>
 </div>

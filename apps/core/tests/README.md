@@ -42,6 +42,13 @@ O runner padrão do Django já executa os cinco apps juntos. As tags permitem es
 .venv/bin/python manage.py test apps --verbosity 2
 ```
 
+A navegação de retorno também tem testes JavaScript sem dependências externas.
+Com Node.js disponível, execute:
+
+```bash
+node apps/core/tests/js/navigation.test.cjs
+```
+
 Os comandos retornam código diferente de zero enquanto existirem falhas da aplicação registradas nos testes. Teste com falha não significa ausência de automação: significa que o resultado observado divergiu do esperado.
 
 ## Execução por app ou funcionalidade

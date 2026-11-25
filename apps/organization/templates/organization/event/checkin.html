@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load navigation %}
 
 {% block title %}Confirmar credenciamento | Voluntree{% endblock %}
 {% block page_title %}Confirmar credenciamento{% endblock %}
@@ -50,7 +51,7 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
-        <a href="{% url 'event:event_attendance' event_slug %}" class="btn btn-tonal">Voltar ao acompanhamento de presença</a>
+        <a href="{% back_url 'event:event_attendance' event_slug %}" data-back-link class="btn btn-tonal">Voltar</a>
         <button type="submit" class="btn btn-filled">Confirmar</button>
     </div>
 </form>

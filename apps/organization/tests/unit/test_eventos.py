@@ -1,7 +1,7 @@
 """Regras de evento com relógio e consulta ao banco isolados."""
 
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, tag
@@ -14,6 +14,30 @@ from apps.volunteer.models import Subscription
 
 @tag("unit")
 class EventUnitTests(SimpleTestCase):
+    def test_is_active_considera_data_vagas_e_cancelamento(self):
+        for event_date, remaining, canceled, expected in (
+            (T0 + timedelta(seconds=1), 1, False, True),
+            (T0, 1, False, False),
+            (T0 - timedelta(seconds=1), 1, False, False),
+            (None, 1, False, False),
+            (T0 + timedelta(days=1), 0, False, False),
+            (T0 + timedelta(days=1), -1, False, False),
+            (T0 + timedelta(days=1), 1, True, False),
+        ):
+            with self.subTest(event_date=event_date, remaining=remaining, canceled=canceled):
+                event = Event(event_date=event_date, canceled=canceled)
+                with patch("django.utils.timezone.now", return_value=T0), patch.object(
+                    Event, "remaining_spots", new_callable=PropertyMock, return_value=remaining
+                ):
+                    self.assertIs(event.is_active, expected)
+
+    def test_validacao_da_data_recusa_o_instante_atual(self):
+        form = EventForm()
+        form.cleaned_data = {"event_date": T0}
+        with patch("django.utils.timezone.now", return_value=T0):
+            with self.assertRaisesMessage(ValidationError, "futuro"):
+                form.clean_event_date()
+
     def test_vagas_restantes_descontam_inscricoes_do_evento(self):
         """SPEC-S1-US31124-CA31606 / V01: 10 vagas e 2 inscrições = 8."""
         event = Event(pk=73, spots=10)

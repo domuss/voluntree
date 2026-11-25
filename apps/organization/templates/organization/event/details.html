@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load navigation %}
 
 {% block title %}{{ object.title }} | Voluntree{% endblock %}
 {% block page_title %}Detalhes do evento{% endblock %}
@@ -7,9 +8,9 @@
 <article class="w-full">
     <header class="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-start lg:justify-between">
         <div class="flex min-w-0 items-start gap-3">
-            <a href="{% url 'core:home' %}"
+            <a href="{% back_url 'core:home' %}" data-back-link
                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-               aria-label="Voltar para eventos"
+               aria-label="Voltar à página anterior"
                title="Voltar">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m15 18-6-6 6-6"></path>
@@ -18,17 +19,21 @@
 
             <div class="min-w-0 space-y-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    {% if event_has_finished %}
-                    <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
-                        Encerrado
+                    {% if object.canceled %}
+                    <span class="inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-red-800">
+                        Cancelado
                     </span>
-                    {% else %}
+                    {% elif event_is_active %}
                     <span class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">
                         Inscrições abertas
                     </span>
+                    {% else %}
+                    <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                        Inscrições encerradas
+                    </span>
                     {% endif %}
 
-                    {% if available_spots <= 0 %}
+                    {% if available_spots <= 0 and not object.canceled %}
                     <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-800">
                         Sem vagas
                     </span>
@@ -64,7 +69,7 @@
                 <button type="submit" aria-pressed="{{ is_interested|yesno:'true,false' }}" class="btn btn-tonal">{% if is_interested %}Interesse marcado{% else %}Tenho interesse{% endif %}</button>
             </form>
             {% endif %}
-            {% if request.user.is_authenticated and request.user.volunteer and is_subscribe and object.check_in_activated %}
+            {% if request.user.is_authenticated and request.user.volunteer and is_subscribe and object.check_in_activated and not object.canceled %}
             <a href="{% url 'volunteer:qrcode' object.slug %}" class="btn btn-tonal gap-2">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="6" height="6" rx="1"></rect>
@@ -76,7 +81,7 @@
             </a>
             {% endif %}
 
-            {% if request.user.is_authenticated and request.user.volunteer and not event_has_finished %}
+            {% if request.user.is_authenticated and request.user.volunteer and not event_has_finished and not object.canceled %}
                 {% if is_subscribe %}
                 <form method="post" action="{% url 'volunteer:unsubscribe' object.slug %}"
                       onsubmit="return confirm('Cancelar sua inscrição neste evento?');">
@@ -91,7 +96,7 @@
                         Cancelar inscrição
                     </button>
                 </form>
-                {% elif available_spots > 0 %}
+                {% elif event_is_active %}
                 <form method="post" action="{% url 'volunteer:subscribe' object.slug %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-filled gap-2 shadow-sm">
@@ -123,6 +128,9 @@
                 </svg>
                 Acompanhamento de presença
             </a>
+            {% if not object.canceled %}
+            <a href="{% url 'event:cancel_event' object.slug %}" class="btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Cancelar evento</a>
+            {% endif %}
             <a href="{% url 'event:edit_event' object.slug %}"
                class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                aria-label="Editar evento"
@@ -147,6 +155,24 @@
             {% endif %}
         </div>
     </header>
+
+    {% if volunteer_subscription %}
+    <section class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-label="Seu credenciamento">
+        <div>
+            <h3 class="text-sm font-semibold text-slate-900">Seu credenciamento</h3>
+            {% if volunteer_subscription.showed_up %}
+            <p class="mt-1 text-sm text-slate-600">Confirmado em {{ volunteer_subscription.showed_up_at|date:"d/m/Y H:i" }}.</p>
+            {% elif object.check_in_activated %}
+            <p class="mt-1 text-sm text-slate-600">Sua inscrição está registrada. Você ainda não foi credenciado.</p>
+            {% else %}
+            <p class="mt-1 text-sm text-slate-600">Sua inscrição está registrada.</p>
+            {% endif %}
+        </div>
+        <span role="status" class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold {% if volunteer_subscription.showed_up %}bg-emerald-100 text-emerald-800{% else %}bg-slate-200 text-slate-700{% endif %}">
+            {% if volunteer_subscription.showed_up %}Credenciado{% elif object.check_in_activated %}Não credenciado{% else %}Credenciamento não habilitado{% endif %}
+        </span>
+    </section>
+    {% endif %}
 
     <section class="grid gap-x-8 gap-y-6 border-b border-slate-200 py-6 md:grid-cols-2 lg:grid-cols-4" aria-label="Informacoes do evento">
         <div>

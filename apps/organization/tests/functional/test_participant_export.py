@@ -139,6 +139,8 @@ class ParticipantExportTests(ScenarioMixin, TestCase):
                 self.assertEqual(len(rows), 22)
 
     def test_filtros_usam_mesma_consulta_e_fallback_da_listagem(self):
+        self.event.check_in_activated = True
+        self.event.save()
         self.add_participants(12, checked_in=True)
         for attendance in ("all", "checked_in", "not_checked_in", "invalido", ""):
             with self.subTest(attendance=attendance):
@@ -220,6 +222,8 @@ class ParticipantExportTests(ScenarioMixin, TestCase):
         self.assertIn([f"Voluntário #{volunteer.pk} (conta não vinculada)", "Não credenciado"], rows)
 
     def test_botao_envia_filtro_e_parametros_sem_pagina_e_preserva_tela(self):
+        self.event.check_in_activated = True
+        self.event.save()
         self.add_participants(10, checked_in=True)
         params = {
             "attendance": "checked_in", "page": 2,
@@ -240,6 +244,8 @@ class ParticipantExportTests(ScenarioMixin, TestCase):
         self.assertEqual(list(after.context["subscriptions"]), list(listing.context["subscriptions"]))
 
     def test_botao_disponivel_nos_estados_vazios_e_apenas_para_autorizados(self):
+        self.event.check_in_activated = True
+        self.event.save()
         self.pending.showed_up_at = T0
         self.pending.save()
         response = self.client.get(self.list_url, {"attendance": "not_checked_in"})
@@ -261,3 +267,22 @@ class ParticipantExportTests(ScenarioMixin, TestCase):
         self.rows(self.client.get(self.url))
         self.assertEqual(list(Subscription.objects.order_by("pk").values()), before)
         self.assertEqual(self.client.post(self.url).status_code, 405)
+
+    def test_sem_credenciamento_tela_omite_situacoes_mas_exportacao_preserva(self):
+        self.assertFalse(self.event.check_in_activated)
+        self.add_participants(10, checked_in=True)
+        listing = self.client.get(self.list_url, {
+            "attendance": "checked_in", "page": 2, "source": "details",
+        })
+        self.assertContains(listing, "Credenciamento não habilitado")
+        self.assertNotContains(listing, "Não credenciado")
+        self.assertNotContains(listing, 'name="attendance"')
+        self.assertEqual(listing.context["paginator"].count, 12)
+        links = [link for link in AttendanceHTML(listing).links if urlsplit(link).path == self.url]
+        self.assertEqual(len(links), 1)
+        self.assertEqual(parse_qs(urlsplit(links[0]).query), {"source": ["details"]})
+        rows = self.rows(self.client.get(links[0]))
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(rows[0], HEADER)
+        self.assertIn([self.clara.name, "Credenciado"], rows)
+        self.assertIn([self.joao.name, "Não credenciado"], rows)

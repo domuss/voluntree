@@ -1,21 +1,23 @@
 {% extends "base.html" %}
+{% load navigation %}
 
-{% block title %}Acompanhamento de presença — {{ event.title }} | Voluntree{% endblock %}
-{% block page_title %}Acompanhamento de presença{% endblock %}
+{% block title %}{% if event.check_in_activated %}Acompanhamento de presença{% else %}Participantes do evento{% endif %} — {{ event.title }} | Voluntree{% endblock %}
+{% block page_title %}{% if event.check_in_activated %}Acompanhamento de presença{% else %}Participantes do evento{% endif %}{% endblock %}
 
 {% block content %}
 <div class="flex min-h-0 flex-1 flex-col">
     <header class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div class="min-w-0">
             <h2 class="break-words text-2xl font-semibold text-slate-950">{{ event.title }}</h2>
-            <p class="mt-1 text-sm text-slate-500">Presença conforme o credenciamento dos participantes.</p>
+            <p class="mt-1 text-sm text-slate-500">{% if event.check_in_activated %}Presença conforme o credenciamento dos participantes.{% else %}Inscrições e participantes deste evento.{% endif %}</p>
+            {% if event.canceled %}<p class="mt-2 font-semibold text-red-700">Evento cancelado</p>{% endif %}
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{% url 'event:event_details' event.slug %}" class="btn btn-tonal">Voltar ao evento</a>
-            <a href="{% url 'event:export_participants' event.slug %}{% querystring page=None attendance=attendance %}" class="btn btn-tonal" download>Exportar CSV</a>
-            <a href="{% url 'event:export_participants_excel' event.slug %}{% querystring page=None attendance=attendance %}" class="btn btn-tonal" download>Exportar Excel</a>
-            {% if event.check_in_activated %}
+            <a href="{% back_url 'event:event_details' event.slug %}" data-back-link class="btn btn-tonal">Voltar</a>
+            <a href="{% url 'event:export_participants' event.slug %}{% querystring participant_query page=None %}" class="btn btn-tonal" download>Exportar CSV</a>
+            <a href="{% url 'event:export_participants_excel' event.slug %}{% querystring participant_query page=None %}" class="btn btn-tonal" download>Exportar Excel</a>
+            {% if event.check_in_activated and not event.canceled %}
             <button type="button" id="open-checkin-scanner" class="btn btn-filled gap-2" aria-haspopup="dialog" aria-controls="checkin-scanner">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m5 12 4 4L19 6"></path>
@@ -26,11 +28,22 @@
         </div>
     </header>
 
-    <dl class="mt-5 grid gap-4 sm:grid-cols-3" aria-label="Totais do evento">
+    {% if not event.check_in_activated %}
+    <section class="mt-5 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4" role="status" aria-label="Credenciamento não habilitado">
+        <svg class="mt-0.5 h-5 w-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7v1"></path></svg>
+        <div>
+            <h3 class="text-sm font-semibold text-slate-900">Credenciamento não habilitado</h3>
+            <p class="mt-1 text-sm leading-6 text-slate-600">Acompanhe as inscrições e os participantes nesta tela. A situação de credenciamento permanece disponível nos arquivos CSV e Excel.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <dl class="mt-5 grid gap-4 {% if event.check_in_activated %}sm:grid-cols-3{% else %}max-w-sm{% endif %}" aria-label="Totais do evento">
         <div class="rounded-xl border border-slate-200 bg-white p-4">
             <dt class="text-sm font-medium text-slate-500">Inscritos</dt>
             <dd class="mt-1 text-3xl font-semibold text-slate-950">{{ totals.registered }}</dd>
         </div>
+        {% if event.check_in_activated %}
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <dt class="text-sm font-medium text-emerald-800">Credenciados</dt>
             <dd class="mt-1 text-3xl font-semibold text-emerald-900">{{ totals.checked_in }}</dd>
@@ -39,7 +52,9 @@
             <dt class="text-sm font-medium text-slate-500">Não credenciados</dt>
             <dd class="mt-1 text-3xl font-semibold text-slate-950">{{ totals.not_checked_in }}</dd>
         </div>
+        {% endif %}
     </dl>
+    {% if event.check_in_activated %}
     <p class="mt-2 text-xs text-slate-500">Os indicadores representam todo o evento, independentemente do filtro ou da página.</p>
 
     <form method="get" action="{% url 'event:event_attendance' event.slug %}" class="mt-5 flex flex-wrap items-end gap-3" aria-label="Filtro de credenciamento">
@@ -62,6 +77,9 @@
         </div>
         <button type="submit" class="btn btn-filled">Filtrar</button>
     </form>
+    {% else %}
+    <p class="mt-2 text-xs text-slate-500">O total considera todas as inscrições do evento.</p>
+    {% endif %}
     <p class="mb-3 mt-4 text-sm text-slate-500" role="status">{{ paginator.count }} participante{{ paginator.count|pluralize }} na listagem</p>
     {% if not paginator.count %}
     <p class="mb-3 text-sm text-slate-500">As exportações estão disponíveis e conterão apenas o cabeçalho.</p>
@@ -72,19 +90,19 @@
         .checkin-list { container-type: inline-size; }
         .checkin-row { grid-template-columns: minmax(0, 1fr); }
         @container (min-width: 40rem) {
-            .checkin-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+            .checkin-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr){% if event.check_in_activated %} minmax(0, 1.3fr){% endif %}; align-items: center; }
         }
     </style>
     <ul class="checkin-list min-h-0 flex-1 divide-y divide-slate-200" aria-label="Inscritos no evento">
         {% for subscription in object_list %}
-        <li class="checkin-row grid min-w-0 gap-4 border-l-4 px-3 py-4 {% if subscription.showed_up %}border-transparent{% else %}border-red-400 bg-red-50/60{% endif %}">
+        <li class="checkin-row grid min-w-0 gap-4 border-l-4 px-3 py-4 {% if event.check_in_activated and not subscription.showed_up %}border-red-400 bg-red-50/60{% else %}border-transparent{% endif %}">
             <div class="flex min-w-0 items-center gap-3">
                 {% if subscription.volunteer.user %}
                 {% include "social/partials/avatar.html" with user=subscription.volunteer.user %}
                 {% endif %}
                 <div class="min-w-0">
                     {% if subscription.volunteer.user %}
-                    <a href="{% url 'user:profile' subscription.volunteer.user_id %}" class="block truncate text-sm font-semibold hover:underline {% if subscription.showed_up %}text-slate-900{% else %}text-red-900{% endif %}" title="{{ subscription.volunteer.user.name|default:subscription.volunteer.user.username }}">
+                    <a href="{% url 'user:profile' subscription.volunteer.user_id %}" class="block truncate text-sm font-semibold hover:underline {% if event.check_in_activated and not subscription.showed_up %}text-red-900{% else %}text-slate-900{% endif %}" title="{{ subscription.volunteer.user.name|default:subscription.volunteer.user.username }}">
                         {{ subscription.volunteer.user.name|default:subscription.volunteer.user.username|default:"Voluntário sem nome" }}
                     </a>
                     <p class="mt-0.5 truncate text-sm text-slate-500" title="{{ subscription.volunteer.user.email }}">
@@ -101,6 +119,7 @@
                 <p class="mt-1 text-sm text-slate-700">{{ subscription.created_at|date:"d/m/Y H:i" }}</p>
             </div>
 
+            {% if event.check_in_activated %}
             <div class="min-w-0">
                 {% if subscription.showed_up %}
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
@@ -113,6 +132,7 @@
                 <p class="mt-1 text-xs font-medium text-red-700">Aguardando credenciamento</p>
                 {% endif %}
             </div>
+            {% endif %}
         </li>
         {% endfor %}
     </ul>
@@ -138,8 +158,8 @@
 
         <div class="flex shrink-0 flex-nowrap items-center gap-1">
             {% if page_obj.has_previous %}
-            <a href="{% querystring page=1 %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a primeira página" title="Primeira página"><span aria-hidden="true">&laquo;</span></a>
-            <a href="{% querystring page=page_obj.previous_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a página anterior" title="Página anterior"><span aria-hidden="true">&lsaquo;</span></a>
+            <a href="{% querystring participant_query page=1 %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a primeira página" title="Primeira página"><span aria-hidden="true">&laquo;</span></a>
+            <a href="{% querystring participant_query page=page_obj.previous_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a página anterior" title="Página anterior"><span aria-hidden="true">&lsaquo;</span></a>
             {% endif %}
 
             <span class="pagination-compact h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 text-sm font-semibold text-slate-700" aria-current="page" aria-label="Página {{ page_obj.number }}, atual">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
@@ -150,7 +170,7 @@
                     {% if number == page_obj.number %}
                     <span class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white" aria-current="page" aria-label="Página {{ number }}, atual">{{ number }}</span>
                     {% else %}
-                    <a href="{% querystring page=number %}" class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" aria-label="Ir para a página {{ number }}">{{ number }}</a>
+                    <a href="{% querystring participant_query page=number %}" class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700" aria-label="Ir para a página {{ number }}">{{ number }}</a>
                     {% endif %}
                 {% elif number == 4 or number == next_gap %}
                 <span class="px-1 text-slate-400" aria-hidden="true">&hellip;</span>
@@ -160,13 +180,13 @@
             </div>
 
             {% if page_obj.has_next %}
-            <a href="{% querystring page=page_obj.next_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a próxima página" title="Próxima página"><span aria-hidden="true">&rsaquo;</span></a>
-            <a href="{% querystring page=paginator.num_pages %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a última página" title="Última página"><span aria-hidden="true">&raquo;</span></a>
+            <a href="{% querystring participant_query page=page_obj.next_page_number %}" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a próxima página" title="Próxima página"><span aria-hidden="true">&rsaquo;</span></a>
+            <a href="{% querystring participant_query page=paginator.num_pages %}" class="pagination-edge inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700" aria-label="Ir para a última página" title="Última página"><span aria-hidden="true">&raquo;</span></a>
             {% endif %}
         </div>
 
         <form method="get" class="flex shrink-0 flex-nowrap items-center gap-2" aria-label="Selecionar página">
-            {% for key, values in request.GET.lists %}
+            {% for key, values in participant_query.lists %}
                 {% if key != 'page' %}
                     {% for value in values %}
                     <input type="hidden" name="{{ key }}" value="{{ value }}">
@@ -201,7 +221,7 @@
 {% endblock %}
 
 {% block page_scripts %}
-{% if event.check_in_activated %}
+{% if event.check_in_activated and not event.canceled %}
 {% include "organization/event/partials/checkin_scanner.html" %}
 {% include "organization/event/partials/checkin_scanner_script.html" %}
 {% endif %}
