@@ -11,7 +11,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase, override_setti
 from apps.core.tests import T0, WithoutExampleDataMixin
 from apps.organization.mixins import OrganizationRequiredMixin
 from apps.organization.models import Event, Organization
-from apps.organization.views import EventAttendanceList, EventDetails, EventList, EventVolunteerList, _get_event, _get_event_from_org
+from apps.organization.views import EventAttendanceList, EventDetails, EventList, EventParticipantsExport, EventVolunteerList, _get_event, _get_event_from_org
 from apps.user.models import User
 from apps.volunteer.models import Subscription, Volunteer
 
@@ -51,6 +51,19 @@ class EventViewTestCase(WithoutExampleDataMixin, TestCase):
 
 @tag("unit")
 class EventAttendanceQueryTests(EventViewTestCase):
+    def test_exportacao_consulta_evento_e_participantes_sem_totais_ou_paginacao(self):
+        Subscription.objects.create(volunteer=self.clara.volunteer, event=self.alfa, showed_up_at=T0)
+        Subscription.objects.create(volunteer=self.joao.volunteer, event=self.alfa)
+        self.casa.organization
+        for export_format in ("csv", "xlsx"):
+            for attendance in ("all", "checked_in", "not_checked_in"):
+                with self.subTest(export_format=export_format, attendance=attendance), self.assertNumQueries(2):
+                    response = EventParticipantsExport.as_view(export_format=export_format)(
+                        self.request(user=self.casa, attendance=attendance, page="999"),
+                        slug=self.alfa.slug,
+                    )
+                    self.assertEqual(response.status_code, 200)
+
     def test_template_com_avatares_nao_consulta_organizacao_por_participante(self):
         Subscription.objects.create(volunteer=self.clara.volunteer, event=self.alfa)
         Subscription.objects.create(volunteer=self.joao.volunteer, event=self.alfa)

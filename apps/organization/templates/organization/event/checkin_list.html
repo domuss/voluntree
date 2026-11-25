@@ -13,6 +13,8 @@
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="{% url 'event:event_details' event.slug %}" class="btn btn-tonal">Voltar ao evento</a>
+            <a href="{% url 'event:export_participants' event.slug %}{% querystring page=None attendance=attendance %}" class="btn btn-tonal" download>Exportar CSV</a>
+            <a href="{% url 'event:export_participants_excel' event.slug %}{% querystring page=None attendance=attendance %}" class="btn btn-tonal" download>Exportar Excel</a>
             {% if event.check_in_activated %}
             <button type="button" id="open-checkin-scanner" class="btn btn-filled gap-2" aria-haspopup="dialog" aria-controls="checkin-scanner">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -61,6 +63,9 @@
         <button type="submit" class="btn btn-filled">Filtrar</button>
     </form>
     <p class="mb-3 mt-4 text-sm text-slate-500" role="status">{{ paginator.count }} participante{{ paginator.count|pluralize }} na listagem</p>
+    {% if not paginator.count %}
+    <p class="mb-3 text-sm text-slate-500">As exportações estão disponíveis e conterão apenas o cabeçalho.</p>
+    {% endif %}
 
     {% if object_list %}
     <style>

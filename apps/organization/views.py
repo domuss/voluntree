@@ -17,6 +17,7 @@ from django.views.generic.edit import DeleteView, UpdateView
 from django.views.generic.list import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
+from apps.organization.exports import participants_csv, participants_xlsx
 from apps.organization.forms import CheckInForm, EventForm
 from apps.organization.mixins import OrganizationRequiredMixin
 from apps.organization.models import organization
@@ -159,22 +160,13 @@ class EventVolunteerList(OrganizationRequiredMixin, ListView):
         return context
 
 
-class EventAttendanceList(OrganizationRequiredMixin, ListView):
-    template_name = "organization/event/checkin_list.html"
-    context_object_name = "subscriptions"
-    paginate_by = 8
-
+class EventParticipantsMixin:
     def get_queryset(self):
         self.event = _get_event_from_org(
             self.request.user.organization, self.kwargs["slug"]
         )
-        subscriptions = Subscription.objects.filter(event=self.event)
-        # Totais do evento inteiro, calculados antes do filtro e da paginação.
-        self.totals = subscriptions.aggregate(
-            registered=Count("pk"),
-            checked_in=Count("pk", filter=Q(showed_up_at__isnull=False)),
-            not_checked_in=Count("pk", filter=Q(showed_up_at__isnull=True)),
-        )
+        self.subscriptions = Subscription.objects.filter(event=self.event)
+        subscriptions = self.subscriptions
         self.attendance = self.request.GET.get("attendance", "all")
         if self.attendance not in {"all", "checked_in", "not_checked_in"}:
             self.attendance = "all"
@@ -186,12 +178,33 @@ class EventAttendanceList(OrganizationRequiredMixin, ListView):
             "volunteer__user__name", "pk"
         )
 
+
+class EventAttendanceList(EventParticipantsMixin, OrganizationRequiredMixin, ListView):
+    template_name = "organization/event/checkin_list.html"
+    context_object_name = "subscriptions"
+    paginate_by = 8
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # A consulta base preserva os totais globais, sem filtro ou paginação.
+        totals = self.subscriptions.aggregate(
+            registered=Count("pk"),
+            checked_in=Count("pk", filter=Q(showed_up_at__isnull=False)),
+            not_checked_in=Count("pk", filter=Q(showed_up_at__isnull=True)),
+        )
         context.update(
-            event=self.event, totals=self.totals, attendance=self.attendance
+            event=self.event, totals=totals, attendance=self.attendance
         )
         return context
+
+
+class EventParticipantsExport(EventParticipantsMixin, OrganizationRequiredMixin, View):
+    export_format = "csv"
+
+    def get(self, request, *args, **kwargs):
+        subscriptions = self.get_queryset()
+        export = participants_xlsx if self.export_format == "xlsx" else participants_csv
+        return export(self.event, subscriptions.iterator(chunk_size=2000))
 
 
 class EventList(ListView):

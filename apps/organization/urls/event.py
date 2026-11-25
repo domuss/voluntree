@@ -12,6 +12,12 @@ urlpatterns = [
     path("<slug:slug>/details/", views.EventDetails.as_view(), name="event_details"),
     path("<slug:slug>/volunteers/", views.EventVolunteerList.as_view(), name="event_volunteers"),
     path("<slug:slug>/attendance/", views.EventAttendanceList.as_view(), name="event_attendance"),
+    path("<slug:slug>/attendance/export/", views.EventParticipantsExport.as_view(), name="export_participants"),
+    path(
+        "<slug:slug>/attendance/export/excel/",
+        views.EventParticipantsExport.as_view(export_format="xlsx"),
+        name="export_participants_excel",
+    ),
     path(
         "<slug:event_slug>/checked-in/",
         views.EventCheckInList.as_view(),
