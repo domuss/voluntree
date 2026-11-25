@@ -7,7 +7,7 @@ from django.db.models.deletion import ProtectedError
 from django.test import SimpleTestCase, TestCase, tag
 from django.urls import reverse
 
-from apps.core.tests import T0, ScenarioMixin, case
+from apps.core.tests import T0, ScenarioMixin, WithoutExampleDataMixin, case
 from apps.organization.models import Event, Organization
 from apps.user.models import User
 from apps.volunteer.models import Subscription
@@ -26,7 +26,7 @@ class EventModelTests(SimpleTestCase):
 
 
 @tag("unit")
-class EventSlugTests(TestCase):
+class EventSlugTests(WithoutExampleDataMixin, TestCase):
     def make(self, title, **values):
         return Event.objects.create(
             title=title, description="Limpeza", local="Praça", event_date=T0, spots=10, duration=2, **values,

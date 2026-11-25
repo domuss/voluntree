@@ -1,9 +1,13 @@
 """Massa e relógio comuns aos testes dos apps; nenhuma lógica da aplicação."""
 
 from datetime import datetime, timedelta
+from importlib import import_module
+from types import SimpleNamespace
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from django.apps import apps
+from django.db import connection
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -25,7 +29,19 @@ def case(identifier, variation="unica"):
     return decorate
 
 
-class ScenarioMixin:
+class WithoutExampleDataMixin:
+    """Isola as fixtures dos testes da carga de demonstração do deploy."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # O TestCase já abriu sua transação: a limpeza é revertida ao final
+        # da classe e não interfere nos testes específicos da migration.
+        migration = import_module("apps.core.migrations.0002_example_data")
+        migration.remove_examples(apps, SimpleNamespace(connection=connection))
+
+
+class ScenarioMixin(WithoutExampleDataMixin):
     password = PASSWORD
 
     def setUp(self):
