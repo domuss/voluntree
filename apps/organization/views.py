@@ -3,7 +3,7 @@ from typing import Any
 
 from django.contrib import messages
 from django.db import models
-from django.db.models import F, Q, ExpressionWrapper
+from django.db.models import Count, F, Q, ExpressionWrapper
 from django.db.models.functions import Cast
 from django.db.models import DurationField, IntegerField
 from django.http import HttpRequest, HttpResponse
@@ -159,6 +159,41 @@ class EventVolunteerList(OrganizationRequiredMixin, ListView):
         return context
 
 
+class EventAttendanceList(OrganizationRequiredMixin, ListView):
+    template_name = "organization/event/checkin_list.html"
+    context_object_name = "subscriptions"
+    paginate_by = 8
+
+    def get_queryset(self):
+        self.event = _get_event_from_org(
+            self.request.user.organization, self.kwargs["slug"]
+        )
+        subscriptions = Subscription.objects.filter(event=self.event)
+        # Totais do evento inteiro, calculados antes do filtro e da paginação.
+        self.totals = subscriptions.aggregate(
+            registered=Count("pk"),
+            checked_in=Count("pk", filter=Q(showed_up_at__isnull=False)),
+            not_checked_in=Count("pk", filter=Q(showed_up_at__isnull=True)),
+        )
+        self.attendance = self.request.GET.get("attendance", "all")
+        if self.attendance not in {"all", "checked_in", "not_checked_in"}:
+            self.attendance = "all"
+        if self.attendance != "all":
+            subscriptions = subscriptions.filter(
+                showed_up_at__isnull=self.attendance == "not_checked_in"
+            )
+        return subscriptions.select_related("volunteer__user__organization").order_by(
+            "volunteer__user__name", "pk"
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            event=self.event, totals=self.totals, attendance=self.attendance
+        )
+        return context
+
+
 class EventList(ListView):
     model = Event
     template_name = "organization/event/list.html"
@@ -268,23 +303,13 @@ class EventList(ListView):
         return {}
 
 
-class EventCheckInList(OrganizationRequiredMixin, ListView):
-    model = Subscription
-    template_name = "organization/event/checkin_list.html"
-    paginate_by = 8
-
-    def get_queryset(self):
-        event_slug = self.kwargs["event_slug"]
-        event = get_object_or_404(
-            Event,
-            slug=event_slug,
-            organizers__user=self.request.user,
-            check_in_activated=True,
-        )
-
-        return Subscription.objects.filter(event=event).order_by(
-            "volunteer__user__name", "-showed_up_at"
-        )
+class EventCheckInList(OrganizationRequiredMixin, View):
+    def get(self, request, event_slug):
+        event = _get_event_from_org(request.user.organization, event_slug)
+        url = reverse("event:event_attendance", args=[event.slug])
+        if request.GET:
+            url = f"{url}?{request.GET.urlencode()}"
+        return redirect(url)
 
 
 class EventCheckIn(OrganizationRequiredMixin, UpdateView):
@@ -296,13 +321,13 @@ class EventCheckIn(OrganizationRequiredMixin, UpdateView):
 
         if self.object.showed_up_at != None:
             messages.info(self.request, "Usuário já credenciado!")
-            return redirect("event:checked_in", event_slug=self.kwargs["event_slug"])
+            return redirect("event:event_attendance", slug=self.kwargs["event_slug"])
 
         return super().get(request, *args, **kwargs)
 
     def get_success_url(self) -> str:
         messages.info(self.request, "Usuário credenciado!")
-        return reverse("event:checked_in", args=[self.kwargs["event_slug"]])
+        return reverse("event:event_attendance", args=[self.kwargs["event_slug"]])
 
     def form_valid(self, form):
         form.instance.showed_up_at = timezone.now()

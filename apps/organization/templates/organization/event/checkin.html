@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Confirmar check-in | Voluntree{% endblock %}
-{% block page_title %}Confirmar check-in{% endblock %}
+{% block title %}Confirmar credenciamento | Voluntree{% endblock %}
+{% block page_title %}Confirmar credenciamento{% endblock %}
 
 {% block content %}
 {% firstof object.event.slug event.slug view.kwargs.event_slug as event_slug %}
@@ -50,7 +50,7 @@
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
-        <a href="{% url 'event:checked_in' event_slug %}" class="btn btn-tonal">Voltar para listagem</a>
+        <a href="{% url 'event:event_attendance' event_slug %}" class="btn btn-tonal">Voltar ao acompanhamento de presença</a>
         <button type="submit" class="btn btn-filled">Confirmar</button>
     </div>
 </form>
