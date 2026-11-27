@@ -42,10 +42,9 @@ def _get_event_from_org(
 
 
 class EventSave(OrganizationRequiredMixin, View):
-
     def get(self, request, slug: str | None = None):
         event = _get_event_from_org(request.user.organization, slug)
-        form = EventForm(instance=event)
+        form = EventForm(instance=event, curr_org=request.user.organization)
         page_title = f"{'Cadastro' if event is None else 'Alteração'} de evento"
 
         return render(
@@ -105,13 +104,16 @@ class EventDelete(OrganizationRequiredMixin, View):
 class EventCancel(OrganizationRequiredMixin, View):
     def get(self, request, slug):
         event = _get_event_from_org(request.user.organization, slug)
-        return render(request, "organization/event/confirm_cancel.html", {"event": event})
+        return render(
+            request, "organization/event/confirm_cancel.html", {"event": event}
+        )
 
     def post(self, request, slug):
         with transaction.atomic():
             event = get_object_or_404(
                 Event.objects.select_for_update(),
-                slug=slug, organizers=request.user.organization,
+                slug=slug,
+                organizers=request.user.organization,
             )
             if event.canceled:
                 messages.info(request, "Este evento já está cancelado.")
@@ -128,12 +130,17 @@ class EventDetails(DetailView):
 
     # o que carregar, evita de deixar lazy e fazer várias queries
     def get_queryset(self):
-        return super().get_queryset().with_participant_count().prefetch_related(
-            models.Prefetch(
-                "organizers",
-                queryset=Organization.objects.select_related("user").order_by(
-                    "user__name", "pk"
-                ),
+        return (
+            super()
+            .get_queryset()
+            .with_participant_count()
+            .prefetch_related(
+                models.Prefetch(
+                    "organizers",
+                    queryset=Organization.objects.select_related("user").order_by(
+                        "user__name", "pk"
+                    ),
+                )
             )
         )
 
@@ -145,11 +152,15 @@ class EventDetails(DetailView):
         volunteer = getattr(self.request.user, "volunteer", None)
         subscription = (
             Subscription.objects.filter(event=self.object, volunteer=volunteer).first()
-            if volunteer is not None else None
+            if volunteer is not None
+            else None
         )
         context["volunteer_subscription"] = subscription
         context["is_subscribe"] = subscription is not None
-        context["is_interested"] = volunteer is not None and self.object.interests.filter(volunteer=volunteer).exists()
+        context["is_interested"] = (
+            volunteer is not None
+            and self.object.interests.filter(volunteer=volunteer).exists()
+        )
         context["available_spots"] = self.object.remaining_spots
         context["event_is_active"] = self.object.is_active
         context["event_has_finished"] = self.object.has_started
@@ -169,9 +180,11 @@ class EventVolunteerList(OrganizationRequiredMixin, ListView):
         self.event = _get_event_from_org(
             self.request.user.organization, self.kwargs["slug"]
         )
-        return Volunteer.objects.filter(
-            subscriptions__event=self.event
-        ).select_related("user").order_by("user__name", "pk")
+        return (
+            Volunteer.objects.filter(subscriptions__event=self.event)
+            .select_related("user")
+            .order_by("user__name", "pk")
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -182,7 +195,11 @@ class EventVolunteerList(OrganizationRequiredMixin, ListView):
 class EventParticipantsMixin:
     def get_attendance_filter(self):
         attendance = self.request.GET.get("attendance", "all")
-        return attendance if attendance in {"all", "checked_in", "not_checked_in"} else "all"
+        return (
+            attendance
+            if attendance in {"all", "checked_in", "not_checked_in"}
+            else "all"
+        )
 
     def get_queryset(self):
         self.event = _get_event_from_org(
@@ -218,9 +235,7 @@ class EventAttendanceList(EventParticipantsMixin, OrganizationRequiredMixin, Lis
             checked_in=Count("pk", filter=Q(showed_up_at__isnull=False)),
             not_checked_in=Count("pk", filter=Q(showed_up_at__isnull=True)),
         )
-        context.update(
-            event=self.event, totals=totals, attendance=self.attendance
-        )
+        context.update(event=self.event, totals=totals, attendance=self.attendance)
         participant_query = self.request.GET.copy()
         if self.event.check_in_activated:
             participant_query["attendance"] = self.attendance
@@ -296,7 +311,9 @@ class EventList(ListView):
         if search is None:
             return Q()
 
-        return Q(title__unaccent__icontains=search) | Q(description__unaccent__icontains=search)
+        return Q(title__unaccent__icontains=search) | Q(
+            description__unaccent__icontains=search
+        )
 
     def __get_date_filter(self):
         params = self.request.GET

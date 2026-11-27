@@ -1,3 +1,4 @@
+from apps.organization.models import Organization
 from django import forms
 
 from apps.organization.models.event import Event
@@ -5,6 +6,15 @@ from apps.volunteer.models.subscription import Subscription
 
 
 class EventForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        self.curr_org = kwargs.pop("curr_org", None)
+        super().__init__(*args, **kwargs)
+
+        if self.curr_org:
+            self.fields["organizers"].queryset = Organization.objects.exclude(
+                pk=self.curr_org.pk
+            )
+
     event_date = forms.DateTimeField(
         input_formats=["%Y-%m-%dT%H:%M"],
         widget=forms.DateTimeInput(
