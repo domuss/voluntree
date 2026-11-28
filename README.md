@@ -137,6 +137,36 @@ continua separado da navegação entre páginas.
 
 ## Autenticação local e Google (django-allauth)
 
+### Arquivos estáticos no deploy
+
+O Dockerfile executa `collectstatic` durante o build. Isso reúne os arquivos dos
+apps em `staticfiles/`; o WhiteNoise, logo após `SecurityMiddleware`, entrega
+esses arquivos em `/static/` pelo mesmo processo do Gunicorn, inclusive com
+`DEBUG=False` e sem exigir login. O backend de armazenamento comprime CSS e
+JavaScript quando isso reduz o tamanho. Não é necessário um Nginx separado
+para esse deploy.
+
+Fora do Docker, instale as dependências e colete os arquivos antes de iniciar
+ou reiniciar o Gunicorn:
+
+```bash
+uv sync --locked
+uv run python manage.py collectstatic --noinput
+```
+
+Depois de publicar a imagem atualizada, confira os caminhos
+`/static/user/auth.css`, `/static/user/google-g.png` e
+`/static/user/signup-profile.js`. Eles devem retornar HTTP 200 com tipos CSS,
+PNG e JavaScript, respectivamente, mesmo sem uma sessão autenticada.
+`staticfiles/` é um artefato de build e está excluído do Git e do contexto do
+Docker; os arquivos originais em `apps/*/static/` continuam versionados.
+
+O teste `apps.core.tests.functional.test_staticfiles` coleta os arquivos numa
+pasta temporária e verifica entrega, compressão, cache, arquivos inexistentes
+e preservação da proteção das rotas privadas com `DEBUG=False`, sem banco.
+
+### Integração de contas
+
 Login, logout e cadastro usam os fluxos do django-allauth, com um único backend:
 `allauth.account.auth_backends.AuthenticationBackend`. Contas existentes mantêm
 senhas, perfis e permissões. O acesso com senha usa **e-mail**; o nome de usuário
