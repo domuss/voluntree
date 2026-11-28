@@ -1,4 +1,4 @@
-"""Lógica das views de evento chamada direto, com RequestFactory: sem URLs, middleware ou templates."""
+"""Lógica de views e mixins de organização testada diretamente."""
 
 from datetime import timedelta
 from types import SimpleNamespace
@@ -9,7 +9,7 @@ from django.http import Http404
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings, tag
 
 from apps.core.tests import T0, WithoutExampleDataMixin
-from apps.organization.mixins import OrganizationRequiredMixin
+from apps.organization.mixins import OrganizationRequiredMixin, OwnOrganizationProfileRequiredMixin
 from apps.organization.models import Event, Organization
 from apps.organization.views import EventAttendanceList, EventDetails, EventList, EventParticipantsExport, EventVolunteerList, _get_event, _get_event_from_org
 from apps.user.models import User
@@ -245,3 +245,27 @@ class OrganizationRequiredMixinTests(SimpleTestCase):
 
     def test_permissao_recusa_usuario_sem_perfil_organizacao(self):
         self.assertFalse(self.allowed(SimpleNamespace(volunteer=object())))
+
+
+@tag("unit")
+class OwnOrganizationProfileRequiredMixinTests(SimpleTestCase):
+    def allowed(self, user, profile_pk):
+        mixin = OwnOrganizationProfileRequiredMixin()
+        mixin.request = SimpleNamespace(user=user)
+        mixin.kwargs = {"pk": profile_pk}
+        return mixin.test_func()
+
+    def test_aceita_ong_dona_do_perfil(self):
+        user = SimpleNamespace(pk=10, organization=object())
+
+        self.assertTrue(self.allowed(user, profile_pk=10))
+
+    def test_recusa_ong_em_perfil_de_outra_conta(self):
+        user = SimpleNamespace(pk=10, organization=object())
+
+        self.assertFalse(self.allowed(user, profile_pk=20))
+
+    def test_recusa_conta_sem_ong_mesmo_no_proprio_perfil(self):
+        user = SimpleNamespace(pk=10, volunteer=object())
+
+        self.assertFalse(self.allowed(user, profile_pk=10))
