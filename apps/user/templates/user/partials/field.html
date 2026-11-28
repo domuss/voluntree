@@ -1,6 +1,7 @@
 {% with input_type=field.field.widget.input_type %}
 <div class="field{% if field.errors %} is-invalid{% endif %}{% if field.value and input_type != 'password' %} is-filled{% endif %}"
      data-field
+     {% if document_kind %}data-profile-document="{{ document_kind }}"{% endif %}
      {% if autocomplete %}data-autocomplete="{{ autocomplete }}"{% endif %}
      {% if mask %}data-mask="{{ mask }}"{% endif %}
      {% if match %}data-match="{{ match }}"{% endif %}>

@@ -1,13 +1,14 @@
 {% extends 'base_auth.html' %}
+{% load static %}
 {% block title %}Concluir cadastro | Voluntree{% endblock %}
 {% block content %}
 <h1 class="auth-title mt-6">Concluir cadastro</h1>
 <p class="auth-subtitle">Revise seu nome e complete os dados para usar o Voluntree.</p>
-<form method="post" class="mt-6 space-y-4" novalidate data-validate>
+<form method="post" class="mt-6 space-y-4" novalidate data-validate data-profile-signup>
     {% csrf_token %}
     {{ redirect_field }}
     {% include 'user/partials/form_errors.html' %}
-    {% for field in form %}{% include 'user/partials/field.html' with field=field %}{% endfor %}
+    {% include 'user/partials/signup_profile_fields.html' %}
     <p class="text-sm text-slate-600">Informe CPF para voluntário ou CNPJ para organização.</p>
     {% if form.email_conflict %}
     <p role="alert" class="text-sm text-red-700">Entre na conta existente e abra Contas conectadas para vincular este provedor.</p>
@@ -17,3 +18,4 @@
     <a href="{% url 'user:login' %}" class="btn btn-tonal">Cancelar</a>
 </form>
 {% endblock %}
+{% block page_scripts %}<script src="{% static 'user/signup-profile.js' %}" defer></script>{% endblock %}

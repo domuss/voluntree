@@ -1,0 +1,9 @@
+{% for field in form %}
+    {% if field.name == 'cpf' %}
+        {% include 'user/partials/field.html' with field=field document_kind='volunteer' %}
+    {% elif field.name == 'cnpj' %}
+        {% include 'user/partials/field.html' with field=field document_kind='organization' %}
+    {% else %}
+        {% include 'user/partials/field.html' with field=field %}
+    {% endif %}
+{% endfor %}
