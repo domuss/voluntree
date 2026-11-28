@@ -1,0 +1,16 @@
+{% extends 'base_auth.html' %}
+{% block title %}Criar conta | Voluntree{% endblock %}
+{% block content %}
+<h1 class="auth-title mt-6">Criar conta</h1>
+<p class="auth-subtitle">Escolha o tipo de conta e informe seus dados.</p>
+<form method="post" class="mt-6 space-y-4" novalidate data-validate>
+    {% csrf_token %}
+    {{ redirect_field }}
+    {% include 'user/partials/form_errors.html' %}
+    {% for field in form %}{% include 'user/partials/field.html' with field=field %}{% endfor %}
+    <p class="text-sm text-slate-600">Informe CPF para voluntário ou CNPJ para organização.</p>
+    <button type="submit" class="btn btn-filled">Criar conta</button>
+    <a href="{% url 'user:login' %}" class="btn btn-tonal">Fazer login</a>
+</form>
+{% include 'user/partials/providers.html' %}
+{% endblock %}

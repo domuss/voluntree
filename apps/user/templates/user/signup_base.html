@@ -9,6 +9,7 @@
 {% block content %}
 <form method="post" novalidate data-validate>
     {% csrf_token %}
+    {{ redirect_field }}
     <p data-step-status class="sr-only" aria-live="polite"></p>
 
     <section data-step class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
@@ -25,11 +26,11 @@
     <section data-step class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
         <div>
             <h2 class="auth-title">Como você vai entrar</h2>
-            <p class="auth-subtitle">{% block step2_text %}Seu e-mail e um nome de usuário para fazer login.{% endblock %}</p>
+            <p class="auth-subtitle">{% block step2_text %}Seu e-mail para entrar e um nome de usuário para o seu perfil.{% endblock %}</p>
         </div>
         <div class="mt-10 space-y-5 md:mt-0">
             {% include 'user/partials/field.html' with field=form.email label='E-mail' autocomplete='email' %}
-            {% include 'user/partials/field.html' with field=form.username label='Nome de usuário' autocomplete='username' help='Você vai usar esse nome para fazer login.' %}
+            {% include 'user/partials/field.html' with field=form.username label='Nome de usuário' autocomplete='username' help='Esse nome identifica seu perfil no Voluntree.' %}
         </div>
     </section>
 
@@ -52,4 +53,5 @@
         <button type="submit" class="btn btn-filled" data-step-next data-next-label="Próxima" data-submit-label="Criar conta">Criar conta</button>
     </div>
 </form>
+{% include 'user/partials/providers.html' %}
 {% endblock %}

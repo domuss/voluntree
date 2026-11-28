@@ -74,7 +74,7 @@
             position: relative;
         }
 
-        .field-box input {
+        .field-box :is(input, select, textarea) {
             display: block;
             width: 100%;
             height: 3.5rem;
@@ -88,11 +88,11 @@
             transition: border-color 150ms, box-shadow 150ms;
         }
 
-        .field-box input:hover {
+        .field-box :is(input, select, textarea):hover {
             border-color: #0f172a;
         }
 
-        .field-box input:focus {
+        .field-box :is(input, select, textarea):focus {
             border-color: #047857;
             box-shadow: inset 0 0 0 1px #047857;
         }
@@ -126,7 +126,7 @@
         }
 
         /* Sem JS o label fica sempre no topo; com JS ele repousa dentro do campo vazio. */
-        .js .field:not(.is-filled):not(:focus-within):not(:has(input:-webkit-autofill)) label {
+        .js .field:not(.is-filled):not(:focus-within):not(:has(select)):not(:has(input:-webkit-autofill)) label {
             top: 1.75rem;
             font-size: 1rem;
             line-height: 1.5rem;
@@ -136,12 +136,12 @@
             color: #047857;
         }
 
-        .field.is-invalid input,
-        .field.is-invalid input:hover {
+        .field.is-invalid :is(input, select, textarea),
+        .field.is-invalid :is(input, select, textarea):hover {
             border-color: #b91c1c;
         }
 
-        .field.is-invalid input:focus {
+        .field.is-invalid :is(input, select, textarea):focus {
             box-shadow: inset 0 0 0 1px #b91c1c;
         }
 
@@ -262,7 +262,7 @@
         };
 
         const fieldError = (field) => {
-            const input = field.querySelector('input');
+            const input = field.querySelector('input, select, textarea');
             const { mask, match } = field.dataset;
             if (input.validity.valueMissing) return 'Preencha este campo.';
             if (input.validity.typeMismatch) return 'Digite um e-mail válido, como nome@exemplo.com.';
@@ -274,7 +274,7 @@
         const setFieldError = (field, message) => {
             const output = field.querySelector('[data-field-message]');
             field.classList.toggle('is-invalid', Boolean(message));
-            field.querySelector('input').setAttribute('aria-invalid', String(Boolean(message)));
+            field.querySelector('input, select, textarea').setAttribute('aria-invalid', String(Boolean(message)));
             output.textContent = message || output.dataset.help;
         };
 
@@ -283,7 +283,7 @@
             scope.querySelectorAll('[data-field]').forEach((field) => {
                 const message = fieldError(field);
                 setFieldError(field, message);
-                if (message && !firstInvalid) firstInvalid = field.querySelector('input');
+                if (message && !firstInvalid) firstInvalid = field.querySelector('input, select, textarea');
             });
             firstInvalid?.focus();
             return !firstInvalid;
@@ -291,7 +291,7 @@
 
         // Os widgets vem prontos do Django; aqui so completamos autocomplete, mascara e acessibilidade.
         document.querySelectorAll('[data-field]').forEach((field) => {
-            const input = field.querySelector('input');
+            const input = field.querySelector('input, select, textarea');
             const { autocomplete, mask } = field.dataset;
             const syncFilled = () => field.classList.toggle('is-filled', input.value !== '');
 

@@ -30,7 +30,7 @@ class FeatureGeralTests(ScenarioMixin, TestCase):
         self.assertRedirects(self.client.get(destino), login)
         self.assertContains(self.client.get(login), f'value="{destino}"')
         response = self.client.post(
-            login, {"username": self.clara.email, "password": PASSWORD, "next": destino}, follow=True,
+            login, {"login": self.clara.email, "password": PASSWORD, "next": destino}, follow=True,
         )
 
         self.assertEqual(response.request["PATH_INFO"], destino)

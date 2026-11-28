@@ -1,0 +1,2 @@
+{% load allauth %}
+{% if attrs.href %}<a href="{{ attrs.href }}" class="btn btn-tonal">{% slot %}{% endslot %}</a>{% else %}<button type="{{ attrs.type|default:'button' }}" class="btn btn-filled"{% if attrs.name %} name="{{ attrs.name }}"{% endif %}{% if attrs.value %} value="{{ attrs.value }}"{% endif %}>{% slot %}{% endslot %}</button>{% endif %}

@@ -57,14 +57,14 @@ class FeatureContasTests(ScenarioMixin, TestCase):
     def test_feature_30665_acesso_ao_sistema_com_dados_pessoais_basicos(self):
         """Feature #30665 — Acesso ao sistema: senha errada é recusada, a correta abre a sessão."""
         page = self.client.get(reverse("user:login"))
-        self.assertContains(page, 'name="username"')
+        self.assertContains(page, 'name="login"')
         self.assertContains(page, 'name="password"')
 
-        wrong = self.client.post(reverse("user:login"), {"username": self.clara.email, "password": "senha errada"})
+        wrong = self.client.post(reverse("user:login"), {"login": self.clara.email, "password": "senha errada"})
         self.assertContains(wrong, wrong.context["form"].non_field_errors()[0])
         self.assertNotIn(SESSION_KEY, self.client.session)
 
-        response = self.client.post(reverse("user:login"), {"username": self.clara.email, "password": PASSWORD}, follow=True)
+        response = self.client.post(reverse("user:login"), {"login": self.clara.email, "password": PASSWORD}, follow=True)
 
         self.assertEqual(response.request["PATH_INFO"], reverse("event:list_events"))
         self.assertContains(response, self.clara.name)
