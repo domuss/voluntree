@@ -208,6 +208,8 @@ variáveis de ambiente, conforme a
   `.env.example`) e `DEFAULT_FROM_EMAIL` define o remetente. O padrão imprime
   mensagens no console, adequado para desenvolvimento. Nunca exponha códigos
   ou logs de e-mail publicamente.
+  Consulte o [guia de e-mail, confirmação e recuperação](docs/email-confirmacao-recuperacao.md)
+  para entender a diferença em relação ao OAuth, configurar SMTP e validar a entrega.
 - O admin exige login pelo allauth, via `secure_admin_login`, e mantém a
   restrição a usuários ativos com `is_staff`. As demais permissões do Django
   continuam sendo aplicadas.
