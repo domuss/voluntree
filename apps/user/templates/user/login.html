@@ -5,7 +5,7 @@
 {% block content %}
 <form method="post" novalidate data-validate>
     {% csrf_token %}
-    <input type="hidden" name="next" value="{{ next }}">
+    <input type="hidden" name="next" value="{{ redirect_field_value|default:'' }}">
 
     <div class="mt-6 md:grid md:grid-cols-2 md:gap-x-12">
         <div>
@@ -15,7 +15,7 @@
 
         <div class="mt-10 space-y-5 md:mt-0">
             {% include 'user/partials/form_errors.html' %}
-            {% include 'user/partials/field.html' with field=form.username label='Nome de usuário' autocomplete='username' %}
+            {% include 'user/partials/field.html' with field=form.login label='E-mail' autocomplete='email' %}
             {% include 'user/partials/field.html' with field=form.password label='Senha' autocomplete='current-password' %}
             {% include 'user/partials/show_password.html' %}
         </div>
@@ -36,10 +36,10 @@
                 </a>
                 
                 
-                <!-- <a href="{% url 'user:signup_organization' %}" role="menuitem" class="block px-4 py-2.5 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none">
+                <a href="{% url 'user:signup_organization' %}" role="menuitem" class="block px-4 py-2.5 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none">
                     <span class="block text-sm text-slate-900">Para minha organização</span>
                     <span class="block text-xs text-slate-600">Quero divulgar eventos da minha ONG</span>
-                </a> -->
+                </a>
 
 
             </div>
@@ -48,4 +48,5 @@
         <button type="submit" class="btn btn-filled">Entrar</button>
     </div>
 </form>
+{% include 'user/partials/providers.html' %}
 {% endblock %}

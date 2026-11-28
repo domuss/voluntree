@@ -3,7 +3,8 @@
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.test import SimpleTestCase, TestCase, tag
+from django.test import RequestFactory, SimpleTestCase, TestCase, tag
+from allauth.core import context
 
 from apps.core.tests import PASSWORD, ScenarioMixin, case
 from apps.organization.models import Organization
@@ -17,19 +18,16 @@ class SignupFormUnitTests(SimpleTestCase):
     def test_email_e_normalizado_antes_da_consulta(self):
         form = BaseSignUpForm()
         form.cleaned_data = {"email": "NOVO@EXAMPLE.COM"}
-        with patch.object(User.objects, "filter", autospec=True) as query:
-            query.return_value.exists.return_value = False
+        with patch.object(form, "validate_unique_email", return_value="novo@example.com") as validate:
             self.assertEqual(form.clean_email(), "novo@example.com")
-        query.assert_called_once_with(email__iexact="novo@example.com")
+        validate.assert_called_once_with("novo@example.com")
 
     def test_email_existente_produz_erro_no_formulario(self):
         form = BaseSignUpForm()
         form.cleaned_data = {"email": "CLARA@EXAMPLE.COM"}
-        with patch.object(User.objects, "filter", autospec=True) as query:
-            query.return_value.exists.return_value = True
-            with self.assertRaisesMessage(ValidationError, "e-mail já está em uso"):
+        with patch.object(form, "validate_unique_email", side_effect=ValidationError("E-mail em uso")):
+            with self.assertRaises(ValidationError):
                 form.clean_email()
-        query.assert_called_once_with(email__iexact="clara@example.com")
 
     def test_cnpj_consulta_formatos_numerico_e_mascarado(self):
         form = OrganizationSignUpForm()
@@ -54,7 +52,7 @@ class SignupFormUnitTests(SimpleTestCase):
             query.return_value.exists.return_value = True
             with self.assertRaisesMessage(ValidationError, "CPF já está cadastrado"):
                 form.clean_cpf()
-        query.assert_called_once_with(cpf="529.982.247-25")
+        query.assert_called_once_with(cpf__in=["52998224725", "529.982.247-25"])
 
     def test_formularios_pedem_os_campos_do_cadastro(self):
         common = ["name", "email", "username", "password1", "password2"]
@@ -66,10 +64,16 @@ class SignupFormUnitTests(SimpleTestCase):
 class CadastroFormTests(ScenarioMixin, TestCase):
     """Formulários completos e constraints com banco real, sem simular ORM."""
 
+    def save_form(self, form):
+        request = RequestFactory().get("/")
+        request.session = {}
+        with context.request_context(request):
+            return form.save(request)
+
     def test_cadastro_de_voluntario_cria_usuario_com_senha_em_hash_e_perfil(self):
         form = VolunteerSignUpForm(self.signup_data())
         self.assertTrue(form.is_valid(), form.errors)
-        user = form.save()
+        user = self.save_form(form)
         self.assertNotEqual(user.password, PASSWORD)
         self.assertTrue(user.check_password(PASSWORD))
         self.assertEqual(Volunteer.objects.get(user=user).cpf, "93541134780")
@@ -78,14 +82,14 @@ class CadastroFormTests(ScenarioMixin, TestCase):
     def test_cadastro_de_organizacao_grava_cnpj_formatado(self):
         form = OrganizationSignUpForm(self.signup_data("organization"))
         self.assertTrue(form.is_valid(), form.errors)
-        user = form.save()
+        user = self.save_form(form)
         self.assertEqual(Organization.objects.get(user=user).cnpj, "12.345.678/0001-95")
         self.assertFalse(Volunteer.objects.filter(user=user).exists())
 
     def test_email_e_gravado_em_minusculas(self):
         form = VolunteerSignUpForm(self.signup_data(email="Novo@Example.COM"))
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.save().email, "novo@example.com")
+        self.assertEqual(self.save_form(form).email, "novo@example.com")
 
 
 def signup_validation_test(kind, variation, overrides, field):
@@ -108,13 +112,13 @@ def signup_validation_test(kind, variation, overrides, field):
 volunteer_invalid = [
     ({"cpf": "11111111111"}, "cpf"), ({"cpf": "52998224725"}, "cpf"),
     ({"email": "CLARA@EXAMPLE.COM"}, "email"), ({"username": ""}, "username"),
-    ({"password2": "diferente"}, "password2"), ({"password1": "123", "password2": "123"}, "password2"),
+    ({"password2": "diferente"}, "password2"), ({"password1": "123", "password2": "123"}, "password1"),
     ({"name": ""}, "name"), ({"email": "sem-arroba"}, "email"),
 ]
 organization_invalid = [
     ({"cnpj": "11111111111111"}, "cnpj"), ({"cnpj": "11222333000181"}, "cnpj"),
     ({"email": "ONG@EXAMPLE.COM"}, "email"), ({"password2": "diferente"}, "password2"),
-    ({"username": ""}, "username"), ({"password1": "123", "password2": "123"}, "password2"),
+    ({"username": ""}, "username"), ({"password1": "123", "password2": "123"}, "password1"),
     ({"cnpj": "11.222.333/0001-81"}, "cnpj"), ({"cnpj": "11222333000181"}, "cnpj"),
 ]
 for kind, invalid in [("volunteer", volunteer_invalid), ("organization", organization_invalid)]:

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Contas conectadas | Voluntree{% endblock %}
+{% block page_title %}Contas conectadas{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-xl font-semibold">Contas conectadas</h2>
+    <p class="mt-2 text-sm text-slate-600">Conecte um provedor para entrar na sua conta. Alterações podem exigir nova autenticação.</p>
+    {% include 'user/partials/form_errors.html' %}
+    {% if form.account.errors %}<p role="alert" class="mt-4 text-sm text-red-700">{{ form.account.errors.0 }}</p>{% endif %}
+    {% for account in form.accounts %}
+    <form method="post" class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4">
+        {% csrf_token %}
+        <p>{{ account.get_provider.name }} · {{ account.get_provider_account }}</p>
+        <input type="hidden" name="account" value="{{ account.pk }}">
+        <button type="submit" class="btn btn-tonal">Desconectar</button>
+    </form>
+    {% empty %}<p role="status" class="mt-5 text-sm text-slate-600">Você ainda não tem contas conectadas.</p>{% endfor %}
+    {% include 'user/partials/providers.html' with process='connect' %}
+    <a href="{% url 'user:profile' request.user.pk %}" class="mt-6 block text-sm font-medium text-emerald-700">Ver meu perfil</a>
+</section>
+{% endblock %}

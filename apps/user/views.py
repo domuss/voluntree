@@ -2,54 +2,47 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from django.contrib.auth.views import login_not_required
-from django.utils.decorators import method_decorator
-from django.contrib.auth.views import LoginView, LogoutView
-from django.contrib.auth import login
-from django.db import transaction
+from allauth.account.views import LoginView, LogoutView, SignupView
 from .forms import VolunteerSignUpForm, OrganizationSignUpForm
 from .models import Follow, User
-from apps.volunteer.models import Volunteer
-from apps.organization.models import Organization
-from django.views.generic.edit import FormView
-from django.urls import reverse_lazy
-from .mixins import AnonymousRequiredMixin
 
 
-# @method_decorator(login_not_required, name="dispatch")
-@method_decorator(login_not_required, name="dispatch")
 class MyLoginView(LoginView):
     template_name = "user/login.html"
-    redirect_authenticated_user = True
 
 
 class MyLogoutView(LogoutView):
-    next_page = "user:login"
+    pass
 
 
-@method_decorator(login_not_required, name="dispatch")
-class VolunteerSignupView(AnonymousRequiredMixin, FormView):
+class ProfileSignupView(SignupView):
+    profile_kind = None
+
+    def get_form_class(self):
+        return self.form_class
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profile_kind"] = self.profile_kind
+        self.request.session["signup_profile_type"] = self.profile_kind
+        return context
+
+
+class VolunteerSignupView(ProfileSignupView):
     template_name = "user/signup_volunteer.html"
     form_class = VolunteerSignUpForm
-    success_url = reverse_lazy("core:home")
-
-    def form_valid(self, form):
-        user = form.save()
-        login(self.request, user)
-        return super().form_valid(form)
+    profile_kind = "volunteer"
 
 
-@method_decorator(login_not_required, name="dispatch")
-class OrganizationSignupView(AnonymousRequiredMixin, FormView):
+class OrganizationSignupView(ProfileSignupView):
     template_name = "user/signup_organization.html"
     form_class = OrganizationSignUpForm
-    success_url = reverse_lazy("core:home")
+    profile_kind = "organization"
 
     def form_valid(self, form):
-        user = form.save()
-        login(self.request, user)
+        response = super().form_valid(form)
         messages.success(self.request, "Organização cadastrada com sucesso!")
-        return super().form_valid(form)
+        return response
 
 
 @login_required

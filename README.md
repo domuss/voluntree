@@ -134,3 +134,112 @@ paginação. O navegador mantém a origem ao reabrir os mesmos detalhes após um
 ação, quando o armazenamento está disponível. Sem uma origem interna válida,
 o link usa o destino padrão daquela tela. O retorno entre etapas do cadastro
 continua separado da navegação entre páginas.
+
+## Autenticação local e Google (django-allauth)
+
+Login, logout e cadastro usam os fluxos do django-allauth, com um único backend:
+`allauth.account.auth_backends.AuthenticationBackend`. Contas existentes mantêm
+senhas, perfis e permissões. O acesso com senha usa **e-mail**; o nome de usuário
+continua identificando o perfil. As URLs `/user/login/`, `/user/logout/` e os
+cadastros de voluntário e organização continuam disponíveis. Sessões gravadas
+com o backend antigo exigirão novo login após a implantação.
+
+Instale as dependências e aplique as migrations do allauth antes de iniciar:
+
+```bash
+uv sync --locked
+uv run python manage.py migrate
+```
+
+Não há migrations novas dos modelos de domínio. Não é necessário instalar
+`django.contrib.sites` nem cadastrar um `SocialApp` no admin.
+
+### Habilitar Google
+
+1. No Google Cloud, crie/configure o aplicativo OAuth e a tela de consentimento.
+   Crie um cliente OAuth do tipo **Aplicativo da Web**.
+2. Cadastre a URI de retorno exata de cada ambiente:
+   - Desenvolvimento: `http://127.0.0.1:8000/accounts/google/login/callback/`.
+   - Produção: `https://SEU-DOMINIO/accounts/google/login/callback/`.
+   Se usar `localhost`, cadastre também esse endereço explicitamente. Confira
+   `ALLOWED_HOSTS`, HTTPS e os cookies seguros do ambiente. Em desenvolvimento
+   com HTTP, use `DEBUG=True`. Se houver proxy, a aplicação deve reconhecer o
+   esquema HTTPS encaminhado por um proxy confiável.
+3. Em modo de teste no Google, inclua os usuários autorizados na tela de
+   consentimento; publique o aplicativo quando estiver pronto para uso externo.
+4. Configure as variáveis no ambiente, sem versionar suas credenciais:
+
+   ```dotenv
+   GOOGLE_LOGIN_ENABLED=True
+   GOOGLE_CLIENT_ID=seu-client-id.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=seu-client-secret
+   ```
+
+Sem habilitação, o botão não aparece e as URLs diretas do Google retornam 404.
+Habilitação com credenciais incompletas impede a inicialização com mensagem
+clara. Não cadastre o mesmo cliente também em `SocialApp`: as duas fontes podem
+causar ambiguidade. A configuração do projeto usa `SOCIALACCOUNT_PROVIDERS` e
+variáveis de ambiente, conforme a
+[documentação de configuração de provedores](https://docs.allauth.org/en/latest/socialaccount/provider_configuration.html).
+
+### Cadastro, vinculação e validação manual
+
+- Na tela de login ou de cadastro, clique em **Continuar com Google**. A ação
+  usa POST com CSRF e o fluxo de redirecionamento OAuth com PKCE; não usa One Tap.
+- No primeiro acesso, revise o nome, escolha o perfil e preencha nome de usuário
+  e CPF ou CNPJ. A conta e seu perfil só são gravados após a validação completa,
+  em uma transação. Contas sociais são criadas sem senha utilizável.
+- O e-mail recebido do provedor fica somente para leitura no cadastro. Se o
+  provedor não retornar e-mail, o formulário exige um. O estado de verificação
+  retornado pelo provedor é preservado, sem marcar todos os e-mails como
+  verificados e sem alterar a política local de verificação.
+- Um e-mail já cadastrado não provoca associação automática. Entre na conta
+  existente e abra **Contas conectadas** no menu de perfil ou no próprio perfil.
+  Clique em **Conectar Google** e confirme a autenticação quando solicitada.
+- Conectar um provedor não altera nome, e-mail ou tipo de perfil da conta
+  existente. Uma identidade já vinculada a outro usuário não pode ser tomada.
+- Para remover um vínculo, use **Desconectar**. O último acesso não pode ser
+  removido se a conta não tiver senha. A reautenticação padrão dura cinco
+  minutos: contas com senha podem confirmá-la; contas sem senha usam código
+  para um e-mail verificado. É possível definir uma senha pelo fluxo padrão do
+  allauth em `/accounts/password/set/`.
+- Configure entrega de e-mail em produção para que os códigos de reautenticação
+  funcionem. `MAILERS` aceita JSON com a configuração do Django (exemplo em
+  `.env.example`) e `DEFAULT_FROM_EMAIL` define o remetente. O padrão imprime
+  mensagens no console, adequado para desenvolvimento. Nunca exponha códigos
+  ou logs de e-mail publicamente.
+- O admin exige login pelo allauth, via `secure_admin_login`, e mantém a
+  restrição a usuários ativos com `is_staff`. As demais permissões do Django
+  continuam sendo aplicadas.
+
+Para validar, crie uma conta de cada perfil, saia e entre novamente pelo
+Google, conecte um Google a uma conta local e confira os conflitos e a remoção
+do último vínculo. Verifique também cancelamento no Google, login com senha,
+retorno à página solicitada e bloqueio de usuários desativados. Não são
+armazenados tokens de acesso/atualização. Os campos legados `google_id` e
+`facebook_id` permanecem preservados e não são usados para autenticação.
+
+### Adicionar outro provedor
+
+Adicione o app de provedor oficial em `INSTALLED_APPS`, suas configurações em
+`SOCIALACCOUNT_PROVIDERS`, credenciais por ambiente e a URI de retorno exigida
+pelo provedor. Os botões usam o registro de provedores do allauth, e o formulário
+complementar e as regras de perfil são compartilhados. Não é necessário criar
+outro backend ou copiar o fluxo de cadastro. Revise os escopos e o tratamento
+de e-mail verificado específico do novo provedor. Provedores que não confirmam
+e-mail precisam de um e-mail verificado ou de senha para a reautenticação das
+operações de gerenciamento de vínculos.
+
+### Testes da integração
+
+Use um banco PostgreSQL de testes isolado. Os testes funcionais exercitam as
+URLs reais do allauth e simulam somente as respostas externas do Google:
+
+```bash
+uv run python manage.py test apps.user.tests apps.core.tests.functional.test_features --noinput
+node --test --test-isolation=none apps/core/tests/js/*.test.cjs
+```
+
+As credenciais dos testes são fictícias; eles não exigem cliente OAuth real nem
+acesso ao Google. A verificação manual do consentimento e do retorno em produção
+continua necessária após configurar as credenciais do ambiente.

@@ -1,0 +1,4 @@
+{% for field in attrs.form %}
+{% if field.is_hidden %}{{ field }}{% else %}{% include 'user/partials/field.html' with field=field %}{% endif %}
+{% endfor %}
+{% include 'user/partials/form_errors.html' with form=attrs.form %}

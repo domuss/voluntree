@@ -1,0 +1,7 @@
+{% extends 'base_auth.html' %}
+{% block title %}Acesso cancelado | Voluntree{% endblock %}
+{% block content %}
+<h1 class="auth-title mt-6">Acesso cancelado</h1>
+<p class="auth-subtitle">Você cancelou a autenticação com o provedor. Pode tentar novamente quando quiser.</p>
+<a href="{% url 'user:login' %}" class="btn btn-filled mt-6">Fazer login</a>
+{% endblock %}
