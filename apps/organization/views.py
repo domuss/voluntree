@@ -11,16 +11,20 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views import View
 from django.views.generic.detail import DetailView
-from django.views.generic.edit import DeleteView, UpdateView
+from django.views.generic.edit import DeleteView, FormView, UpdateView
 from django.views.generic.list import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
 from apps.organization.exports import participants_csv, participants_xlsx
-from apps.organization.forms import CheckInForm, EventForm
-from apps.organization.mixins import OrganizationRequiredMixin
+from apps.organization.forms import CheckInForm, EventForm, OrganizationPixForm
+from apps.organization.mixins import (
+    OrganizationRequiredMixin,
+    OwnOrganizationProfileRequiredMixin,
+)
 from apps.organization.models import organization
 from apps.organization.models.event import Event
 from apps.organization.models.organization import Organization
+from apps.organization.models.pix import OrganizationPix
 from apps.volunteer.models.subscription import Subscription
 from apps.volunteer.models.volunteer import Volunteer
 
@@ -403,3 +407,36 @@ class EventCheckIn(OrganizationRequiredMixin, UpdateView):
 
     def get_queryset(self):
         return Subscription.objects.filter(organizers__user=self.request.user)
+
+
+class OrganizationPixSave(OwnOrganizationProfileRequiredMixin, FormView):
+    form_class = OrganizationPixForm
+    template_name = "organization/pix/form.html"
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["instance"] = getattr(self.request.user.organization, "pix_donation", None)
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["has_pix"] = context["form"].instance.pk is not None
+        return context
+
+    def form_valid(self, form):
+        OrganizationPix.objects.update_or_create(
+            organization=self.request.user.organization, defaults=form.cleaned_data
+        )
+        messages.success(self.request, "Dados Pix salvos.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("user:profile", kwargs={"pk": self.request.user.pk})
+
+
+class OrganizationPixRemove(OwnOrganizationProfileRequiredMixin, View):
+    def post(self, request, pk):
+        OrganizationPix.objects.filter(organization=request.user.organization).delete()
+        messages.success(request, "Dados Pix removidos.")
+        return redirect("user:profile", pk=pk)
