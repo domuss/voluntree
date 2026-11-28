@@ -1,0 +1,14 @@
+{% load socialaccount static %}
+{% if providers %}
+<div class="mx-auto mt-8 w-full max-w-sm space-y-3 border-t border-slate-200 pt-6" aria-label="Acesso por provedor">
+    {% for provider in providers %}
+    <form method="post" action="{% provider_login_url provider process=process|default:'login' next=redirect_field_value %}">
+        {% csrf_token %}
+        <button type="submit" class="{% if provider.id == 'google' %}google-auth-button{% else %}btn btn-tonal w-full{% endif %}">
+            {% if provider.id == 'google' %}<img src="{% static 'user/google-g.png' %}" width="20" height="20" alt="" aria-hidden="true" class="google-auth-button__logo">{% endif %}
+            <span class="{% if provider.id == 'google' %}google-auth-button__label{% endif %}">{% if process == 'connect' %}Conectar{% else %}Continuar com{% endif %} {{ provider.name }}</span>
+        </button>
+    </form>
+    {% endfor %}
+</div>
+{% endif %}

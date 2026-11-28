@@ -75,6 +75,9 @@ class AllauthFlowsTests(ScenarioMixin, TestCase):
                 self.assertContains(page, "Continuar com Google")
                 self.assertContains(page, 'method="post"')
                 self.assertContains(page, reverse("google_login"))
+                self.assertContains(page, "google-auth-button")
+                self.assertContains(page, "user/google-g.png")
+                self.assertContains(page, "user/auth.css")
 
     def test_first_access_requires_signup_and_presets_name_and_profile(self):
         self.client.get(reverse("user:signup_organization"))
@@ -232,6 +235,41 @@ class AllauthFlowsTests(ScenarioMixin, TestCase):
         self.assertContains(response, "Você ainda não tem contas conectadas")
         self.assertNotContains(response, "Outra identidade")
         self.assertContains(self.client.get(reverse("user:profile", args=[self.clara.pk])), private)
+
+    def test_connected_google_is_hidden_only_from_connection_options(self):
+        self.login_local()
+        private = reverse("socialaccount_connections")
+        self.assertContains(self.client.get(private), "Conectar Google")
+        account = SocialAccount.objects.create(user=self.clara, provider="google", uid="owned")
+        page = self.client.get(private)
+        self.assertContains(page, "Desconectar")
+        self.assertNotContains(page, "Conectar Google")
+        self.assertNotContains(page, 'aria-label="Acesso por provedor"')
+        self.client.logout()
+        self.assertContains(self.client.get(reverse("user:login")), "Continuar com Google")
+        self.login_local()
+        self.client.post(reverse("account_reauthenticate"), {"password": PASSWORD})
+        self.client.post(private, {"account": account.pk})
+        self.assertContains(self.client.get(private), "Conectar Google")
+
+    def test_social_signup_profile_controls_preserve_selection_after_validation_error(self):
+        self.client.get(reverse("user:signup_organization"))
+        self.callback()
+        page = self.client.get(reverse("socialaccount_signup"))
+        self.assertContains(page, "data-profile-signup")
+        self.assertContains(page, 'data-profile-document="volunteer"')
+        self.assertContains(page, 'data-profile-document="organization"')
+        self.assertContains(page, "user/signup-profile.js")
+        data = self.social_data("organization")
+        data["cnpj"] = ""
+        response = self.client.post(reverse("socialaccount_signup"), data)
+        self.assertEqual(response.context["form"]["profile_type"].value(), "organization")
+        self.assertIn("cnpj", response.context["form"].errors)
+        data["cnpj"] = "12345678000195"
+        data["cpf"] = "93541134780"
+        response = self.client.post(reverse("socialaccount_signup"), data)
+        self.assertIn("cpf", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(email="novo@example.com").exists())
 
     def test_cannot_disconnect_another_user_account(self):
         account = SocialAccount.objects.create(user=self.joao, provider="google", uid="owned")

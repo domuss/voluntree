@@ -189,6 +189,9 @@ variáveis de ambiente, conforme a
 - No primeiro acesso, revise o nome, escolha o perfil e preencha nome de usuário
   e CPF ou CNPJ. A conta e seu perfil só são gravados após a validação completa,
   em uma transação. Contas sociais são criadas sem senha utilizável.
+  Ao escolher o perfil, a tela mostra somente CPF para voluntário ou CNPJ para
+  organização; o documento oculto fica desabilitado e não é enviado. Sem
+  JavaScript, os dois campos continuam disponíveis e a validação é feita no servidor.
 - O e-mail recebido do provedor fica somente para leitura no cadastro. Se o
   provedor não retornar e-mail, o formulário exige um. O estado de verificação
   retornado pelo provedor é preservado, sem marcar todos os e-mails como
@@ -196,6 +199,8 @@ variáveis de ambiente, conforme a
 - Um e-mail já cadastrado não provoca associação automática. Entre na conta
   existente e abra **Contas conectadas** no menu de perfil ou no próprio perfil.
   Clique em **Conectar Google** e confirme a autenticação quando solicitada.
+  A página oferece somente provedores ainda não vinculados à conta; depois de
+  desconectar, a opção volta a aparecer. O botão de login permanece disponível.
 - Conectar um provedor não altera nome, e-mail ou tipo de perfil da conta
   existente. Uma identidade já vinculada a outro usuário não pode ser tomada.
 - Para remover um vínculo, use **Desconectar**. O último acesso não pode ser
@@ -220,6 +225,13 @@ do último vínculo. Verifique também cancelamento no Google, login com senha,
 retorno à página solicitada e bloqueio de usuários desativados. Não são
 armazenados tokens de acesso/atualização. Os campos legados `google_id` e
 `facebook_id` permanecem preservados e não são usados para autenticação.
+
+### Botões de autenticação
+
+O botão Google usa um componente próprio com fundo branco, borda e ícone
+colorido, seguindo a [referência visual do Google](https://developers.google.com/identity/branding-guidelines).
+O [logotipo oficial](https://developers.google.com/static/identity/images/g-logo.png)
+é servido localmente em `apps/user/static/user/google-g.png`.
 
 ### Adicionar outro provedor
 

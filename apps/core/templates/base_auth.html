@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Voluntree{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'core/favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'user/auth.css' %}">
     <script>document.documentElement.classList.add('js');</script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style type="text/tailwindcss">
@@ -263,6 +264,7 @@
 
         const fieldError = (field) => {
             const input = field.querySelector('input, select, textarea');
+            if (input.disabled) return '';
             const { mask, match } = field.dataset;
             if (input.validity.valueMissing) return 'Preencha este campo.';
             if (input.validity.typeMismatch) return 'Digite um e-mail válido, como nome@exemplo.com.';
@@ -397,5 +399,6 @@
             });
         });
     </script>
+    {% block page_scripts %}{% endblock %}
 </body>
 </html>

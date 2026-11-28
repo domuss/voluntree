@@ -8,13 +8,13 @@ const template = readFileSync(resolve(__dirname, '../../templates/base_auth.html
 const scripts = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 const script = scripts.at(-1)[1];
 
-function setup({ value = '', required = true } = {}) {
+function setup({ value = '', required = true, disabled = false } = {}) {
     const listeners = {};
     const attributes = {};
     const classes = new Set();
     let focused = false;
     const control = {
-        value,
+        value, disabled,
         get validity() { return { valueMissing: required && this.value === '', typeMismatch: false }; },
         setAttribute(name, val) { attributes[name] = val; },
         addEventListener(name, fn) { listeners[name] = fn; },
@@ -75,4 +75,10 @@ test('perfil selecionado permite enviar o cadastro e configura a descrição do 
     assert.equal(page.submit().defaultPrevented, false);
     assert.equal(page.attributes['aria-describedby'], 'id_profile_type_support');
     assert.equal(page.classes.has('is-filled'), true);
+});
+
+test('campo desabilitado não bloqueia o envio nem recebe erro de obrigatório', () => {
+    const page = setup({ disabled: true });
+    assert.equal(page.submit().defaultPrevented, false);
+    assert.equal(page.attributes['aria-invalid'], 'false');
 });

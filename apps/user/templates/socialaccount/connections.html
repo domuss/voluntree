@@ -15,7 +15,7 @@
         <button type="submit" class="btn btn-tonal">Desconectar</button>
     </form>
     {% empty %}<p role="status" class="mt-5 text-sm text-slate-600">Você ainda não tem contas conectadas.</p>{% endfor %}
-    {% include 'user/partials/providers.html' with process='connect' %}
+    {% include 'user/partials/providers.html' with process='connect' connected_accounts=form.accounts %}
     <a href="{% url 'user:profile' request.user.pk %}" class="mt-6 block text-sm font-medium text-emerald-700">Ver meu perfil</a>
 </section>
 {% endblock %}

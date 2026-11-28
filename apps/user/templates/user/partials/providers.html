@@ -1,12 +1,9 @@
-{% load socialaccount %}
+{% load socialaccount social_accounts %}
 {% get_providers as providers %}
-{% if providers %}
-<div class="mt-8 space-y-3 border-t border-slate-200 pt-6" aria-label="Acesso por provedor">
-    {% for provider in providers %}
-    <form method="post" action="{% provider_login_url provider process=process|default:'login' next=redirect_field_value %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-tonal w-full">{% if process == 'connect' %}Conectar{% else %}Continuar com{% endif %} {{ provider.name }}</button>
-    </form>
-    {% endfor %}
-</div>
+{% if process == 'connect' %}
+    {% with providers|exclude_connected:connected_accounts as providers %}
+        {% include 'user/partials/provider_buttons.html' %}
+    {% endwith %}
+{% else %}
+    {% include 'user/partials/provider_buttons.html' %}
 {% endif %}
