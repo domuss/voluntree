@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.decorators.cache import never_cache
 
 from apps.organization.views import OrganizationPixRemove, OrganizationPixSave
 
@@ -14,7 +15,7 @@ from .views import (
 app_name = "user"
 
 urlpatterns = [
-    path("<int:pk>/", ProfileView.as_view(), name="profile"),
+    path("<int:pk>/", never_cache(ProfileView.as_view()), name="profile"),
     path("<int:pk>/follow/", follow_account, name="follow"),
     path("<int:pk>/pix/", OrganizationPixSave.as_view(), name="manage_pix"),
     path("<int:pk>/pix/remove/", OrganizationPixRemove.as_view(), name="remove_pix"),

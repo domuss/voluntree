@@ -35,8 +35,8 @@
             <dd class="mt-1">{{ request.user.date_joined|date:"d/m/Y" }}</dd>
         </div>
     </dl>
+    <a href="{% url 'social:user_posts' request.user.pk %}" class="mt-4 block text-sm font-semibold text-emerald-700 hover:underline">Ver minhas publicações</a>
     {% if request.user.is_organization and request.resolver_match.url_name != 'manage_pix' %}
     <a href="{% url 'user:manage_pix' request.user.pk %}" class="mt-4 block text-sm font-semibold text-emerald-700 hover:underline">Gerenciar dados Pix</a>
     {% endif %}
-    <a href="{% url 'social:user_posts' request.user.pk %}" class="mt-4 block text-sm font-semibold text-emerald-700 hover:underline">Ver minhas publicações</a>
 </div>

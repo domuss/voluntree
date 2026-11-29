@@ -1,19 +1,21 @@
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import LoginView, LogoutView, login_not_required
-from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
 from django.views.generic.detail import DetailView
-from django.views.generic.edit import FormView
-
-from .forms import OrganizationSignUpForm, VolunteerSignUpForm
-from .mixins import AnonymousRequiredMixin
+from django.views.decorators.http import require_POST
+from django.contrib.auth.views import login_not_required
+from django.utils.decorators import method_decorator
+from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth import login
+from django.db import transaction
+from .forms import VolunteerSignUpForm, OrganizationSignUpForm
 from .models import Follow, User
+from apps.volunteer.models import Volunteer
+from apps.organization.models import Organization
+from django.views.generic.edit import FormView
+from django.urls import reverse_lazy
+from .mixins import AnonymousRequiredMixin
 
 
 # @method_decorator(login_not_required, name="dispatch")
@@ -52,7 +54,6 @@ class OrganizationSignupView(AnonymousRequiredMixin, FormView):
         return super().form_valid(form)
 
 
-@method_decorator(never_cache, name="dispatch")
 class ProfileView(LoginRequiredMixin, DetailView):
     model = User
     template_name = "user/profile.html"
