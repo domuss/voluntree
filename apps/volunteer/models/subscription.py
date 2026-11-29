@@ -29,6 +29,10 @@ class Subscription(models.Model):
     def showed_up(self) -> bool:
         return self.showed_up_at is not None
 
+    @property
+    def can_generate_qr_code(self) -> bool:
+        return self.event.check_in_activated and not self.event.canceled
+
     def __str__(self):
         return f"{self.event} - {self.volunteer}"
 

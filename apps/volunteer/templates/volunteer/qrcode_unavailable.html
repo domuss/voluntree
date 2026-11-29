@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load navigation %}
+
+{% block title %}QR code indisponível | Voluntree{% endblock %}
+{% block page_title %}QR code indisponível{% endblock %}
+
+{% block content %}
+<section class="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <p role="alert" class="text-sm text-slate-700">Não foi possível carregar o QR code desta inscrição.</p>
+    <a href="{% back_url 'volunteer:mySubscriptions' %}" data-back-link class="btn btn-tonal mt-5">Voltar</a>
+</section>
+{% endblock %}

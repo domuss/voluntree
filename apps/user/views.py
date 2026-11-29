@@ -1,6 +1,8 @@
-from django.shortcuts import get_object_or_404, render, redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_POST
 from allauth.account.views import LoginView, LogoutView, SignupView
 from .forms import VolunteerSignUpForm, OrganizationSignUpForm
@@ -45,19 +47,32 @@ class OrganizationSignupView(ProfileSignupView):
         return response
 
 
-@login_required
-def profile(request, pk):
-    account = get_object_or_404(User, pk=pk, is_active=True)
-    return render(
-        request,
-        "user/profile.html",
-        {
-            "account": account,
-            "is_following": Follow.objects.filter(
-                follower=request.user, followed=account
-            ).exists(),
-        },
-    )
+class ProfileView(LoginRequiredMixin, DetailView):
+    model = User
+    template_name = "user/profile.html"
+    context_object_name = "account"
+
+    def get_queryset(self):
+        return (
+            super().get_queryset()
+            .filter(is_active=True)
+            .select_related("organization__pix_donation")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        organization = getattr(self.object, "organization", None)
+        donation = getattr(organization, "pix_donation", None)
+        context["is_following"] = Follow.objects.filter(
+            follower=self.request.user, followed=self.object
+        ).exists()
+        context["can_manage_pix"] = (
+            organization is not None and self.request.user.pk == self.object.pk
+        )
+        context["can_donate"] = donation is not None and donation.has_complete_data
+        if context["can_donate"] and self.request.GET.get("doar") == "1":
+            context["pix_donation"] = donation
+        return context
 
 
 @login_required

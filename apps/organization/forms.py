@@ -1,4 +1,4 @@
-from apps.organization.models import Organization
+from apps.organization.models import Organization, OrganizationPix
 from django import forms
 
 from apps.organization.models.event import Event
@@ -81,3 +81,19 @@ class CheckInForm(forms.ModelForm):
     class Meta:
         model = Subscription
         fields = []
+
+
+class OrganizationPixForm(forms.ModelForm):
+    key = forms.CharField(label="Chave Pix", max_length=255, strip=False)
+
+    class Meta:
+        model = OrganizationPix
+        fields = ("key", "beneficiary")
+
+    def clean_key(self):
+        key = self.cleaned_data["key"]
+        if not key.strip():
+            raise forms.ValidationError("Informe a chave Pix.")
+        if "\r" in key or "\n" in key:
+            raise forms.ValidationError("Informe a chave Pix em uma única linha.")
+        return key

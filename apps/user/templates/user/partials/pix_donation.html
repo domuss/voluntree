@@ -1,0 +1,20 @@
+<section id="dados-pix" tabindex="-1" aria-labelledby="dados-pix-title" class="mt-5 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+    <h3 id="dados-pix-title" class="text-base font-semibold text-slate-900">Dados para doação via Pix</h3>
+    <dl class="mt-3 space-y-3 text-sm">
+        <div>
+            <dt class="font-semibold text-slate-700">Chave Pix</dt>
+            <dd class="whitespace-pre-wrap break-all text-slate-900">{{ pix_donation.key }}</dd>
+        </div>
+        <div>
+            <dt class="font-semibold text-slate-700">Beneficiário</dt>
+            <dd class="whitespace-pre-wrap break-words text-slate-900">{{ pix_donation.beneficiary }}</dd>
+        </div>
+    </dl>
+    <div id="copia-pix" hidden>
+        <button type="button" id="copiar-chave-pix" class="btn btn-tonal mt-4 border border-emerald-200">Copiar chave</button>
+        <p id="status-copia-pix" class="mt-2 text-sm text-slate-800" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <p class="mt-4 text-sm text-slate-700">Escolha o valor e faça a transferência Pix no aplicativo do seu banco. Confira o beneficiário antes de confirmar.</p>
+    <p class="mt-2 text-sm text-slate-700">O Voluntree não verifica automaticamente a titularidade da chave nem confirma o recebimento da doação.</p>
+    {{ pix_donation.key|json_script:"chave-pix" }}
+</section>

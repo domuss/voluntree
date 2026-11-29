@@ -1,9 +1,9 @@
-"""EventForm validado diretamente, com banco de teste e relógio controlado."""
+"""Validação direta dos formulários de evento e Pix."""
 
-from django.test import TestCase, tag
+from django.test import SimpleTestCase, TestCase, tag
 
 from apps.core.tests import ScenarioMixin, case
-from apps.organization.forms import CheckInForm, EventForm
+from apps.organization.forms import CheckInForm, EventForm, OrganizationPixForm
 from apps.organization.models import Event
 
 
@@ -75,3 +75,48 @@ def check_in_flag_test(variation, enabled):
 
 for variation, enabled in [("V01", True), ("V02", False)]:
     setattr(EventFormTests, f"test_credenciamento_flag_{variation}", check_in_flag_test(variation, enabled))
+
+
+@tag("unit")
+class OrganizationPixFormTests(SimpleTestCase):
+    def test_chave_e_preservada_e_organizacao_do_envio_e_ignorada(self):
+        key = "  Doacoes+Pix@EXAMPLE.com  "
+        form = OrganizationPixForm({
+            "key": key, "beneficiary": "Casa Amiga", "organization": 42,
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data, {"key": key, "beneficiary": "Casa Amiga"})
+
+    def test_chave_e_beneficiario_exigem_conteudo(self):
+        for field in ("key", "beneficiary"):
+            for value in ("", " \t "):
+                with self.subTest(field=field, value=value):
+                    data = {"key": "contato@example.com", "beneficiary": "Casa Amiga"}
+                    data[field] = value
+                    form = OrganizationPixForm(data)
+
+                    self.assertFalse(form.is_valid())
+                    self.assertEqual(set(form.errors), {field})
+
+    def test_chave_recusa_quebras_de_linha(self):
+        for separator in ("\n", "\r", "\r\n"):
+            with self.subTest(separator=separator):
+                form = OrganizationPixForm({
+                    "key": f"contato{separator}@example.com", "beneficiary": "Casa Amiga",
+                })
+
+                self.assertFalse(form.is_valid())
+                self.assertIn("key", form.errors)
+
+    def test_limite_de_tamanho_e_aplicado_aos_dois_campos(self):
+        data = {"key": "a" * 255, "beneficiary": "b" * 255}
+        form = OrganizationPixForm(data)
+        self.assertTrue(form.is_valid(), form.errors)
+
+        for field, value in data.items():
+            with self.subTest(field=field):
+                form = OrganizationPixForm({**data, field: value + "x"})
+
+                self.assertFalse(form.is_valid())
+                self.assertTrue(form.has_error(field, "max_length"))

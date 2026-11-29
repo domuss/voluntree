@@ -1,4 +1,4 @@
-"""Modelos Event e Organization: regras do modelo e relações conferidas no banco de teste."""
+"""Regras dos modelos de organização, evento e Pix."""
 
 from datetime import timedelta
 
@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, TestCase, tag
 from django.urls import reverse
 
 from apps.core.tests import T0, ScenarioMixin, WithoutExampleDataMixin, case
-from apps.organization.models import Event, Organization
+from apps.organization.models import Event, Organization, OrganizationPix
 from apps.user.models import User
 from apps.volunteer.models import Subscription
 
@@ -94,3 +94,19 @@ def availability_test(variation, spots, expected):
 
 for variation, spots, expected in [("V01", 10, 8), ("V02", 2, 0)]:
     setattr(EventPersistenciaTests, f"test_disponibilidade_{variation}", availability_test(variation, spots, expected))
+
+
+@tag("unit")
+class OrganizationPixModelTests(SimpleTestCase):
+    def test_dados_completos_exigem_chave_e_beneficiario(self):
+        for key, beneficiary, expected in (
+            ("contato@example.com", "Casa Amiga", True),
+            ("", "Casa Amiga", False),
+            ("contato@example.com", "", False),
+            (" \t ", "Casa Amiga", False),
+            ("contato@example.com", " \t ", False),
+        ):
+            with self.subTest(key=key, beneficiary=beneficiary):
+                donation = OrganizationPix(key=key, beneficiary=beneficiary)
+
+                self.assertIs(donation.has_complete_data, expected)

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ account.name|default:account.username }} | Voluntree{% endblock %}
 {% block page_title %}Perfil da conta{% endblock %}
@@ -21,7 +22,26 @@
         </form>
         {% endif %}
     {% endif %}
+    {% if can_manage_pix or can_donate %}
+    <div class="mt-5 flex flex-wrap gap-2">
+        {% if can_manage_pix %}
+        <a href="{% url 'user:manage_pix' account.pk %}" class="btn btn-tonal">Gerenciar dados Pix</a>
+        {% endif %}
+        {% if can_donate %}
+        <a href="?doar=1#dados-pix" class="btn btn-filled">Doar</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if pix_donation %}
+        {% include "user/partials/pix_donation.html" %}
+    {% endif %}
     <a href="{% url 'social:user_posts' account.pk %}" class="mt-6 block text-sm font-medium text-emerald-700 hover:underline">Ver publicações</a>
     <a href="{% url 'social:feed' %}" class="mt-3 block text-sm font-medium text-emerald-700 hover:underline">Ir para o feed</a>
 </section>
+{% endblock %}
+
+{% block page_scripts %}
+    {% if pix_donation %}
+    <script src="{% static 'user/pix.js' %}" defer></script>
+    {% endif %}
 {% endblock %}

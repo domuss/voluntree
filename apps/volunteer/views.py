@@ -1,5 +1,7 @@
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic.list import ListView
 from django.http import HttpRequest, HttpResponseBadRequest, JsonResponse
 from django.http.response import Http404
@@ -76,23 +78,23 @@ class MySubscriptions(VolunteerRequiredMixin, ListView):
         ).select_related("event")
 
 
+@method_decorator(never_cache, name="dispatch")
 class GenerateQRCode(VolunteerRequiredMixin, View):
-    def get(self, request, event_slug: str | None = None):
-        event: Event = get_object_or_404(
-            Event,
-            slug=event_slug,
-            subscriptions__volunteer__user=request.user,
-            check_in_activated=True,
-            canceled=False,
-        )
+    def get(self, request, event_slug: str):
+        subscription = Subscription.objects.select_related("event").filter(
+            event__slug=event_slug, volunteer=request.user.volunteer
+        ).first()
+        if subscription is None or not subscription.can_generate_qr_code:
+            return render(request, "volunteer/qrcode_unavailable.html", status=404)
 
         return render(
             request,
             "volunteer/qrcode.html",
             {
                 "link": reverse(
-                    "event:check_in", args=[event.slug, request.user.volunteer.pk]
-                )
+                    "event:check_in", args=[subscription.event.slug, subscription.volunteer_id]
+                ),
+                "event_title": subscription.event.title,
             },
         )
 

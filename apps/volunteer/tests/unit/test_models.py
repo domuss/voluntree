@@ -25,6 +25,22 @@ class VolunteerModelTests(SimpleTestCase):
 
 
 @tag("unit")
+class SubscriptionQRCodeAvailabilityTests(SimpleTestCase):
+    def test_qr_code_exige_check_in_habilitado_e_evento_sem_cancelamento(self):
+        for check_in_activated, canceled, expected in (
+            (True, False, True),
+            (False, False, False),
+            (True, True, False),
+            (False, True, False),
+        ):
+            with self.subTest(check_in_activated=check_in_activated, canceled=canceled):
+                event = Event(check_in_activated=check_in_activated, canceled=canceled)
+                subscription = Subscription(event=event)
+
+                self.assertIs(subscription.can_generate_qr_code, expected)
+
+
+@tag("unit")
 class SubscriptionPersistenceTests(ScenarioMixin, TestCase):
     def subscribe(self, user=None, event=None):
         return Subscription.objects.create(volunteer=(user or self.clara).volunteer, event=event or self.event)
