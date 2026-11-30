@@ -1,0 +1,17 @@
+Found 9 test(s).
+Skipping setup of unused database(s): default.
+System check identified no issues (0 silenced).
+test_chave_e_beneficiario_exigem_conteudo (apps.organization.tests.unit.test_forms.OrganizationPixFormTests.test_chave_e_beneficiario_exigem_conteudo) ... ok
+test_chave_e_preservada_e_organizacao_do_envio_e_ignorada (apps.organization.tests.unit.test_forms.OrganizationPixFormTests.test_chave_e_preservada_e_organizacao_do_envio_e_ignorada) ... ok
+test_chave_recusa_quebras_de_linha (apps.organization.tests.unit.test_forms.OrganizationPixFormTests.test_chave_recusa_quebras_de_linha) ... ok
+test_limite_de_tamanho_e_aplicado_aos_dois_campos (apps.organization.tests.unit.test_forms.OrganizationPixFormTests.test_limite_de_tamanho_e_aplicado_aos_dois_campos) ... ok
+test_dados_completos_exigem_chave_e_beneficiario (apps.organization.tests.unit.test_models.OrganizationPixModelTests.test_dados_completos_exigem_chave_e_beneficiario) ... ok
+test_aceita_ong_dona_do_perfil (apps.organization.tests.unit.test_views.OwnOrganizationProfileRequiredMixinTests.test_aceita_ong_dona_do_perfil) ... ok
+test_recusa_conta_sem_ong_mesmo_no_proprio_perfil (apps.organization.tests.unit.test_views.OwnOrganizationProfileRequiredMixinTests.test_recusa_conta_sem_ong_mesmo_no_proprio_perfil) ... ok
+test_recusa_ong_em_perfil_de_outra_conta (apps.organization.tests.unit.test_views.OwnOrganizationProfileRequiredMixinTests.test_recusa_ong_em_perfil_de_outra_conta) ... ok
+test_qr_code_exige_check_in_habilitado_e_evento_sem_cancelamento (apps.volunteer.tests.unit.test_models.SubscriptionQRCodeAvailabilityTests.test_qr_code_exige_check_in_habilitado_e_evento_sem_cancelamento) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK

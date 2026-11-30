@@ -2,6 +2,10 @@
 
 Estrutura: `unit` e `functional` dentro dos cinco apps; o que é compartilhado fica em `core`.
 
+## Execução de 30/11/2026 — Sprint 3
+
+A entrega de Davi cobre doações via Pix para ONGs e acesso ao QR Code em Minhas inscrições. **21 testes Django passaram** no commit `9940135`: 9 unitários e 12 funcionais HTTP. A cobertura por critério e as verificações de navegador estão no [relatório da Sprint 3](sprint-3.md).
+
 ## Execução de 22/10/2026
 
 **Base:** `efe9a17` mais as alterações de testes desta entrega. A aplicação não foi alterada. **209 testes executados: 205 passaram e 4 falharam.**
@@ -74,6 +78,7 @@ Os testes anteriores foram migrados para seus apps e as fixtures desatualizadas 
 - [Um teste funcional por feature](features.md)
 - [Sprint 1, organizado por app](sprint-1.md)
 - [Sprint 2, organizado por app](sprint-2.md)
+- [Sprint 3, Pix e QR Code](sprint-3.md)
 - [Estrutura e comandos por app](../apps/core/tests/README.md)
 
 Os relatórios mostram o esperado, o observado, o teste e a linha do log. Todos os arquivos de `evidencias/` estão referenciados abaixo; as imagens também aparecem incorporadas nos respectivos relatórios.
@@ -82,6 +87,10 @@ Os relatórios mostram o esperado, o observado, o teste e a linha do log. Todos 
 
 | Arquivo | O que registra | Onde é utilizado |
 | --- | --- | --- |
+| [2026-11-30/unit.log](evidencias/2026-11-30/unit.log) | 9 testes unitários de Pix e QR Code | [Sprint 3](sprint-3.md#casos-e-evidências-unitárias) |
+| [2026-11-30/functional.log](evidencias/2026-11-30/functional.log) | 12 testes funcionais HTTP de Pix e QR Code | [Sprint 3](sprint-3.md#casos-e-evidências-funcionais-por-app) |
+| [2026-11-30/todos.log](evidencias/2026-11-30/todos.log) | Execução conjunta dos 21 testes Django desta entrega | [Sprint 3](sprint-3.md#resultado-e-escopo) |
+| [2026-11-30/navegador.log](evidencias/2026-11-30/navegador.log) | 4 verificações de cópia Pix e geração de QR Code no Chromium | [Sprint 3](sprint-3.md#casos-e-evidências-funcionais-por-app) |
 | [2026-10-22/unit.log](evidencias/2026-10-22/unit.log) | Execução de 22/10 dos 172 testes unitários | Tabela de unitários de 22/10 deste README |
 | [2026-10-22/functional.log](evidencias/2026-10-22/functional.log) | Execução de 22/10 dos 37 testes funcionais, um por feature | [Testes por feature](features.md) e tabela de funcionais de 22/10 deste README |
 | [2026-10-22/todos.log](evidencias/2026-10-22/todos.log) | Execução de 22/10 dos 209 testes juntos | Resultado conjunto de 22/10 deste README |

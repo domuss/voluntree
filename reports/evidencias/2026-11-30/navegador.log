@@ -1,0 +1,17 @@
+Google Chrome for Testing 149.0.7827.55
+Found 2 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (0 silenced).
+/tmp/voluntree-s3-docs.ldar44/.venv/lib/python3.14/site-packages/django/core/handlers/base.py:63: UserWarning: No directory at: /tmp/voluntree-s3-docs.ldar44/staticfiles/
+  mw_instance = middleware(adapted_handler)
+SPEC-S3-US35021-CA35034 / V01 — Passou. chave exata e confirmação após a resolução.
+SPEC-S3-US35021-CA35034 / V02 — Passou. chave exata, erro após a rejeição e seleção manual disponível.
+.TC-S3-US35085-QR01 — Passou. QR Code 1 decodificado para /event/mutirao/check-in/21.
+TC-S3-US35085-QR01 — Passou. QR Code 2 decodificado para /event/campanha/check-in/21.
+SPEC-S3-US35085-QR03 / V04 — Passou. Gerador HTTP 404, área do código vazia, mensagem e nova tentativa disponível.
+.
+----------------------------------------------------------------------
+Ran 2 tests in 3.810s
+
+OK
+Destroying test database for alias 'default'...
