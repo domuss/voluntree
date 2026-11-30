@@ -1,10 +1,12 @@
-# Sprint 3 — Melhoria #33377: QR Code na listagem de inscrições
+# Sprint 3 — Feature #30998: Listagem de inscrições
 
 [Plano da sprint](README.md) · [Convenções e dados](../README.md#dados-de-teste)
 
 **Classificação:** especificação funcional de aceitação. **Estado da melhoria no OpenProject:** `Confirmed`. [Melhoria #33377 no OpenProject](https://200.129.79.50:8104/projects/voluntree/work_packages/33377/activity).
 
-## US #35085 — Acessar o QR Code da inscrição pela listagem
+## Melhoria #33377 — QR Code na listagem de inscrições
+
+### US #35085 — Acessar o QR Code da inscrição pela listagem
 
 Como usuário autorizado à inscrição, quero abrir seu QR Code pela listagem para acessá-lo com facilidade. **Estado da US no OpenProject:** `New`. [US #35085](https://200.129.79.50:8104/projects/voluntree/work_packages/35085/activity).
 
@@ -23,11 +25,13 @@ Os cenários vêm das descrições da melhoria #33377 e da US #35085. `QR-01` a 
 
 ## Casos de teste
 
-**Contrato HTTP:** `volunteer:mySubscriptions` e `volunteer:qrcode`, ambos GET. Para uma inscrição elegível, a página de QR Code fornece o destino `event:check_in` com o evento e o voluntário da inscrição. Restaurar o estado inicial antes de cada variação.
-
 ### TC-S3-US35085-QR01 — Abrir o código da inscrição selecionada
 
-**Origem:** QR-01. **Objetivo:** distinguir duas inscrições da mesma voluntária. **Automação:** funcional HTTP e navegador.
+**Objetivo:** Distinguir duas inscrições da mesma voluntária.
+
+**Origem:** QR-01. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#volunteer--qr-code-na-listagem-de-inscrições).
+
+**Contrato HTTP:** `volunteer:mySubscriptions` e `volunteer:qrcode`; método `GET`.
 
 **Pré-condições e dados:** Clara autenticada e inscrita em dois eventos com credenciamento habilitado, ambos sem cancelamento.
 
@@ -37,9 +41,15 @@ Os cenários vêm das descrições da melhoria #33377 e da US #35085. `QR-01` a 
 | 2 | Abrir cada destino, separadamente. | A página identifica o evento selecionado e fornece o link de credenciamento da inscrição correta. |
 | 3 | No navegador, aguardar a geração em cada página. | Cada página exibe um QR Code para o destino de sua inscrição. |
 
+**Automação:** Funcional HTTP e navegador. **Prontidão:** Pronto para execução.
+
 ### SPEC-S3-US35085-QR02 — Recusar acesso sem permissão
 
-**Origem:** QR-02. **Objetivo:** proteger o QR Code e os dados da inscrição. **Automação:** funcional HTTP.
+**Objetivo:** Proteger o QR Code e os dados da inscrição.
+
+**Origem:** QR-02. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#volunteer--qr-code-na-listagem-de-inscrições).
+
+**Contrato HTTP:** `volunteer:mySubscriptions` e `volunteer:qrcode`; método `GET`.
 
 **Pré-condições e dados:** Clara é a única inscrita no evento com credenciamento habilitado. Guardar a URL do QR Code e repetir o acesso com os perfis da tabela.
 
@@ -53,9 +63,15 @@ Os cenários vêm das descrições da melhoria #33377 e da US #35085. `QR-01` a 
 | V02 | Casa Amiga, perfil de organização | A URL direta retorna 403. |
 | V03 | Pessoa sem sessão | A URL direta redireciona para autenticação. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### SPEC-S3-US35085-QR03 — Informar indisponibilidade do código
 
-**Origem:** QR-03. **Objetivo:** apresentar um erro quando o QR Code da inscrição não pode ser carregado. **Automação:** funcional HTTP (V01–V03) e navegador (V04).
+**Objetivo:** Apresentar um erro quando o QR Code da inscrição não pode ser carregado.
+
+**Origem:** QR-03. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#volunteer--qr-code-na-listagem-de-inscrições).
+
+**Contrato HTTP:** `volunteer:mySubscriptions` e `volunteer:qrcode`; método `GET`. A falha da biblioteca é verificada no navegador.
 
 **Pré-condições e dados:** Clara autenticada com inscrição elegível. Abrir Minhas inscrições e guardar seu link. Para V03, manter outra inscrição elegível da mesma voluntária.
 
@@ -69,3 +85,5 @@ Os cenários vêm das descrições da melhoria #33377 e da US #35085. `QR-01` a 
 | V02 | Cancelar o evento | O botão some da listagem. A URL antiga responde 404 com mensagem de falha e sem código. |
 | V03 | Remover a inscrição após abrir a listagem | A URL antiga responde 404 com mensagem de falha e sem código ou título do outro evento. |
 | V04 | Bloquear o carregamento da biblioteca geradora no navegador | A página informa a falha, mantém a área do código vazia e permite gerar novamente. |
+
+**Automação:** Funcional HTTP (V01–V03) e navegador (V04). **Prontidão:** Pronto para execução.

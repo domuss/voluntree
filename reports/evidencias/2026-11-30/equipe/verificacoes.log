@@ -1,0 +1,138 @@
+Found 12 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Operations to perform:
+  Synchronize unmigrated apps: allauth, google, localflavor, messages, postgres, staticfiles
+  Apply all migrations: account, admin, auth, contenttypes, core, organization, sessions, social, socialaccount, user, volunteer
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying volunteer.0001_initial... OK
+  Applying organization.0001_initial... OK
+  Applying organization.0002_event... OK
+  Applying organization.0003_alter_event_options... OK
+  Applying organization.0004_alter_event_options... OK
+  Applying organization.0005_alter_organization_options_remove_organization_email_and_more... OK
+  Applying organization.0006_organization_user... OK
+  Applying organization.0007_event_slug... OK
+  Applying organization.0008_alter_event_slug... OK
+  Applying organization.0009_alter_event_slug_alter_event_title... OK
+  Applying organization.0010_alter_event_slug... OK
+  Applying organization.0011_remove_event_participants... OK
+  Applying organization.0012_alter_event_organizers... OK
+  Applying organization.0013_event_check_in_activated... OK
+  Applying organization.0014_event_canceled... OK
+  Applying volunteer.0002_alter_volunteer_options_remove_volunteer_email_and_more... OK
+  Applying volunteer.0003_subscription... OK
+  Applying volunteer.0004_alter_subscription_showed_up_at... OK
+  Applying volunteer.0005_eventinterest... OK
+  Applying user.0002_user_name... OK
+  Applying user.0003_alter_user_name... OK
+  Applying user.0004_follow... OK
+  Applying social.0001_initial... OK
+  Applying social.0002_post_title... OK
+  Applying social.0003_post_archived_at_post_updated_at_comment_postlike... OK
+  Applying core.0001_unaccent_extension... OK
+  Applying core.0002_example_data... OK
+  Applying core.0003_more_example_events... OK
+  Applying organization.0015_organization_pix... OK
+  Applying sessions.0001_initial... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data... OK
+System check identified no issues (0 silenced).
+test_31095_34631_segunda_pagina_precisa_ser_distinta (__main__.ProvasDaSprint.test_31095_34631_segunda_pagina_precisa_ser_distinta) ... /tmp/voluntree-s3-docs.ldar44/.venv/lib/python3.14/site-packages/django/core/handlers/base.py:63: UserWarning: No directory at: /home/davi/workspace/faculdade/deps/voluntree/staticfiles/
+  mw_instance = middleware(adapted_handler)
+FAIL
+test_31095_34633_escopo_acesso_e_ordem_basica (__main__.ProvasDaSprint.test_31095_34633_escopo_acesso_e_ordem_basica) ... ok
+test_31096_34639_34641_protege_conta_alheia_e_inativa (__main__.ProvasDaSprint.test_31096_34639_34641_protege_conta_alheia_e_inativa) ... ok
+test_31097_34638_totais_sociais_nos_perfis (__main__.ProvasDaSprint.test_31097_34638_totais_sociais_nos_perfis) ... FAIL
+test_31099_34634_organizadores_precisam_paginar (__main__.ProvasDaSprint.test_31099_34634_organizadores_precisam_paginar) ... FAIL
+test_31111_comentarios_vazios_mostram_mensagem_e_total_zero (__main__.ProvasDaSprint.test_31111_comentarios_vazios_mostram_mensagem_e_total_zero) ... ok
+test_31117_34643_acao_deixar_de_seguir_no_perfil (__main__.ProvasDaSprint.test_31117_34643_acao_deixar_de_seguir_no_perfil) ... FAIL
+test_32185_32187_admin_edita_perfil_e_preserva_tipo (__main__.ProvasDaSprint.test_32185_32187_admin_edita_perfil_e_preserva_tipo) ... ok
+test_34306_34640_menu_mostra_somente_dados_da_sessao (__main__.ProvasDaSprint.test_34306_34640_menu_mostra_somente_dados_da_sessao) ... ok
+test_34655_unaccent_em_titulo_e_descricao (__main__.ProvasDaSprint.test_34655_unaccent_em_titulo_e_descricao) ... ok
+test_34940_omite_responsavel_no_get_e_inclui_na_criacao (__main__.ProvasDaSprint.test_34940_omite_responsavel_no_get_e_inclui_na_criacao) ... ok
+test_34940_preserva_responsavel_ao_salvar_edicao (__main__.ProvasDaSprint.test_34940_preserva_responsavel_ao_salvar_edicao) ... FAIL
+
+======================================================================
+FAIL: test_31095_34631_segunda_pagina_precisa_ser_distinta (__main__.ProvasDaSprint.test_31095_34631_segunda_pagina_precisa_ser_distinta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/voluntree-openproject-s3.L6jm3c/audit.py", line 81, in test_31095_34631_segunda_pagina_precisa_ser_distinta
+    self.assertNotEqual(list(first["volunteers"]), list(second["volunteers"]), "As duas requisições devolvem as mesmas 22 inscrições")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [<Volunteer: Pessoa 00>, <Volunteer: Pessoa 01>, <Volunteer: Pessoa 02>, <Volunteer: Pessoa 03>, <Volunteer: Pessoa 04>, <Volunteer: Pessoa 05>, <Volunteer: Pessoa 06>, <Volunteer: Pessoa 07>, <Volunteer: Pessoa 08>, <Volunteer: Pessoa 09>, <Volunteer: Pessoa 10>, <Volunteer: Pessoa 11>, <Volunteer: Pessoa 12>, <Volunteer: Pessoa 13>, <Volunteer: Pessoa 14>, <Volunteer: Pessoa 15>, <Volunteer: Pessoa 16>, <Volunteer: Pessoa 17>, <Volunteer: Pessoa 18>, <Volunteer: Pessoa 19>, <Volunteer: Pessoa 20>, <Volunteer: Pessoa 21>] == [<Volunteer: Pessoa 00>, <Volunteer: Pessoa 01>, <Volunteer: Pessoa 02>, <Volunteer: Pessoa 03>, <Volunteer: Pessoa 04>, <Volunteer: Pessoa 05>, <Volunteer: Pessoa 06>, <Volunteer: Pessoa 07>, <Volunteer: Pessoa 08>, <Volunteer: Pessoa 09>, <Volunteer: Pessoa 10>, <Volunteer: Pessoa 11>, <Volunteer: Pessoa 12>, <Volunteer: Pessoa 13>, <Volunteer: Pessoa 14>, <Volunteer: Pessoa 15>, <Volunteer: Pessoa 16>, <Volunteer: Pessoa 17>, <Volunteer: Pessoa 18>, <Volunteer: Pessoa 19>, <Volunteer: Pessoa 20>, <Volunteer: Pessoa 21>] : As duas requisições devolvem as mesmas 22 inscrições
+
+======================================================================
+FAIL: test_31097_34638_totais_sociais_nos_perfis (__main__.ProvasDaSprint.test_31097_34638_totais_sociais_nos_perfis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/voluntree-openproject-s3.L6jm3c/audit.py", line 113, in test_31097_34638_totais_sociais_nos_perfis
+    self.assertTrue("Seguidores" in profile.content.decode(), "Perfil próprio omite seguidores mesmo com um vínculo salvo")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Perfil próprio omite seguidores mesmo com um vínculo salvo
+
+======================================================================
+FAIL: test_31099_34634_organizadores_precisam_paginar (__main__.ProvasDaSprint.test_31099_34634_organizadores_precisam_paginar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/voluntree-openproject-s3.L6jm3c/audit.py", line 94, in test_31099_34634_organizadores_precisam_paginar
+    self.assertTrue(second.context.get("is_paginated", False), "Os detalhes exibem a lista completa também em page=2")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Os detalhes exibem a lista completa também em page=2
+
+======================================================================
+FAIL: test_31117_34643_acao_deixar_de_seguir_no_perfil (__main__.ProvasDaSprint.test_31117_34643_acao_deixar_de_seguir_no_perfil)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/voluntree-openproject-s3.L6jm3c/audit.py", line 129, in test_31117_34643_acao_deixar_de_seguir_no_perfil
+    self.assertTrue("Deixar de seguir" in profile.content.decode(), "O perfil exibe Seguindo sem ação de desfazer")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : O perfil exibe Seguindo sem ação de desfazer
+
+======================================================================
+FAIL: test_34940_preserva_responsavel_ao_salvar_edicao (__main__.ProvasDaSprint.test_34940_preserva_responsavel_ao_salvar_edicao)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/voluntree-openproject-s3.L6jm3c/audit.py", line 58, in test_34940_preserva_responsavel_ao_salvar_edicao
+    self.assertTrue(self.event.organizers.filter(pk=self.org.pk).exists(), "A ONG que editou o evento perdeu seu vínculo")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : A ONG que editou o evento perdeu seu vínculo
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.718s
+
+FAILED (failures=5)
+Destroying test database for alias 'default' ('test_postgres')...

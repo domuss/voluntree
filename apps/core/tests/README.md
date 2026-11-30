@@ -23,7 +23,7 @@ apps/
 
 `unit` verifica um componente isolado, como modelo, formulário, mixin, middleware, admin ou função/método de view, sem passar pelo cliente HTTP. Usa `SimpleTestCase` quando a regra não depende de banco, com ORM e relógio simulados quando necessário. Usa `TestCase` quando a regra é a própria persistência, como constraints, `auto_now`, cascata, `PROTECT`, formulários completos e consultas, conforme a [spec de unitários](../../../tests-specs/unitarios/README.md). Views entram em `unit` quando são chamadas diretamente com `RequestFactory`, sem URLs, middleware nem templates. As verificações locais de configuração ficam em `core/unit`.
 
-`functional` tem **um teste por feature do OpenProject**, em `test_features.py`. Cada teste percorre o fluxo principal como o usuário faria: abre as páginas, executa a ação e confere o que aparece na tela e o que ficou gravado, de acordo com os CAs. A rastreabilidade feature → teste está em [reports/features.md](../../../reports/features.md).
+O índice de execução aponta **um teste de referência por feature**. Na Sprint 3, esses testes podem estar em `test_features.py` ou no módulo funcional do fluxo. Os testes complementares cobrem as variações de cada critério. [Rastreabilidade por feature](../../../reports/features.md).
 
 Os dados e o relógio compartilhados ficam no próprio `apps/core/tests/__init__.py`. O decorador `case` só coloca o ID e a variação da spec na descrição exibida pelo unittest; não registra, seleciona ou executa testes.
 
@@ -35,7 +35,7 @@ O runner padrão do Django já executa os cinco apps juntos. As tags permitem es
 # Unitários
 .venv/bin/python manage.py test apps --tag=unit --verbosity 2
 
-# Funcionais: um por feature
+# Funcionais
 .venv/bin/python manage.py test apps --tag=functional --verbosity 2
 
 # As duas categorias juntas
@@ -50,6 +50,8 @@ node apps/core/tests/js/navigation.test.cjs
 ```
 
 Os comandos retornam código diferente de zero enquanto existirem falhas da aplicação registradas nos testes. Teste com falha não significa ausência de automação: significa que o resultado observado divergiu do esperado.
+
+A execução da Sprint 3 usa uma seleção por suíte no runner do Django. O relatório tem os comandos para repetir a rodada em um PostgreSQL de teste. [Reprodução da Sprint 3](../../../reports/sprint-3.md#reprodução-e-limites).
 
 ## Execução por app ou funcionalidade
 

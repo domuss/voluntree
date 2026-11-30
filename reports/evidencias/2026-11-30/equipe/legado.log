@@ -1,0 +1,93 @@
+Found 1 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Operations to perform:
+  Synchronize unmigrated apps: allauth, google, localflavor, messages, postgres, staticfiles
+  Apply all migrations: account, admin, auth, contenttypes, core, organization, sessions, social, socialaccount, user, volunteer
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying volunteer.0001_initial... OK
+  Applying organization.0001_initial... OK
+  Applying organization.0002_event... OK
+  Applying organization.0003_alter_event_options... OK
+  Applying organization.0004_alter_event_options... OK
+  Applying organization.0005_alter_organization_options_remove_organization_email_and_more... OK
+  Applying organization.0006_organization_user... OK
+  Applying organization.0007_event_slug... OK
+  Applying organization.0008_alter_event_slug... OK
+  Applying organization.0009_alter_event_slug_alter_event_title... OK
+  Applying organization.0010_alter_event_slug... OK
+  Applying organization.0011_remove_event_participants... OK
+  Applying organization.0012_alter_event_organizers... OK
+  Applying organization.0013_event_check_in_activated... OK
+  Applying organization.0014_event_canceled... OK
+  Applying volunteer.0002_alter_volunteer_options_remove_volunteer_email_and_more... OK
+  Applying volunteer.0003_subscription... OK
+  Applying volunteer.0004_alter_subscription_showed_up_at... OK
+  Applying volunteer.0005_eventinterest... OK
+  Applying user.0002_user_name... OK
+  Applying user.0003_alter_user_name... OK
+  Applying user.0004_follow... OK
+  Applying social.0001_initial... OK
+  Applying social.0002_post_title... OK
+  Applying social.0003_post_archived_at_post_updated_at_comment_postlike... OK
+  Applying core.0001_unaccent_extension... OK
+  Applying core.0002_example_data... OK
+  Applying core.0003_more_example_events... OK
+  Applying organization.0015_organization_pix... OK
+  Applying sessions.0001_initial... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data... OK
+System check identified no issues (0 silenced).
+test_feature_30963_exclusao_de_post (apps.social.tests.functional.test_features.FeatureSocialTests.test_feature_30963_exclusao_de_post)
+Feature #30963 — Exclusão de post pelo autor, com confirmação, voltando ao feed (CAs #32400–#32405). ... /tmp/voluntree-s3-docs.ldar44/.venv/lib/python3.14/site-packages/django/core/handlers/base.py:63: UserWarning: No directory at: /home/davi/workspace/faculdade/deps/voluntree/staticfiles/
+  mw_instance = middleware(adapted_handler)
+FAIL
+
+======================================================================
+FAIL: test_feature_30963_exclusao_de_post (apps.social.tests.functional.test_features.FeatureSocialTests.test_feature_30963_exclusao_de_post)
+Feature #30963 — Exclusão de post pelo autor, com confirmação, voltando ao feed (CAs #32400–#32405).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/davi/workspace/faculdade/deps/voluntree/apps/social/tests/functional/test_features.py", line 148, in test_feature_30963_exclusao_de_post
+    self.assertEqual(self.client.post(delete_url).status_code, 404)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 404
+
+----------------------------------------------------------------------
+Ran 1 test in 0.252s
+
+FAILED (failures=1)
+Destroying test database for alias 'default' ('test_postgres')...

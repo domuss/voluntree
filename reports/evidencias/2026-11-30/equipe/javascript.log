@@ -1,0 +1,10 @@
+✔ apps/core/tests/js/auth-fields.test.cjs (61.876ms)
+✔ apps/core/tests/js/signup-profile.test.cjs (51.160587ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.175979

@@ -1,0 +1,110 @@
+Found 31 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Operations to perform:
+  Synchronize unmigrated apps: allauth, google, localflavor, messages, postgres, staticfiles
+  Apply all migrations: account, admin, auth, contenttypes, core, organization, sessions, social, socialaccount, user, volunteer
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying volunteer.0001_initial... OK
+  Applying organization.0001_initial... OK
+  Applying organization.0002_event... OK
+  Applying organization.0003_alter_event_options... OK
+  Applying organization.0004_alter_event_options... OK
+  Applying organization.0005_alter_organization_options_remove_organization_email_and_more... OK
+  Applying organization.0006_organization_user... OK
+  Applying organization.0007_event_slug... OK
+  Applying organization.0008_alter_event_slug... OK
+  Applying organization.0009_alter_event_slug_alter_event_title... OK
+  Applying organization.0010_alter_event_slug... OK
+  Applying organization.0011_remove_event_participants... OK
+  Applying organization.0012_alter_event_organizers... OK
+  Applying organization.0013_event_check_in_activated... OK
+  Applying organization.0014_event_canceled... OK
+  Applying volunteer.0002_alter_volunteer_options_remove_volunteer_email_and_more... OK
+  Applying volunteer.0003_subscription... OK
+  Applying volunteer.0004_alter_subscription_showed_up_at... OK
+  Applying volunteer.0005_eventinterest... OK
+  Applying user.0002_user_name... OK
+  Applying user.0003_alter_user_name... OK
+  Applying user.0004_follow... OK
+  Applying social.0001_initial... OK
+  Applying social.0002_post_title... OK
+  Applying social.0003_post_archived_at_post_updated_at_comment_postlike... OK
+  Applying core.0001_unaccent_extension... OK
+  Applying core.0002_example_data... OK
+  Applying core.0003_more_example_events... OK
+  Applying organization.0015_organization_pix... OK
+  Applying sessions.0001_initial... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data... OK
+System check identified no issues (0 silenced).
+test_post_novo_nao_esta_arquivado (apps.social.tests.unit.test_models.SocialPersistenceTests.test_post_novo_nao_esta_arquivado) ... ok
+test_comentarios_sao_ordenados_por_criacao_e_pk (apps.social.tests.unit.test_models.SocialPersistenceTests.test_comentarios_sao_ordenados_por_criacao_e_pk) ... ok
+test_post_arquivado_so_e_visivel_para_o_autor (apps.social.tests.unit.test_views.SocialQueryTests.test_post_arquivado_so_e_visivel_para_o_autor) ... ok
+test_contadores_nao_se_multiplicam_e_ignoram_comentarios_excluidos (apps.social.tests.unit.test_views.SocialQueryTests.test_contadores_nao_se_multiplicam_e_ignoram_comentarios_excluidos) ... ok
+test_respostas_ficam_abaixo_do_pai_com_recuo_limitado (apps.social.tests.unit.test_views.SocialQueryTests.test_respostas_ficam_abaixo_do_pai_com_recuo_limitado) ... ok
+test_pai_de_outra_pagina_aparece_apenas_como_contexto (apps.social.tests.unit.test_views.SocialQueryTests.test_pai_de_outra_pagina_aparece_apenas_como_contexto) ... ok
+test_pai_excluido_continua_como_contexto_da_resposta (apps.social.tests.unit.test_views.SocialQueryTests.test_pai_excluido_continua_como_contexto_da_resposta) ... ok
+test_comentarios_de_outro_post_nao_entram_no_contexto (apps.social.tests.unit.test_views.SocialQueryTests.test_comentarios_de_outro_post_nao_entram_no_contexto) ... ok
+test_consulta_carrega_usuarios_sem_consultas_por_participante (apps.organization.tests.unit.test_views.EventAttendanceQueryTests.test_consulta_carrega_usuarios_sem_consultas_por_participante) ... ok
+test_exportacao_consulta_evento_e_participantes_sem_totais_ou_paginacao (apps.organization.tests.unit.test_views.EventAttendanceQueryTests.test_exportacao_consulta_evento_e_participantes_sem_totais_ou_paginacao) ... ok
+test_template_com_avatares_nao_consulta_organizacao_por_participante (apps.organization.tests.unit.test_views.EventAttendanceQueryTests.test_template_com_avatares_nao_consulta_organizacao_por_participante) ... ok
+test_evento_futuro_nao_esta_encerrado_e_passado_esta (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_evento_futuro_nao_esta_encerrado_e_passado_esta) ... ok
+test_inscricao_de_outra_pessoa_nao_marca_o_voluntario (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_inscricao_de_outra_pessoa_nao_marca_o_voluntario) ... ok
+test_inscricao_e_credenciamento_sao_carregados_em_uma_unica_consulta (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_inscricao_e_credenciamento_sao_carregados_em_uma_unica_consulta) ... ok
+test_organizadora_do_evento_e_identificada (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_organizadora_do_evento_e_identificada) ... ok
+test_organizadoras_vem_ordenadas_pelo_nome (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_organizadoras_vem_ordenadas_pelo_nome) ... ok
+test_voluntario_inscrito_ve_a_propria_inscricao_e_as_vagas (apps.organization.tests.unit.test_views.EventDetailsContextTests.test_voluntario_inscrito_ve_a_propria_inscricao_e_as_vagas) ... ok
+test_edicao_recusa_email_de_outra_conta (apps.user.tests.unit.test_admin.AdminUserFormTests.test_edicao_recusa_email_de_outra_conta) ... ok
+test_edicao_aceita_o_proprio_email_normalizado (apps.user.tests.unit.test_admin.AdminUserFormTests.test_edicao_aceita_o_proprio_email_normalizado) ... ok
+test_controles_iniciais_recebem_protecao_mesmo_sem_formula (apps.organization.tests.unit.test_exports.CSVTextTests.test_controles_iniciais_recebem_protecao_mesmo_sem_formula) ... ok
+test_csv_com_controles_e_separadores_pode_ser_lido_por_parser (apps.organization.tests.unit.test_exports.CSVTextTests.test_csv_com_controles_e_separadores_pode_ser_lido_por_parser) ... ok
+test_formulas_inclusive_apos_espacos_controles_e_formatacao (apps.organization.tests.unit.test_exports.CSVTextTests.test_formulas_inclusive_apos_espacos_controles_e_formatacao) ... ok
+test_metadados_do_evento_nao_injetam_caminhos_ou_cabecalhos_no_nome (apps.organization.tests.unit.test_exports.CSVTextTests.test_metadados_do_evento_nao_injetam_caminhos_ou_cabecalhos_no_nome) ... ok
+test_textos_comuns_preservam_acentos_espacos_aspas_e_quebras (apps.organization.tests.unit.test_exports.CSVTextTests.test_textos_comuns_preservam_acentos_espacos_aspas_e_quebras) ... ok
+test_is_active_considera_data_vagas_e_cancelamento (apps.organization.tests.unit.test_eventos.EventUnitTests.test_is_active_considera_data_vagas_e_cancelamento) ... ok
+test_enabled_google_requires_both_credentials (apps.user.tests.unit.test_social_settings.SocialSettingsTests.test_enabled_google_requires_both_credentials) ... ok
+test_enabled_google_uses_settings_based_configuration (apps.user.tests.unit.test_social_settings.SocialSettingsTests.test_enabled_google_uses_settings_based_configuration) ... ok
+test_google_disabled_needs_no_credentials (apps.user.tests.unit.test_social_settings.SocialSettingsTests.test_google_disabled_needs_no_credentials) ... ok
+test_excludes_connected_provider_and_keeps_other_options_in_order (apps.user.tests.unit.test_social_accounts_tags.AvailableProvidersTests.test_excludes_connected_provider_and_keeps_other_options_in_order) ... ok
+test_no_connections_keeps_all_available_providers (apps.user.tests.unit.test_social_accounts_tags.AvailableProvidersTests.test_no_connections_keeps_all_available_providers) ... ok
+test_preserves_different_openid_connect_provider_ids (apps.user.tests.unit.test_social_accounts_tags.AvailableProvidersTests.test_preserves_different_openid_connect_provider_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.146s
+
+OK
+Destroying test database for alias 'default' ('test_postgres')...

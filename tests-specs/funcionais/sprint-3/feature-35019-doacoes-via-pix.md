@@ -42,7 +42,11 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 
 ### TC-S3-US35020-CA35030 — Persistir dados entre acessos
 
-**Origem:** CA #35030. **Objetivo:** recuperar os dados salvos após encerrar e iniciar uma sessão. **Automação:** funcional HTTP.
+**Objetivo:** Recuperar os dados salvos após encerrar e iniciar uma sessão.
+
+**Origem:** CA #35030. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:manage_pix` (`GET/POST`), `user:logout` (`POST`) e `user:login` (`GET/POST`).
 
 **Pré-condições e dados:** Casa Amiga autenticada, sem configuração Pix. Chave `+5583987654321` com dois espaços em cada extremidade e beneficiário `Associação Casa Amiga`.
 
@@ -51,9 +55,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | 1 | Abrir Gerenciar dados Pix, informar chave e beneficiário e salvar. | O perfil abre após o envio e a configuração fica associada à Casa Amiga. |
 | 2 | Sair, entrar novamente e reabrir Gerenciar dados Pix. | O formulário apresenta os mesmos valores, disponíveis para edição. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### SPEC-S3-US35021-CA35032 — Exibir Doar com dados completos
 
-**Origem:** CA #35032. **Objetivo:** condicionar a divulgação ao preenchimento dos dois campos. **Automação:** funcional HTTP.
+**Objetivo:** Condicionar a divulgação ao preenchimento dos dois campos.
+
+**Origem:** CA #35032. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:profile`; método `GET`.
 
 **Pré-condições e dados:** Clara autenticada. Preparar a configuração de Casa Amiga segundo a variação. Inserir os estados incompletos na fixture para testar a exibição independentemente do formulário.
 
@@ -68,9 +78,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | V03 | Chave vazia ou apenas com espaços | Doar fica oculto e o link direto mantém a área de dados oculta. |
 | V04 | Beneficiário vazio | Doar fica oculto e o link direto mantém a área de dados oculta. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### TC-S3-US35021-CA35033 — Consultar dados cadastrados
 
-**Origem:** CA #35033. **Objetivo:** exibir a chave e o beneficiário da ONG consultada. **Automação:** funcional HTTP.
+**Objetivo:** Exibir a chave e o beneficiário da ONG consultada.
+
+**Origem:** CA #35033. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:profile`; método `GET` com `?doar=1`.
 
 **Pré-condições e dados:** Casa Amiga com chave `+5583987654321` cadastrada com dois espaços em cada extremidade e beneficiário `Associação Casa Amiga`. Clara autenticada.
 
@@ -78,9 +94,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | --- | --- | --- |
 | 1 | Abrir o perfil da Casa Amiga e acessar o destino de Doar. | A área apresenta a chave e o beneficiário cadastrados. O valor disponibilizado para cópia preserva inclusive os espaços. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### SPEC-S3-US35021-CA35034 — Copiar a chave Pix
 
-**Origem:** CA #35034. **Objetivo:** confirmar a cópia somente após sucesso e informar uma falha de cópia. **Automação:** funcional navegador.
+**Objetivo:** Confirmar a cópia somente após sucesso e informar uma falha de cópia.
+
+**Origem:** CA #35034. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:profile`; método `GET` com `?doar=1`. A cópia usa JavaScript no navegador.
 
 **Pré-condições e dados:** área de doação aberta, chave `Doacoes+Pix@EXAMPLE.com` com dois espaços em cada extremidade. Controlar a resposta da Clipboard API para cada variação.
 
@@ -94,9 +116,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | V01 | Sucesso | A confirmação aparece após a conclusão da operação. |
 | V02 | Rejeição | A interface informa a falha e mantém a chave disponível para seleção manual. |
 
+**Automação:** Funcional navegador. **Prontidão:** Pronto para execução.
+
 ### TC-S3-US35020-CA35035 — Refletir alterações na área de doação
 
-**Origem:** CA #35035, associado às US #35020 e #35021. **Objetivo:** publicar os valores recém-salvos. **Automação:** funcional HTTP.
+**Objetivo:** Publicar os valores recém-salvos.
+
+**Origem:** CA #35035, associado às US #35020 e #35021. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:manage_pix` (`GET/POST`) e `user:profile` (`GET`).
 
 **Pré-condições e dados:** Casa Amiga já divulga dados Pix. Usar a nova chave `Doacoes+Pix@EXAMPLE.com` e o nome `Novo beneficiário`.
 
@@ -105,9 +133,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | 1 | Como Casa Amiga, editar os dois campos e salvar. | A configuração da ONG é atualizada e ela continua com um único registro Pix. |
 | 2 | Como Clara, reabrir a área de doação. | A chave disponibilizada para cópia e o beneficiário refletem os valores novos. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### TC-S3-US35020-CA35036 — Remover dados e ocultar Doar
 
-**Origem:** CA #35036, associado às US #35020 e #35021. **Objetivo:** encerrar a divulgação da chave removida. **Automação:** funcional HTTP.
+**Objetivo:** Encerrar a divulgação da chave removida.
+
+**Origem:** CA #35036, associado às US #35020 e #35021. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:manage_pix` (`GET`), `user:remove_pix` (`POST`) e `user:profile` (`GET`).
 
 **Pré-condições e dados:** Casa Amiga divulga dados Pix. Guardar o link da área de doação.
 
@@ -116,9 +150,15 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | 1 | Como Casa Amiga, abrir a gestão e enviar a remoção. | O perfil abre após o envio e o registro Pix da ONG é removido. |
 | 2 | Como Clara, abrir o link de doação guardado. | O perfil oculta Doar, a área de doação e a chave anterior. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### SPEC-S3-US35020-CA35038 — Proteger a gestão Pix
 
-**Origem:** CA #35038. **Objetivo:** impedir que outra ONG altere os dados da titular. **Automação:** funcional HTTP.
+**Objetivo:** Impedir que outra ONG altere os dados da titular.
+
+**Origem:** CA #35038. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:manage_pix` (`GET/POST`) e `user:remove_pix` (`POST`).
 
 **Pré-condições e dados:** autenticar a segunda ONG. Usar o identificador do perfil de Casa Amiga nas requisições diretas.
 
@@ -132,12 +172,20 @@ Usar Casa Amiga como ONG titular, uma segunda ONG e Clara como doadora autentica
 | V02 | Enviar uma edição com outra chave em perfil com Pix | Chave e beneficiário originais são preservados. |
 | V03 | Enviar a remoção para perfil com Pix | A configuração original permanece cadastrada. |
 
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.
+
 ### TC-S3-US35021-CA35039 — Orientar a transferência
 
-**Origem:** CA #35039. **Objetivo:** apresentar as instruções e os limites do Voluntree na doação. **Automação:** funcional HTTP.
+**Objetivo:** Apresentar as instruções e os limites do Voluntree na doação.
+
+**Origem:** CA #35039. **Classificação:** funcional de aceitação. **Execução:** [resultado e evidência](../../../reports/sprint-3.md#user--doações-via-pix).
+
+**Contrato HTTP:** `user:profile`; método `GET` com `?doar=1`.
 
 **Pré-condições e dados:** Clara autenticada e com a área de doação de Casa Amiga aberta.
 
 | # | Passo | Resultado esperado |
 | --- | --- | --- |
 | 1 | Consultar as orientações ao lado da chave e do beneficiário. | A página orienta a escolher o valor, transferir no aplicativo do banco e conferir o beneficiário. A página informa que o Voluntree não verifica automaticamente a titularidade da chave nem confirma o recebimento. |
+
+**Automação:** Funcional HTTP. **Prontidão:** Pronto para execução.

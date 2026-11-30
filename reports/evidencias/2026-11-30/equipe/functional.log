@@ -1,0 +1,203 @@
+Found 117 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Operations to perform:
+  Synchronize unmigrated apps: allauth, google, localflavor, messages, postgres, staticfiles
+  Apply all migrations: account, admin, auth, contenttypes, core, organization, sessions, social, socialaccount, user, volunteer
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying user.0001_initial... OK
+  Applying account.0001_initial... OK
+  Applying account.0002_email_max_length... OK
+  Applying account.0003_alter_emailaddress_create_unique_verified_email... OK
+  Applying account.0004_alter_emailaddress_drop_unique_email... OK
+  Applying account.0005_emailaddress_idx_upper_email... OK
+  Applying account.0006_emailaddress_lower... OK
+  Applying account.0007_emailaddress_idx_email... OK
+  Applying account.0008_emailaddress_unique_primary_email_fixup... OK
+  Applying account.0009_emailaddress_unique_primary_email... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying volunteer.0001_initial... OK
+  Applying organization.0001_initial... OK
+  Applying organization.0002_event... OK
+  Applying organization.0003_alter_event_options... OK
+  Applying organization.0004_alter_event_options... OK
+  Applying organization.0005_alter_organization_options_remove_organization_email_and_more... OK
+  Applying organization.0006_organization_user... OK
+  Applying organization.0007_event_slug... OK
+  Applying organization.0008_alter_event_slug... OK
+  Applying organization.0009_alter_event_slug_alter_event_title... OK
+  Applying organization.0010_alter_event_slug... OK
+  Applying organization.0011_remove_event_participants... OK
+  Applying organization.0012_alter_event_organizers... OK
+  Applying organization.0013_event_check_in_activated... OK
+  Applying organization.0014_event_canceled... OK
+  Applying volunteer.0002_alter_volunteer_options_remove_volunteer_email_and_more... OK
+  Applying volunteer.0003_subscription... OK
+  Applying volunteer.0004_alter_subscription_showed_up_at... OK
+  Applying volunteer.0005_eventinterest... OK
+  Applying user.0002_user_name... OK
+  Applying user.0003_alter_user_name... OK
+  Applying user.0004_follow... OK
+  Applying social.0001_initial... OK
+  Applying social.0002_post_title... OK
+  Applying social.0003_post_archived_at_post_updated_at_comment_postlike... OK
+  Applying core.0001_unaccent_extension... OK
+  Applying core.0002_example_data... OK
+  Applying core.0003_more_example_events... OK
+  Applying organization.0015_organization_pix... OK
+  Applying sessions.0001_initial... OK
+  Applying socialaccount.0001_initial... OK
+  Applying socialaccount.0002_token_max_lengths... OK
+  Applying socialaccount.0003_extra_data_default_dict... OK
+  Applying socialaccount.0004_app_provider_id_settings... OK
+  Applying socialaccount.0005_socialtoken_nullable_app... OK
+  Applying socialaccount.0006_alter_socialaccount_extra_data... OK
+System check identified no issues (0 silenced).
+test_inclusive_date_range_and_invalid_filters (__main__.SprintThreeSocialTests.test_inclusive_date_range_and_invalid_filters) ... /tmp/voluntree-s3-docs.ldar44/.venv/lib/python3.14/site-packages/django/core/handlers/base.py:63: UserWarning: No directory at: /home/davi/workspace/faculdade/deps/voluntree/staticfiles/
+  mw_instance = middleware(adapted_handler)
+ok
+test_nested_comments_paginate_with_parent_context_and_isolate_posts (__main__.SprintThreeSocialTests.test_nested_comments_paginate_with_parent_context_and_isolate_posts) ... ok
+test_pagination_preserves_search_dates_and_order (__main__.SprintThreeSocialTests.test_pagination_preserves_search_dates_and_order) ... ok
+test_search_matches_title_and_text_excludes_archived_and_cleans (__main__.SprintThreeSocialTests.test_search_matches_title_and_text_excludes_archived_and_cleans) ... ok
+test_soft_delete_and_reset_preserve_every_relationship_and_first_timestamp (__main__.SprintThreeSocialTests.test_soft_delete_and_reset_preserve_every_relationship_and_first_timestamp) ... ok
+test_sort_is_deterministic_and_relevance_prioritizes_title (__main__.SprintThreeSocialTests.test_sort_is_deterministic_and_relevance_prioritizes_title) ... ok
+test_only_owner_can_edit_archive_restore (__main__.SocialInteractionTests.test_only_owner_can_edit_archive_restore) ... ok
+test_comment_endpoint_is_post_scoped_chronological_and_paginated (__main__.SocialInteractionTests.test_comment_endpoint_is_post_scoped_chronological_and_paginated) ... ok
+test_comment_pages_keep_ancestor_context_without_counting_it_twice (__main__.SocialInteractionTests.test_comment_pages_keep_ancestor_context_without_counting_it_twice) ... ok
+test_actor_always_comes_from_session_and_list_is_private (apps.volunteer.tests.test_interests.EventInterestTests.test_actor_always_comes_from_session_and_list_is_private) ... ok
+test_anonymous_and_non_volunteer_cannot_use_interests (apps.volunteer.tests.test_interests.EventInterestTests.test_anonymous_and_non_volunteer_cannot_use_interests) ... ok
+test_duplicate_requests_and_database_constraint (apps.volunteer.tests.test_interests.EventInterestTests.test_duplicate_requests_and_database_constraint) ... ok
+test_interest_and_subscription_remain_independent (apps.volunteer.tests.test_interests.EventInterestTests.test_interest_and_subscription_remain_independent) ... ok
+test_list_is_paginated_and_menu_is_available (apps.volunteer.tests.test_interests.EventInterestTests.test_list_is_paginated_and_menu_is_available) ... ok
+test_mark_remove_update_details_and_personal_list (apps.volunteer.tests.test_interests.EventInterestTests.test_mark_remove_update_details_and_personal_list) ... ok
+test_no_spots_does_not_prevent_interest (apps.volunteer.tests.test_interests.EventInterestTests.test_no_spots_does_not_prevent_interest) ... ok
+test_only_post_valid_actions_and_csrf (apps.volunteer.tests.test_interests.EventInterestTests.test_only_post_valid_actions_and_csrf) ... ok
+test_session_changes_keep_interests_saved (apps.volunteer.tests.test_interests.EventInterestTests.test_session_changes_keep_interests_saved) ... ok
+test_admin_login_uses_allauth_and_rejects_non_staff (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_admin_login_uses_allauth_and_rejects_non_staff) ... ok
+test_anonymous_connect_does_not_create_account (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_anonymous_connect_does_not_create_account) ... ok
+test_authenticated_connect_requires_reauthentication_and_preserves_profile (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_authenticated_connect_requires_reauthentication_and_preserves_profile) ... ok
+test_cannot_connect_identity_of_other_user (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_cannot_connect_identity_of_other_user) ... ok
+test_cannot_disconnect_another_user_account (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_cannot_disconnect_another_user_account) ... ok
+test_cannot_disconnect_last_identity_without_password (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_cannot_disconnect_last_identity_without_password) ... ok
+test_connected_google_is_hidden_only_from_connection_options (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_connected_google_is_hidden_only_from_connection_options) ... ok
+test_connections_private_and_do_not_show_other_user_accounts (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_connections_private_and_do_not_show_other_user_accounts) ... ok
+test_csrf_and_get_do_not_initiate_oauth (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_csrf_and_get_do_not_initiate_oauth) ... ok
+test_disabled_google_hidden_and_direct_urls_blocked_even_with_socialapp (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_disabled_google_hidden_and_direct_urls_blocked_even_with_socialapp) ... ok
+test_disconnect_password_account_after_reauthentication (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_disconnect_password_account_after_reauthentication) ... ok
+test_duplicate_email_does_not_login_or_connect_even_if_verified (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_duplicate_email_does_not_login_or_connect_even_if_verified) ... ok
+test_external_next_rejected_for_password_and_social_login (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_external_next_rejected_for_password_and_social_login) ... ok
+test_failed_profile_creation_rolls_back_user_email_and_social_account (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_failed_profile_creation_rolls_back_user_email_and_social_account) ... ok
+test_first_access_requires_signup_and_presets_name_and_profile (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_first_access_requires_signup_and_presets_name_and_profile) ... ok
+test_generic_local_signup_cannot_bypass_profile_and_document (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_generic_local_signup_cannot_bypass_profile_and_document) ... ok
+test_inactive_user_cannot_login_by_password_or_google (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_inactive_user_cannot_login_by_password_or_google) ... ok
+test_invalid_state_cancelled_and_provider_error (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_invalid_state_cancelled_and_provider_error) ... ok
+test_local_signup_preserves_next_and_rolls_back_on_profile_error (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_local_signup_preserves_next_and_rolls_back_on_profile_error) ... ok
+test_local_signup_profile_is_defined_by_route (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_local_signup_profile_is_defined_by_route) ... ok
+test_missing_provider_email_must_be_completed (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_missing_provider_email_must_be_completed) ... ok
+test_provider_buttons_on_login_and_both_signups (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_provider_buttons_on_login_and_both_signups) ... ok
+test_provider_email_cannot_be_replaced_by_post (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_provider_email_cannot_be_replaced_by_post) ... ok
+test_shared_provider_component_is_not_google_specific (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_shared_provider_component_is_not_google_specific) ... ok
+test_single_backend_and_local_routes_use_allauth (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_single_backend_and_local_routes_use_allauth) ... ok
+test_social_only_account_can_connect_after_email_code_reauthentication (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_social_only_account_can_connect_after_email_code_reauthentication) ... ok
+test_social_organization_requires_cnpj_and_creates_correct_profile (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_social_organization_requires_cnpj_and_creates_correct_profile) ... ok
+test_social_profile_and_document_validations (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_social_profile_and_document_validations) ... ok
+test_social_signup_profile_controls_preserve_selection_after_validation_error (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_social_signup_profile_controls_preserve_selection_after_validation_error) ... ok
+test_social_volunteer_created_once_with_reviewed_name_and_unusable_password (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_social_volunteer_created_once_with_reviewed_name_and_unusable_password) ... ok
+test_unverified_email_is_not_marked_verified (apps.user.tests.functional.test_allauth.AllauthFlowsTests.test_unverified_email_is_not_marked_verified) ... ok
+test_anonimo_vai_ao_login_e_perfis_sem_organizacao_recebem_403 (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_anonimo_vai_ao_login_e_perfis_sem_organizacao_recebem_403) ... ok
+test_cancelamento_existente_remove_inscricao_da_lista_e_dos_totais (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_cancelamento_existente_remove_inscricao_da_lista_e_dos_totais) ... ok
+test_coorganizadora_acessa_sem_duplicar_participantes_ou_totais (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_coorganizadora_acessa_sem_duplicar_participantes_ou_totais) ... ok
+test_credenciamento_existente_atualiza_situacao_e_indicadores (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_credenciamento_existente_atualiza_situacao_e_indicadores) ... ok
+test_evento_vazio_e_filtro_sem_resultados_sao_distintos_com_filtro_disponivel (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_evento_vazio_e_filtro_sem_resultados_sao_distintos_com_filtro_disponivel) ... ok
+test_filtros_antes_da_paginacao_preservam_selecao_parametros_e_totais (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_filtros_antes_da_paginacao_preservam_selecao_parametros_e_totais) ... ok
+test_get_e_filtros_nao_alteram_credenciamento (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_get_e_filtros_nao_alteram_credenciamento) ... ok
+test_inscricoes_e_credenciamentos_de_outros_eventos_nao_interferem (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_inscricoes_e_credenciamentos_de_outros_eventos_nao_interferem) ... ok
+test_links_dos_detalhes_e_meus_eventos_abrem_uma_unica_tela (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_links_dos_detalhes_e_meus_eventos_abrem_uma_unica_tela) ... ok
+test_outra_organizacao_nao_acessa_url_direta_nem_alterando_evento (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_outra_organizacao_nao_acessa_url_direta_nem_alterando_evento) ... ok
+test_parametros_invalidos_seguem_padrao_de_fallback_e_pagina_404 (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_parametros_invalidos_seguem_padrao_de_fallback_e_pagina_404) ... ok
+test_responsavel_acessa_pelo_evento_e_consulta_situacoes (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_responsavel_acessa_pelo_evento_e_consulta_situacoes) ... ok
+test_sem_credenciamento_e_sem_inscritos_mantem_aviso_e_exportacoes (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_sem_credenciamento_e_sem_inscritos_mantem_aviso_e_exportacoes) ... ok
+test_sem_credenciamento_ignora_filtro_antigo_e_remove_da_paginacao (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_sem_credenciamento_ignora_filtro_antigo_e_remove_da_paginacao) ... ok
+test_sem_credenciamento_mostra_aviso_inscritos_e_linhas_neutras (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_sem_credenciamento_mostra_aviso_inscritos_e_linhas_neutras) ... ok
+test_tela_unificada_mantem_design_e_leitor_quando_habilitado (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_tela_unificada_mantem_design_e_leitor_quando_habilitado) ... ok
+test_url_antiga_redireciona_preservando_parametros_e_permissoes (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_url_antiga_redireciona_preservando_parametros_e_permissoes) ... ok
+test_voluntario_sem_conta_permanece_na_listagem (apps.organization.tests.functional.test_attendance.EventAttendanceTests.test_voluntario_sem_conta_permanece_na_listagem) ... ok
+test_anonimo_e_perfis_sem_organizacao_nao_acessam_cancelamento (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_anonimo_e_perfis_sem_organizacao_nao_acessam_cancelamento) ... ok
+test_cancelado_bloqueia_inscricao_qrcode_e_credenciamento_diretos (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_cancelado_bloqueia_inscricao_qrcode_e_credenciamento_diretos) ... ok
+test_cancelado_mantem_acompanhamento_totais_e_exportacoes (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_cancelado_mantem_acompanhamento_totais_e_exportacoes) ... ok
+test_cancelamento_e_idempotente_e_ignora_campos_forjados (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_cancelamento_e_idempotente_e_ignora_campos_forjados) ... ok
+test_cancelamento_exige_post_e_csrf (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_cancelamento_exige_post_e_csrf) ... ok
+test_coorganizacao_tambem_pode_cancelar (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_coorganizacao_tambem_pode_cancelar) ... ok
+test_estado_da_lista_nao_consulta_banco_por_evento (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_estado_da_lista_nao_consulta_banco_por_evento) ... ok
+test_evento_iniciado_ou_sem_vagas_recusa_novas_inscricoes (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_evento_iniciado_ou_sem_vagas_recusa_novas_inscricoes) ... ok
+test_evento_lotado_ainda_permite_desistencia_e_credenciamento (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_evento_lotado_ainda_permite_desistencia_e_credenciamento) ... ok
+test_evento_lotado_ou_iniciado_tambem_pode_ser_cancelado (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_evento_lotado_ou_iniciado_tambem_pode_ser_cancelado) ... ok
+test_filtros_do_banco_correspondem_a_is_active_e_nao_duplicam_vagas (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_filtros_do_banco_correspondem_a_is_active_e_nao_duplicam_vagas) ... ok
+test_modelo_governa_as_acoes_de_inscricao_e_estado_da_tela (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_modelo_governa_as_acoes_de_inscricao_e_estado_da_tela) ... ok
+test_outra_organizacao_nao_cancela_por_url_direta_ou_troca_de_slug (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_outra_organizacao_nao_cancela_por_url_direta_ou_troca_de_slug) ... ok
+test_responsavel_confirma_cancelamento_sem_apagar_evento_ou_historico (apps.organization.tests.functional.test_event_cancellation.EventCancellationTests.test_responsavel_confirma_cancelamento_sem_apagar_evento_ou_historico) ... ok
+test_acentos_separadores_aspas_e_quebras_sao_preservados_nas_celulas (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_acentos_separadores_aspas_e_quebras_sao_preservados_nas_celulas) ... ok
+test_anonimo_e_perfis_sem_organizacao_nao_baixam_arquivo (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_anonimo_e_perfis_sem_organizacao_nao_baixam_arquivo) ... ok
+test_botao_disponivel_nos_estados_vazios_e_apenas_para_autorizados (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_botao_disponivel_nos_estados_vazios_e_apenas_para_autorizados) ... ok
+test_botao_envia_filtro_e_parametros_sem_pagina_e_preserva_tela (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_botao_envia_filtro_e_parametros_sem_pagina_e_preserva_tela) ... ok
+test_cancelamento_remove_participante_do_arquivo (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_cancelamento_remove_participante_do_arquivo) ... ok
+test_coorganizadoras_exportam_sem_duplicar_inscricoes (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_coorganizadoras_exportam_sem_duplicar_inscricoes) ... ok
+test_download_nao_modifica_dados_e_so_permite_get (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_download_nao_modifica_dados_e_so_permite_get) ... ok
+test_evento_vazio_e_filtro_sem_resultados_geram_apenas_cabecalho (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_evento_vazio_e_filtro_sem_resultados_geram_apenas_cabecalho) ... ok
+test_eventos_e_situacoes_permanecem_isolados (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_eventos_e_situacoes_permanecem_isolados) ... ok
+test_exporta_todas_as_paginas_na_ordem_da_listagem_com_desempate_estavel (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_exporta_todas_as_paginas_na_ordem_da_listagem_com_desempate_estavel) ... ok
+test_filtros_usam_mesma_consulta_e_fallback_da_listagem (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_filtros_usam_mesma_consulta_e_fallback_da_listagem) ... ok
+test_formulas_e_prefixos_ocultos_sao_texto_sem_alterar_banco (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_formulas_e_prefixos_ocultos_sao_texto_sem_alterar_banco) ... ok
+test_nome_do_arquivo_seguro_identifica_evento_e_data_no_fuso_configurado (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_nome_do_arquivo_seguro_identifica_evento_e_data_no_fuso_configurado) ... ok
+test_nomes_ausentes_e_contas_inativas_seguem_inscricoes_atuais (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_nomes_ausentes_e_contas_inativas_seguem_inscricoes_atuais) ... ok
+test_outra_organizacao_url_direta_e_troca_de_evento_sao_bloqueadas_antes_da_consulta (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_outra_organizacao_url_direta_e_troca_de_evento_sao_bloqueadas_antes_da_consulta) ... ok
+test_resposta_autorizada_tem_so_nome_situacao_e_cabecalhos_de_download (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_resposta_autorizada_tem_so_nome_situacao_e_cabecalhos_de_download) ... ok
+test_sem_credenciamento_tela_omite_situacoes_mas_exportacao_preserva (apps.organization.tests.functional.test_participant_export.ParticipantExportTests.test_sem_credenciamento_tela_omite_situacoes_mas_exportacao_preserva) ... ok
+test_credenciamento_existente_passa_a_aparecer_ao_reabrir_detalhes (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_credenciamento_existente_passa_a_aparecer_ao_reabrir_detalhes) ... ok
+test_desabilitar_credenciamento_preserva_confirmacao_ja_registrada (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_desabilitar_credenciamento_preserva_confirmacao_ja_registrada) ... ok
+test_evento_sem_credenciamento_nao_exibe_pendencia_para_inscrito (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_evento_sem_credenciamento_nao_exibe_pendencia_para_inscrito) ... ok
+test_historico_fica_visivel_apos_inicio_ou_cancelamento_e_checkin_desabilitado (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_historico_fica_visivel_apos_inicio_ou_cancelamento_e_checkin_desabilitado) ... ok
+test_isolamento_entre_usuarios_eventos_e_parametros_forjados (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_isolamento_entre_usuarios_eventos_e_parametros_forjados) ... ok
+test_sem_perfil_voluntario_e_anonimo_nao_recebem_inscricao_alheia (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_sem_perfil_voluntario_e_anonimo_nao_recebem_inscricao_alheia) ... ok
+test_voluntario_inscrito_e_credenciado_ve_situacao_e_horario (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_voluntario_inscrito_e_credenciado_ve_situacao_e_horario) ... ok
+test_voluntario_inscrito_sem_credenciamento_ve_estado_pendente (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_voluntario_inscrito_sem_credenciamento_ve_estado_pendente) ... ok
+test_voluntario_sem_inscricao_nao_ve_situacao_de_credenciamento (apps.organization.tests.functional.test_own_checkin.OwnEventCheckInTests.test_voluntario_sem_inscricao_nao_ve_situacao_de_credenciamento) ... ok
+test_feature_30938_listagem_de_voluntarios_por_evento (apps.organization.tests.functional.test_features.FeatureEventosTests.test_feature_30938_listagem_de_voluntarios_por_evento)
+Feature #30938 — Listagem de voluntários por evento (CAs #32486–#32489). ... ok
+test_feature_30939_listagem_de_organizacoes_por_evento (apps.organization.tests.functional.test_features.FeatureEventosTests.test_feature_30939_listagem_de_organizacoes_por_evento)
+Feature #30939 — Listagem de organizações por evento (CAs #32493–#32496). ... ok
+test_feature_32616_credenciamento_do_evento (apps.organization.tests.functional.test_features.FeatureEventosTests.test_feature_32616_credenciamento_do_evento)
+Feature #32616 — Credenciamento: evento com check-in, QRCode do voluntário e confirmação (CAs #32618–#32621). ... ok
+test_feature_30909_consulta_de_perfil_de_usuario (apps.user.tests.functional.test_features.FeatureContasTests.test_feature_30909_consulta_de_perfil_de_usuario)
+Feature #30909 — Consulta de perfil: admin consulta a conta e o usuário vê o próprio perfil. ... ok
+test_feature_30420_alteracao_dos_dados_do_perfil (apps.user.tests.functional.test_features.FeatureContasTests.test_feature_30420_alteracao_dos_dados_do_perfil)
+Feature #30420 — Alteração dos dados do perfil pelo admin (CA #32188: confirmar a alteração). ... ok
+test_anonymous_receives_css_logo_and_scripts_without_login (apps.core.tests.functional.test_staticfiles.ProductionStaticFilesTests.test_anonymous_receives_css_logo_and_scripts_without_login) ... ok
+test_application_routes_still_require_authentication (apps.core.tests.functional.test_staticfiles.ProductionStaticFilesTests.test_application_routes_still_require_authentication) ... ok
+test_css_supports_gzip_cache_and_conditional_requests (apps.core.tests.functional.test_staticfiles.ProductionStaticFilesTests.test_css_supports_gzip_cache_and_conditional_requests) ... ok
+test_head_and_admin_static_assets_are_available (apps.core.tests.functional.test_staticfiles.ProductionStaticFilesTests.test_head_and_admin_static_assets_are_available) ... ok
+test_unknown_static_file_remains_not_found (apps.core.tests.functional.test_staticfiles.ProductionStaticFilesTests.test_unknown_static_file_remains_not_found) ... ok
+
+----------------------------------------------------------------------
+Ran 117 tests in 8.600s
+
+OK
+Destroying test database for alias 'default' ('test_postgres')...

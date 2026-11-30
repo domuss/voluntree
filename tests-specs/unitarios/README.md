@@ -2,7 +2,7 @@
 
 [Índice geral](../README.md) · [Testes existentes](existentes.md) · [Dados e contratos funcionais](../funcionais/README.md) · [Unitários da Sprint 3](sprint-3.md)
 
-A especificação das Sprints 1 e 2 prevê **34 itens de unidade/componente** e **4 de infraestrutura**, vinculados a 18 casos. Quatorze casos também possuem cenários funcionais: aqui se verifica a regra focal, sem executar os passos de interface. Os quatro casos exclusivos de infraestrutura estão abaixo. Os quatro casos de componente da Sprint 3 e os nove métodos correspondentes estão no [plano unitário da entrega de Davi](sprint-3.md).
+A especificação das Sprints 1 e 2 prevê **34 itens de unidade/componente** e **4 de infraestrutura**, vinculados a 18 casos. Quatorze casos também possuem cenários funcionais: aqui se verifica a regra focal, sem executar os passos de interface. Os quatro casos exclusivos de infraestrutura estão abaixo. Os casos de Davi, Arthur, Mariana e Clara estão no [plano unitário da Sprint 3](sprint-3.md).
 
 Usar unittest/SimpleTestCase quando não houver banco e TestCase quando o componente exigir persistência. Não usar Client nem navegador como prova de uma unidade isolada. Preparar somente os dados necessários e restaurar o estado antes de cada variação. Para violations de constraints, usar transaction.atomic() interno e conferir o banco após rollback do savepoint.
 

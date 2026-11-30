@@ -57,7 +57,7 @@ Registrar ID, variação, camada, features/US, resultado esperado/observado, sta
 
 O plano das Sprints 1 e 2 e a referência sem sprint somam **148 casos funcionais**, com **325 itens ao contar variações** e coberturas complementares HTTP/navegador. Sprint 1: 63 casos/88 itens; Sprint 2: 82 casos/229 itens; referência sem sprint #32648: 3 casos/8 itens. Os quatro casos exclusivamente de infraestrutura ficam em [unitários](../unitarios/README.md#infraestrutura). US #31117/#31119/#31122 continuam movidas para próxima sprint; CAs #32185–#32187 continuam na Sprint 3.
 
-A [entrega de Davi na Sprint 3](sprint-3/README.md) acrescenta 11 casos e 22 itens para Pix e QR Code nas inscrições. Os contratos novos ficam nas respectivas especificações.
+O [plano da Sprint 3](sprint-3/README.md) inclui Pix e QR Code na entrega de Davi, além das especificações de Arthur, Mariana e Clara. Os contratos ficam nas respectivas especificações.
 
 ## Rotas HTTP
 
