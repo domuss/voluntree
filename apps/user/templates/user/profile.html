@@ -10,8 +10,11 @@
     <p class="mt-1 break-words text-sm text-slate-500">@{{ account.username }}</p>
     <p class="mt-3 text-sm text-slate-600">{% if account.is_organization %}Organização{% elif account.volunteer %}Voluntário{% endif %}</p>
     {% if account.pk == request.user.pk %}
+    <p class="mt-3 break-words text-slate-600">{{ account.email }}</p>
+    <a href="{% url 'user:edit_profile' %}" class="btn btn-tonal mt-4">Editar meu perfil</a>
     <a href="{% url 'socialaccount_connections' %}" class="mt-5 block text-sm font-medium text-emerald-700">Contas conectadas</a>
     {% endif %}
+    {% include "user/partials/connection_totals.html" %}
     {% if account.pk != request.user.pk %}
         {% if is_following %}
         <p role="status" class="mt-5 inline-flex rounded-lg bg-emerald-50 px-4 py-3 font-semibold text-emerald-700">Seguindo</p>

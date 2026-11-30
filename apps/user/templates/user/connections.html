@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Conexões de {{ account.name }} | Voluntree{% endblock %}
+{% block page_title %}{% if direction == 'following' %}Contas seguidas{% else %}Seguidores{% endif %}{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-3xl">
+    <a class="text-emerald-700 hover:underline" href="{% url 'user:profile' account.pk %}">Perfil de {{ account.name }}</a>
+    {% include "user/partials/connection_totals.html" %}
+    <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {% for person in accounts %}
+        <li class="flex items-center justify-between gap-4 p-4">
+            <a class="break-words text-emerald-700 hover:underline" href="{% url 'user:profile' person.pk %}">{{ person.name|default:person.username }}</a>
+        </li>
+        {% empty %}
+        <li class="p-6 text-slate-500">{% if direction == 'following' %}Esta conta ainda não segue ninguém.{% else %}Esta conta ainda não possui seguidores.{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% include "social/partials/pagination.html" %}
+</section>
+{% endblock %}

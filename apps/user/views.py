@@ -7,6 +7,11 @@ from django.views.decorators.http import require_POST
 from allauth.account.views import LoginView, LogoutView, SignupView
 from .forms import VolunteerSignUpForm, OrganizationSignUpForm
 from .models import Follow, User
+from django.db import DatabaseError, transaction
+from django.views.generic import ListView, UpdateView
+from apps.core.listing import LoadingErrorMixin, SafePaginationMixin
+from .connections import connected_accounts, connection_totals
+from .profile_forms import ProfileEditForm
 
 
 class MyLoginView(LoginView):
@@ -47,7 +52,7 @@ class OrganizationSignupView(ProfileSignupView):
         return response
 
 
-class ProfileView(LoginRequiredMixin, DetailView):
+class ProfileView(LoginRequiredMixin, LoadingErrorMixin, DetailView):
     model = User
     template_name = "user/profile.html"
     context_object_name = "account"
@@ -62,6 +67,7 @@ class ProfileView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         organization = getattr(self.object, "organization", None)
+        context.update(connection_totals(self.object))
         donation = getattr(organization, "pix_donation", None)
         context["is_following"] = Follow.objects.filter(
             follower=self.request.user, followed=self.object
@@ -85,3 +91,45 @@ def follow_account(request, pk):
         Follow.objects.get_or_create(follower=request.user, followed=account)
         messages.success(request, "Você está seguindo esta conta.")
     return redirect("user:profile", pk=account.pk)
+
+
+class OwnProfileView(ProfileView):
+    def get_object(self, queryset=None):
+        return get_object_or_404(self.get_queryset(), pk=self.request.user.pk)
+
+
+class ProfileEditView(LoginRequiredMixin, LoadingErrorMixin, UpdateView):
+    form_class = ProfileEditForm
+    template_name = "user/profile_edit.html"
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(User, pk=self.request.user.pk, is_active=True)
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                self.object = form.save()
+        except DatabaseError:
+            form.add_error(None, "Não foi possível salvar. Confira os dados e tente novamente.")
+            return self.form_invalid(form)
+        messages.success(self.request, "Perfil atualizado com sucesso.")
+        return redirect("user:my_profile")
+
+
+class ConnectionListView(LoginRequiredMixin, LoadingErrorMixin, SafePaginationMixin, ListView):
+    template_name = "user/connections.html"
+    context_object_name = "accounts"
+    paginate_by = 12
+    direction = "following"
+
+    def get_queryset(self):
+        self.account = get_object_or_404(
+            User, pk=self.kwargs.get("pk", self.request.user.pk), is_active=True
+        )
+        return connected_accounts(self.account, self.direction).order_by("name", "pk")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(connection_totals(self.account))
+        context.update(account=self.account, direction=self.direction)
+        return context
