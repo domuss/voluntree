@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Conexões de {{ account.name }} | Voluntree{% endblock %}
+{% block page_title %}{% if direction == 'following' %}Contas seguidas{% else %}Seguidores{% endif %}{% endblock %}
+{% block content %}
+<section data-list-panel class="mx-auto max-w-3xl">
+    <a class="text-emerald-700 hover:underline" href="{% url 'user:profile' account.pk %}">Perfil de {{ account.name }}</a>
+    {% include "user/partials/connection_totals.html" %}
+    <form method="get" data-list-form class="mb-5 flex flex-wrap items-center gap-3">
+        <label for="connection-search" class="text-sm font-medium">Buscar por nome</label>
+        <input id="connection-search" type="search" name="q" value="{{ query }}" class="rounded-lg border border-slate-300 p-2">
+        {% include "core/partials/name_ordering.html" %}
+        <button class="btn btn-filled" type="submit">Aplicar</button>
+        <a data-list-link class="text-emerald-700" href="?order={{ order }}">Limpar busca</a>
+    </form>
+    <p data-list-status role="status" aria-live="polite" class="mb-3 text-sm text-slate-600"></p>
+    <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {% for person in accounts %}
+        <li class="flex items-center justify-between gap-4 p-4">
+            <a class="break-words text-emerald-700 hover:underline" href="{% url 'user:profile' person.pk %}">{{ person.name|default:person.username }}</a>
+            {% if direction == 'following' and account.pk == request.user.pk %}
+            {% include "user/partials/unfollow_form.html" with from_list=True %}
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="p-6 text-slate-500">{% if query %}Nenhum resultado para esta busca.{% elif direction == 'following' %}Esta conta ainda não segue ninguém.{% else %}Esta conta ainda não possui seguidores.{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% include "social/partials/pagination.html" %}
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'core/request-feedback.js' %}" defer></script>{% endblock %}

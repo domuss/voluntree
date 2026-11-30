@@ -2,6 +2,7 @@ from datetime import date
 from typing import Any
 
 from django.contrib import messages
+from django.conf import settings
 from django.db import models, transaction
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
@@ -27,6 +28,7 @@ from apps.organization.models.organization import Organization
 from apps.organization.models.pix import OrganizationPix
 from apps.volunteer.models.subscription import Subscription
 from apps.volunteer.models.volunteer import Volunteer
+from apps.core.listing import LoadingErrorMixin, SafePaginationMixin, NameOrderingMixin
 
 EVENT_FORM_TEMPLATE = "organization/event/form.html"
 
@@ -176,7 +178,19 @@ class EventDetails(DetailView):
         return context
 
 
-class EventVolunteerList(OrganizationRequiredMixin, ListView):
+class EventPeopleListMixin(LoadingErrorMixin, SafePaginationMixin, NameOrderingMixin):
+    name_field = "user__name"
+
+    def get_paginate_by(self, queryset):
+        return settings.EVENT_PEOPLE_PAGE_SIZE
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["event"] = self.event
+        return context
+
+
+class EventVolunteerList(OrganizationRequiredMixin, EventPeopleListMixin, ListView):
     template_name = "organization/event/volunteer_list.html"
     context_object_name = "volunteers"
 
@@ -187,13 +201,21 @@ class EventVolunteerList(OrganizationRequiredMixin, ListView):
         return (
             Volunteer.objects.filter(subscriptions__event=self.event)
             .select_related("user")
-            .order_by("user__name", "pk")
+            .distinct()
+            .order_by(*self.get_name_ordering())
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["event"] = self.event
-        return context
+
+class EventOrganizerList(LoginRequiredMixin, EventPeopleListMixin, ListView):
+    # Os organizadores já são visíveis nos detalhes do evento para contas autenticadas.
+    template_name = "organization/event/organizer_list.html"
+    context_object_name = "organizers"
+
+    def get_queryset(self):
+        self.event = get_object_or_404(Event, slug=self.kwargs["slug"])
+        return self.event.organizers.select_related("user").distinct().order_by(
+            *self.get_name_ordering()
+        )
 
 
 class EventParticipantsMixin:

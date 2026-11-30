@@ -157,6 +157,7 @@ LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "user:login"
 
 AUTH_USER_MODEL = "user.User"
+EVENT_PEOPLE_PAGE_SIZE = 8
 
 AUTHENTICATION_BACKENDS = ["allauth.account.auth_backends.AuthenticationBackend"]
 ACCOUNT_LOGIN_METHODS = {"email"}

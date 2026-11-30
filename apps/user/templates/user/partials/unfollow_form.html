@@ -1,0 +1,11 @@
+<form method="post" action="{% url 'user:unfollow' person.pk %}" data-safe-form>
+    {% csrf_token %}
+    {% if from_list %}
+    <input type="hidden" name="source" value="following">
+    <input type="hidden" name="q" value="{{ query }}">
+    <input type="hidden" name="order" value="{{ order }}">
+    <input type="hidden" name="page" value="{{ page_obj.number }}">
+    {% endif %}
+    <button type="submit" class="btn btn-tonal">Deixar de seguir</button>
+    <p data-request-status role="status" aria-live="polite" class="mt-2 text-sm text-slate-600"></p>
+</form>

@@ -1,0 +1,9 @@
+<nav class="my-5 flex flex-wrap gap-5 text-emerald-700" aria-label="Conexões">
+    {% if account.pk == request.user.pk %}
+    <a href="{% url 'user:my_following' %}">{{ following_count }} Seguindo</a>
+    <a href="{% url 'user:my_followers' %}">{{ followers_count }} Seguidores</a>
+    {% else %}
+    <a href="{% url 'user:following' account.pk %}">{{ following_count }} Seguindo</a>
+    <a href="{% url 'user:followers' account.pk %}">{{ followers_count }} Seguidores</a>
+    {% endif %}
+</nav>

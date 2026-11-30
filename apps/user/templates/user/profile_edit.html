@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Editar meu perfil | Voluntree{% endblock %}
+{% block page_title %}Editar meu perfil{% endblock %}
+{% block content %}
+<form method="post" data-safe-form class="mx-auto max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-6">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p role="alert" class="text-red-700">{{ error }}</p>{% endfor %}
+    {% for field in form %}
+    <div>
+        <label for="{{ field.id_for_label }}" class="block font-medium">{{ field.label }}</label>
+        <input id="{{ field.id_for_label }}" name="{{ field.name }}" type="{% if field.name == 'email' %}email{% else %}text{% endif %}" value="{{ field.value|default_if_none:'' }}" maxlength="{{ field.field.max_length }}" required class="mt-2 w-full rounded-lg border border-slate-300 p-3" {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}_errors"{% endif %}>
+        <div id="{{ field.id_for_label }}_errors">{% for error in field.errors %}<p role="alert" class="text-sm text-red-700">{{ error }}</p>{% endfor %}</div>
+    </div>
+    {% endfor %}
+    <button class="btn btn-filled" type="submit">Salvar alterações</button>
+    <p data-request-status role="status" aria-live="polite"></p>
+    <a class="btn btn-tonal" href="{% url 'user:my_profile' %}">Cancelar</a>
+</form>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'core/request-feedback.js' %}" defer></script>{% endblock %}
