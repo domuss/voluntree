@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% load navigation %}
+{% load navigation static %}
 
 {% block title %}Voluntários de {{ event.title }} | Voluntree{% endblock %}
 {% block page_title %}Voluntários do evento{% endblock %}
 
 {% block content %}
-<section class="mx-auto max-w-3xl">
+<section data-list-panel class="mx-auto max-w-3xl">
     <a href="{% back_url 'event:event_details' event.slug %}" data-back-link class="text-sm font-medium text-emerald-700 hover:underline">Voltar</a>
     <h2 class="mt-4 break-words text-2xl font-semibold text-slate-900">{{ event.title }}</h2>
     <p class="mt-2 text-sm text-slate-500">Voluntários inscritos neste evento.</p>
+    {% include "organization/event/partials/list_controls.html" %}
     <ul class="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
         {% for volunteer in volunteers %}
         <li class="p-4">
@@ -22,5 +23,7 @@
         <li class="p-6 text-center text-slate-500">Não existem voluntários vinculados a este evento.</li>
         {% endfor %}
     </ul>
+    {% include "social/partials/pagination.html" %}
 </section>
 {% endblock %}
+{% block page_scripts %}<script src="{% static 'core/request-feedback.js' %}" defer></script>{% endblock %}

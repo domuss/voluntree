@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Organizadores de {{ event.title }} | Voluntree{% endblock %}
+{% block page_title %}Organizadores do evento{% endblock %}
+{% block content %}
+<section data-list-panel class="mx-auto max-w-3xl">
+    <a href="{% url 'event:event_details' event.slug %}" class="text-sm font-medium text-emerald-700 hover:underline">Voltar ao evento</a>
+    <h2 class="mt-4 break-words text-2xl font-semibold text-slate-900">{{ event.title }}</h2>
+    <p class="mt-2 text-sm text-slate-500">Organizações responsáveis por este evento.</p>
+    {% include "organization/event/partials/list_controls.html" %}
+    <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {% for organizer in organizers %}
+        <li class="p-4">
+            {% if organizer.user %}
+            <a href="{% url 'user:profile' organizer.user_id %}" class="break-words font-medium text-emerald-700 hover:underline">{{ organizer.user.name|default:organizer.user.username }}</a>
+            {% else %}
+            <span class="text-slate-600">Organização #{{ organizer.pk }} (conta não vinculada)</span>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="p-6 text-center text-slate-500">Nenhuma organização vinculada a este evento.</li>
+        {% endfor %}
+    </ul>
+    {% include "social/partials/pagination.html" %}
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'core/request-feedback.js' %}" defer></script>{% endblock %}
