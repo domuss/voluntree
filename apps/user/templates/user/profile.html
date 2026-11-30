@@ -17,7 +17,7 @@
     {% include "user/partials/connection_totals.html" %}
     {% if account.pk != request.user.pk %}
         {% if is_following %}
-        <p role="status" class="mt-5 inline-flex rounded-lg bg-emerald-50 px-4 py-3 font-semibold text-emerald-700">Seguindo</p>
+        {% include "user/partials/unfollow_form.html" with person=account %}
         {% else %}
         <form method="post" action="{% url 'user:follow' account.pk %}" class="mt-5">
             {% csrf_token %}
@@ -44,6 +44,7 @@
 {% endblock %}
 
 {% block page_scripts %}
+    <script src="{% static 'core/request-feedback.js' %}" defer></script>
     {% if pix_donation %}
     <script src="{% static 'user/pix.js' %}" defer></script>
     {% endif %}

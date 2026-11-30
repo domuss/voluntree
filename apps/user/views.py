@@ -9,7 +9,10 @@ from .forms import VolunteerSignUpForm, OrganizationSignUpForm
 from .models import Follow, User
 from django.db import DatabaseError, transaction
 from django.views.generic import ListView, UpdateView
-from apps.core.listing import LoadingErrorMixin, SafePaginationMixin
+from apps.core.listing import LoadingErrorMixin, SafePaginationMixin, NameOrderingMixin
+from django.http import JsonResponse
+from django.urls import reverse
+from urllib.parse import urlencode
 from .connections import connected_accounts, connection_totals
 from .profile_forms import ProfileEditForm
 
@@ -113,10 +116,12 @@ class ProfileEditView(LoginRequiredMixin, LoadingErrorMixin, UpdateView):
             form.add_error(None, "Não foi possível salvar. Confira os dados e tente novamente.")
             return self.form_invalid(form)
         messages.success(self.request, "Perfil atualizado com sucesso.")
+        if self.request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"redirect_url": reverse("user:my_profile")})
         return redirect("user:my_profile")
 
 
-class ConnectionListView(LoginRequiredMixin, LoadingErrorMixin, SafePaginationMixin, ListView):
+class ConnectionListView(LoginRequiredMixin, LoadingErrorMixin, SafePaginationMixin, NameOrderingMixin, ListView):
     template_name = "user/connections.html"
     context_object_name = "accounts"
     paginate_by = 12
@@ -126,10 +131,42 @@ class ConnectionListView(LoginRequiredMixin, LoadingErrorMixin, SafePaginationMi
         self.account = get_object_or_404(
             User, pk=self.kwargs.get("pk", self.request.user.pk), is_active=True
         )
-        return connected_accounts(self.account, self.direction).order_by("name", "pk")
+        self.query = self.request.GET.get("q", "").strip()
+        return connected_accounts(self.account, self.direction).filter(
+            name__icontains=self.query
+        ).order_by(*self.get_name_ordering())
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(connection_totals(self.account))
-        context.update(account=self.account, direction=self.direction)
+        context.update(account=self.account, direction=self.direction, query=self.query)
         return context
+
+
+@login_required
+@require_POST
+def unfollow_account(request, pk):
+    account = get_object_or_404(User, pk=pk)
+    # Não aceita uma identidade de seguidor diferente da sessão.
+    for field in ("follower", "follower_id", "user_id"):
+        if field in request.POST and request.POST[field] != str(request.user.pk):
+            return JsonResponse({"error": "Você só pode remover seus próprios vínculos."}, status=403)
+    if account.pk == request.user.pk:
+        return JsonResponse({"error": "Você não pode deixar de seguir a própria conta."}, status=400)
+    if request.POST.get("source") == "following":
+        query = {key: request.POST[key] for key in ("q", "order", "page") if key in request.POST}
+        destination = reverse("user:my_following") + "?" + urlencode(query)
+    else:
+        destination = reverse("user:profile", args=[pk])
+    try:
+        with transaction.atomic():
+            Follow.objects.filter(follower=request.user, followed=account).delete()
+    except DatabaseError:
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"error": "A remoção não foi confirmada. Tente novamente."}, status=503)
+        messages.error(request, "A remoção não foi confirmada. Tente novamente.")
+        return redirect(destination)
+    messages.success(request, "Você não segue mais esta conta.")
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"redirect_url": destination})
+    return redirect(destination)
