@@ -12,6 +12,15 @@ Cada feature implementada tem **um teste funcional** que percorre o fluxo princi
 
 O teste por feature cobre o fluxo principal de cada feature. Os cenários detalhados das specs, com negativos, limites, permissões e variações, foram retirados da suíte em 22/10. O resultado deles na execução de 21/10 continua nos [relatórios das sprints](README.md#execução-de-21102026).
 
+## Sprint 3 — Execução de 30/11/2026
+
+| Feature ou melhoria | Teste do fluxo principal | O que o fluxo verifica | Resultado |
+| --- | --- | --- | --- |
+| #35019 — Doações via Pix para ONGs | [Gestão dos dados](../apps/user/tests/functional/test_pix.py#L27) · [Consulta pelo doador](../apps/user/tests/functional/test_pix.py#L71) | Persistência entre sessões, exibição da opção Doar, dados atuais e instruções | Passou |
+| #33377 — QR Code na listagem de inscrições | [Correspondência do QR Code](../apps/volunteer/tests/functional/test_subscription_qrcode.py#L20) | O botão de cada inscrição abre o destino de credenciamento correspondente | Passou |
+
+O [relatório da Sprint 3](sprint-3.md) registra a cobertura HTTP e de navegador por critério no commit `9940135`. As tabelas abaixo se referem à execução de 22/10.
+
 ## Rastreabilidade
 
 ### Contas, acesso e infraestrutura
